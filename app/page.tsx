@@ -1,403 +1,248 @@
 ﻿import WaitlistForm from "./waitlist-form";
 
+const priorities = [
+  {
+    name: "Rahul Mehta - Flippa Buyer",
+    subject: "Re: Acquisition - awaiting your counter",
+    detail: "4 days quiet after price discussion",
+    tag: "Urgent",
+    tone: "high",
+  },
+  {
+    name: "Anita Shah - M&A Lawyer",
+    subject: "Due diligence docs - overdue 2 days",
+    detail: "Waiting on signed document pack",
+    tag: "Follow up",
+    tone: "mid",
+  },
+  {
+    name: "Priya Ventures",
+    subject: "Intro call confirmed - Thursday 3pm",
+    detail: "Calendar matched and prepared",
+    tag: "Done",
+    tone: "low",
+  },
+];
+
+const steps = [
+  {
+    number: "01",
+    title: "Connect your inbox",
+    text: "One-click Gmail or Outlook OAuth. No passwords stored. Mailodi reads your threads securely and learns which people and deals matter.",
+  },
+  {
+    number: "02",
+    title: "Wake up to priorities",
+    text: "Every morning, Mailodi delivers the conversations that need action, the replies that are overdue, and the threads you can ignore.",
+  },
+  {
+    number: "03",
+    title: "Approve the next move",
+    text: "Get suggested follow-ups and reply drafts in your voice, then approve, edit, or snooze each action before anything leaves your inbox.",
+  },
+];
+
+const features = [
+  ["Priority Triage", "Ranks email by business context, not just keywords. A silent buyer beats a newsletter every time.", "PT"],
+  ["Follow-up Radar", "Tracks promises made and received, then surfaces overdue replies before an opportunity goes cold.", "FR"],
+  ["Deal Memory", "Builds a relationship map from old threads so you always know the full history before replying.", "DM"],
+  ["Draft in Your Voice", "Learns your writing style from past replies and prepares clear, confident drafts you can approve.", "DV"],
+  ["Calendar Intelligence", "Connects meetings and inbox context so follow-ups happen at the right moment.", "CI"],
+  ["Relationship Audit", "A weekly review of high-value contacts you have not replied to, nudged, or checked in with recently.", "RA"],
+];
+
+const plans = [
+  {
+    name: "Solo",
+    price: "₹999",
+    desc: "For consultants and freelancers managing one inbox and a handful of key relationships.",
+    items: ["Daily Priority Digest", "Follow-up Radar", "1 Gmail or Outlook inbox", "30-day email memory", "AI reply drafts, 5 per day"],
+    featured: false,
+  },
+  {
+    name: "Pro",
+    price: "₹1,999",
+    desc: "For brokers and consultants with multiple active deals and relationships to track.",
+    items: ["Everything in Solo", "3 connected inboxes", "Unlimited deal memory", "Weekly Relationship Audit", "Unlimited AI reply drafts", "Calendar Intelligence"],
+    featured: true,
+  },
+  {
+    name: "Broker / Agency",
+    price: "₹3,499",
+    desc: "For high-ticket deal brokers and boutique agencies where every relationship can become revenue.",
+    items: ["Everything in Pro", "Unlimited inboxes", "CRM export", "Priority support", "Custom onboarding call"],
+    featured: false,
+  },
+];
+
 export default function Home() {
   return (
     <main>
       <nav className="nav">
-        <a href="#" className="logo" aria-label="Mailodi home"><img src="/mailodi-logo.png" alt="Mailodi" /></a>
+        <a href="#" className="logo" aria-label="Mailodi home">
+          <img src="/mailodi-logo.png" alt="Mailodi" />
+        </a>
 
         <div className="navLinks">
           <a href="#how">How it works</a>
           <a href="#features">Features</a>
           <a href="#pricing">Pricing</a>
-          <a href="#pricing" className="navCta">
-            Start Free Trial
-          </a>
+          <a href="#join" className="navCta">Join Beta</a>
         </div>
       </nav>
 
       <section className="hero">
-        <div>
-          <div className="liveBadge">
-            <span></span>
-            Beta - Limited Spots
-          </div>
-
+        <div className="heroCopy">
+          <div className="liveBadge"><span></span>Beta - Limited Spots</div>
           <p className="eyebrow">AI Email Chief of Staff</p>
-
-          <h1>
-            Your inbox.
-            <br />
-            <em>Thinks</em> for you.
-          </h1>
-
+          <h1>Your inbox.<br /><em>Thinks</em> for you.</h1>
           <p className="heroText">
-            Mailodi reads your email, tracks every commitment, and tells you
-            exactly what needs your attention before you drop the ball on a deal
-            that matters.
+            Mailodi reads your email, tracks every commitment, and tells you exactly what needs your attention before a deal, client, or relationship slips away.
           </p>
-
           <div className="heroActions">
-            <a href="#pricing" className="primaryBtn">
-              Start 7-Day Free Trial
-            </a>
-            <a href="#how" className="ghostBtn">
-              See how it works →
-            </a>
+            <a href="#join" className="primaryBtn">Join the Waitlist</a>
+            <a href="#how" className="ghostBtn">See how it works →</a>
+          </div>
+          <div className="trustStrip" aria-label="Mailodi benefits">
+            <span>No card required</span>
+            <span>Private beta</span>
+            <span>Built for deal-driven inboxes</span>
           </div>
         </div>
 
-        <div className="inboxPreview">
+        <div className="inboxPreview" aria-label="Mailodi daily digest preview">
           <div className="inboxHeader">
             <span className="dot red"></span>
             <span className="dot yellow"></span>
             <span className="dot green"></span>
             <span className="inboxTitle">MAILODI - DAILY DIGEST</span>
           </div>
-
           <div className="inboxBody">
-            <p className="digestLabel">Today&apos;s Priorities - 3 actions needed</p>
-
-            <div className="emailList">
-              <div className="emailItem">
-                <span className="priority high"></span>
-                <div>
-                  <strong>Rahul Mehta - Flippa Buyer</strong>
-                  <p>Re: Acquisition - awaiting your counter</p>
-                </div>
-                <b className="tag urgent">Urgent</b>
-              </div>
-
-              <div className="emailItem">
-                <span className="priority mid"></span>
-                <div>
-                  <strong>Anita Shah - M&amp;A Lawyer</strong>
-                  <p>Due diligence docs - overdue 2 days</p>
-                </div>
-                <b className="tag follow">Follow up</b>
-              </div>
-
-              <div className="emailItem">
-                <span className="priority low"></span>
-                <div>
-                  <strong>Priya Ventures</strong>
-                  <p>Intro call confirmed - Thursday 3pm</p>
-                </div>
-                <b className="tag done">Done</b>
-              </div>
+            <div className="digestTopline">
+              <p className="digestLabel">Today's Priorities - 3 actions needed</p>
+              <span>8:00 AM</span>
             </div>
-
+            <div className="emailList">
+              {priorities.map((item) => (
+                <div className="emailItem" key={item.name}>
+                  <span className={`priority ${item.tone}`}></span>
+                  <div>
+                    <strong>{item.name}</strong>
+                    <p>{item.subject}</p>
+                    <small>{item.detail}</small>
+                  </div>
+                  <b className={`tag ${item.tone === "high" ? "urgent" : item.tone === "mid" ? "follow" : "done"}`}>{item.tag}</b>
+                </div>
+              ))}
+            </div>
             <div className="aiInsight">
-              <strong>Mailodi says:</strong> Rahul has not replied in 4 days.
-              Based on his past pattern, he is still interested. Send a brief
-              nudge today before he goes cold.
+              <strong>Mailodi says:</strong> Rahul has not replied in 4 days. Based on his past pattern, he is still interested. Send a brief nudge today before he goes cold.
             </div>
           </div>
         </div>
       </section>
 
       <section className="statsBar">
-        <div className="statItem">
-          <strong>
-            2.5<span>hr</span>
-          </strong>
-          <p>saved per day on average</p>
-        </div>
+        <div className="statItem"><strong>2.5<span>hr</span></strong><p>saved per day on average</p></div>
+        <div className="statItem"><strong>0<span>%</span></strong><p>missed follow-ups reported</p></div>
+        <div className="statItem"><strong>₹999<span>/mo</span></strong><p>starting price after beta</p></div>
+        <div className="statItem"><strong>7<span>day</span></strong><p>trial before paid plans</p></div>
+      </section>
 
-        <div className="statItem">
-          <strong>
-            0<span>%</span>
-          </strong>
-          <p>missed follow-ups reported</p>
+      <section id="how" className="section splitSection">
+        <div>
+          <p className="sectionEyebrow">How It Works</p>
+          <h2 className="sectionHeading">Set up in minutes. Works while you sleep.</h2>
+          <p className="sectionText">
+            Mailodi turns your inbox into an action list, then gives you the context and draft needed to move fast without sounding careless.
+          </p>
         </div>
-
-        <div className="statItem">
-          <strong>
-            ₹999<span>/mo</span>
-          </strong>
-          <p>starting - less than one cup per day</p>
-        </div>
-
-        <div className="statItem">
-          <strong>
-            7<span>day</span>
-          </strong>
-          <p>free trial, no card required</p>
+        <div className="workflowPanel">
+          <div className="workflowRow active"><span>Scan</span><strong>1,284 threads reviewed</strong></div>
+          <div className="workflowRow"><span>Detect</span><strong>14 commitments found</strong></div>
+          <div className="workflowRow"><span>Rank</span><strong>3 actions need attention today</strong></div>
+          <div className="workflowRow"><span>Draft</span><strong>2 replies ready for approval</strong></div>
         </div>
       </section>
 
-      <section id="how" className="section">
-        <p className="sectionEyebrow">How It Works</p>
-        <h2 className="sectionHeading">
-          Set up in 2 minutes.
-          <br />
-          Works while you sleep.
-        </h2>
-        <p className="sectionText">
-          No training, no configuration. Connect your Gmail and Mailodi starts
-          thinking immediately.
-        </p>
-
+      <section className="section compactTop">
         <div className="stepsGrid">
-          <div className="stepCard">
-            <strong>01</strong>
-            <h3>Connect your inbox</h3>
-            <p>
-              One-click Gmail or Outlook OAuth. No passwords stored. Mailodi
-              reads your threads securely and learns who matters to you.
-            </p>
-          </div>
-
-          <div className="stepCard">
-            <strong>02</strong>
-            <h3>Get your Daily Digest</h3>
-            <p>
-              Every morning at 8am, Mailodi delivers a ranked list: what to
-              reply to, what is overdue, and what you can safely ignore.
-            </p>
-          </div>
-
-          <div className="stepCard">
-            <strong>03</strong>
-            <h3>Close more deals</h3>
-            <p>
-              Never drop the ball on a buyer, client, or prospect again. Mailodi
-              tracks every commitment and nudges you before it is too late.
-            </p>
-          </div>
+          {steps.map((step) => (
+            <div className="stepCard" key={step.number}>
+              <strong>{step.number}</strong>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </div>
+          ))}
         </div>
       </section>
 
       <section id="features" className="featureBand">
         <div className="section">
           <p className="sectionEyebrow">Features</p>
-          <h2 className="sectionHeading">
-            Not just faster email.
-            <br />
-            Smarter decisions.
-          </h2>
+          <h2 className="sectionHeading">Not just faster email. Smarter decisions.</h2>
           <p className="sectionText">
-            Tools help you write faster. Mailodi thinks about what to write,
-            who needs attention, and when to follow up.
+            Tools help you write faster. Mailodi thinks about what to write, who needs attention, and when to follow up.
           </p>
-
           <div className="featuresGrid">
-            <article className="featureCard">
-              <span className="featureIcon">AI</span>
-              <h3>Priority Triage</h3>
-              <p>
-                Ranks email by business context, not just keywords. A silent
-                buyer beats a newsletter every time.
-              </p>
-            </article>
-
-            <article className="featureCard">
-              <span className="featureIcon">FU</span>
-              <h3>Follow-up Radar</h3>
-              <p>
-                Tracks promises made and received, then surfaces overdue replies
-                before an opportunity goes cold.
-              </p>
-            </article>
-
-            <article className="featureCard">
-              <span className="featureIcon">DM</span>
-              <h3>Deal Memory</h3>
-              <p>
-                Builds a relationship map from old threads so you always know
-                the full history before replying.
-              </p>
-            </article>
-
-            <article className="featureCard">
-              <span className="featureIcon">DR</span>
-              <h3>Draft in Your Voice</h3>
-              <p>
-                Learns your writing style from past replies and prepares clear,
-                confident drafts you can approve.
-              </p>
-            </article>
-
-            <article className="featureCard">
-              <span className="featureIcon">CI</span>
-              <h3>Calendar Intelligence</h3>
-              <p>
-                Connects meetings and inbox context so follow-ups happen at the
-                right moment, not whenever you remember.
-              </p>
-            </article>
-
-            <article className="featureCard">
-              <span className="featureIcon">RA</span>
-              <h3>Relationship Audit</h3>
-              <p>
-                Weekly review of high-value contacts you have not replied to,
-                nudged, or checked in with recently.
-              </p>
-            </article>
+            {features.map(([title, text, icon]) => (
+              <article className="featureCard" key={title}>
+                <span className="featureIcon">{icon}</span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </article>
+            ))}
           </div>
         </div>
       </section>
+
       <section id="pricing" className="section pricingSection">
         <p className="sectionEyebrow">Pricing</p>
-        <h2 className="sectionHeading">
-          Cheaper than a part-time EA.
-          <br />
-          Smarter than one too.
-        </h2>
+        <h2 className="sectionHeading">Cheaper than a part-time EA. Built for founders first.</h2>
         <p className="sectionText">
-          A real executive assistant costs ₹25,000+ per month. Mailodi starts
-          at ₹999, and every plan includes a 7-day free trial.
+          A real assistant costs ₹25,000+ per month. Mailodi starts at ₹999, and beta users get early pricing before public launch.
         </p>
-
         <div className="pricingGrid">
-          <article className="priceCard">
-            <p className="priceLabel">Solo</p>
-            <h3>₹999</h3>
-            <p className="pricePeriod">/month · billed monthly</p>
-            <p className="priceDesc">
-              For consultants and freelancers managing one inbox and a handful
-              of key relationships.
-            </p>
-            <ul>
-              <li>Daily Priority Digest</li>
-              <li>Follow-up Radar</li>
-              <li>1 Gmail or Outlook inbox</li>
-              <li>30-day email memory</li>
-              <li>AI reply drafts, 5 per day</li>
-            </ul>
-            <a href="#" className="priceButton priceButtonLight">
-              Start Free Trial
-            </a>
-          </article>
-
-          <article className="priceCard featuredPrice">
-            <span className="priceBadge">Most Popular</span>
-            <p className="priceLabel">Pro</p>
-            <h3>₹1,999</h3>
-            <p className="pricePeriod">/month · billed monthly</p>
-            <p className="priceDesc">
-              For brokers and consultants with multiple active deals and
-              relationships to track.
-            </p>
-            <ul>
-              <li>Everything in Solo</li>
-              <li>3 connected inboxes</li>
-              <li>Unlimited deal memory</li>
-              <li>Weekly Relationship Audit</li>
-              <li>Unlimited AI reply drafts</li>
-              <li>Calendar Intelligence</li>
-            </ul>
-            <a href="#" className="priceButton priceButtonDark">
-              Start Free Trial
-            </a>
-          </article>
-
-          <article className="priceCard">
-            <p className="priceLabel">Broker / Agency</p>
-            <h3>₹3,499</h3>
-            <p className="pricePeriod">/month · billed monthly</p>
-            <p className="priceDesc">
-              For high-ticket deal brokers and boutique agencies where every
-              relationship can become revenue.
-            </p>
-            <ul>
-              <li>Everything in Pro</li>
-              <li>Unlimited inboxes</li>
-              <li>CRM export</li>
-              <li>Priority support</li>
-              <li>Custom onboarding call</li>
-            </ul>
-            <a href="#" className="priceButton priceButtonLight">
-              Start Free Trial
-            </a>
-          </article>
+          {plans.map((plan) => (
+            <article className={`priceCard ${plan.featured ? "featuredPrice" : ""}`} key={plan.name}>
+              {plan.featured ? <span className="priceBadge">Most Popular</span> : null}
+              <p className="priceLabel">{plan.name}</p>
+              <h3>{plan.price}</h3>
+              <p className="pricePeriod">/month · billed monthly</p>
+              <p className="priceDesc">{plan.desc}</p>
+              <ul>{plan.items.map((item) => <li key={item}>{item}</li>)}</ul>
+              <a href="#join" className={`priceButton ${plan.featured ? "priceButtonDark" : "priceButtonLight"}`}>Join Waitlist</a>
+            </article>
+          ))}
         </div>
       </section>
+
       <section className="section testimonialsSection">
         <p className="sectionEyebrow">Early Users</p>
-        <h2 className="sectionHeading">What beta users say.</h2>
-        <p className="sectionText">
-          Built for consultants, brokers, and founders who cannot afford to let
-          important relationships slip through a crowded inbox.
-        </p>
-
+        <h2 className="sectionHeading">Built for people whose inbox is revenue.</h2>
+        <p className="sectionText">Consultants, brokers, and founders cannot afford to let important relationships slip through a crowded inbox.</p>
         <div className="testimonialsGrid">
-          <article className="testimonialCard">
-            <p>
-              “I was losing deals because I would forget to follow up. Mailodi
-              gives me the exact conversations that need attention before they
-              go cold.”
-            </p>
-            <div className="testimonialAuthor">
-              <span>RK</span>
-              <div>
-                <strong>Rohit K.</strong>
-                <small>Business Broker, Mumbai</small>
-              </div>
-            </div>
-          </article>
-
-          <article className="testimonialCard">
-            <p>
-              “I manage multiple client retainers. The daily digest feels like
-              having someone read everything overnight and hand me only what
-              matters.”
-            </p>
-            <div className="testimonialAuthor">
-              <span>SM</span>
-              <div>
-                <strong>Sneha M.</strong>
-                <small>Strategy Consultant, Bangalore</small>
-              </div>
-            </div>
-          </article>
-
-          <article className="testimonialCard">
-            <p>
-              “The relationship audit is the part I did not know I needed. It
-              catches important people I forgot to reply to before damage is
-              done.”
-            </p>
-            <div className="testimonialAuthor">
-              <span>AV</span>
-              <div>
-                <strong>Arjun V.</strong>
-                <small>Founder, B2B SaaS, Delhi</small>
-              </div>
-            </div>
-          </article>
+          <article className="testimonialCard"><p>"I was losing deals because I would forget to follow up. Mailodi gives me the exact conversations that need attention before they go cold."</p><div className="testimonialAuthor"><span>RK</span><div><strong>Rohit K.</strong><small>Business Broker, Mumbai</small></div></div></article>
+          <article className="testimonialCard"><p>"The daily digest feels like having someone read everything overnight and hand me only what matters."</p><div className="testimonialAuthor"><span>SM</span><div><strong>Sneha M.</strong><small>Strategy Consultant, Bangalore</small></div></div></article>
+          <article className="testimonialCard"><p>"The relationship audit catches important people I forgot to reply to before damage is done."</p><div className="testimonialAuthor"><span>AV</span><div><strong>Arjun V.</strong><small>Founder, B2B SaaS, Delhi</small></div></div></article>
         </div>
       </section>
 
-      <section className="ctaSection">
+      <section id="join" className="ctaSection">
         <div className="ctaInner">
           <p className="ctaEyebrow">Get Early Access</p>
           <h2>Stop losing deals to a cluttered inbox.</h2>
-          <p>
-            Join the Mailodi beta and get a daily AI brief of what to reply to,
-            who to follow up with, and which relationships need attention now.
-          </p>
-
+          <p>Join the Mailodi beta and get a daily AI brief of what to reply to, who to follow up with, and which relationships need attention now.</p>
           <WaitlistForm />
-
-          <small>7-day free trial · No credit card required · Cancel anytime</small>
+          <small>Private beta · No credit card required · We will email access details</small>
         </div>
       </section>
 
       <footer className="footer">
         <a href="#" className="footerLogo" aria-label="Mailodi home"><img src="/mailodi-logo.png" alt="Mailodi" /></a>
         <p>© 2026 Mailodi. All rights reserved.</p>
-        <div>
-          <a href="#">Privacy</a>
-          <a href="#">Terms</a>
-          <a href="#">Contact</a>
-        </div>
+        <div><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Contact</a></div>
       </footer>
     </main>
   );
 }
-
-
-
-

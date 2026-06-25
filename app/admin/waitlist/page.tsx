@@ -12,7 +12,19 @@ type Subscriber = {
   created_at: string;
 };
 
+type CountRow = {
+  total: string;
+  today: string;
+};
+
 export const dynamic = "force-dynamic";
+
+function formatDate(value: string) {
+  return new Intl.DateTimeFormat("en-IN", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(value));
+}
 
 export default async function WaitlistAdminPage({
   searchParams,
@@ -68,6 +80,15 @@ export default async function WaitlistAdminPage({
     LIMIT 200
   `) as Subscriber[];
 
+  const [counts] = (await sql`
+    SELECT
+      COUNT(*)::text AS total,
+      COUNT(*) FILTER (WHERE created_at >= date_trunc('day', NOW()))::text AS today
+    FROM waitlist_subscribers
+  `) as CountRow[];
+
+  const latestSubscriber = subscribers[0];
+
   return (
     <main className="adminPage">
       <section className="adminShell">
@@ -75,11 +96,32 @@ export default async function WaitlistAdminPage({
           <div>
             <p className="adminEyebrow">Mailodi Admin</p>
             <h1>Waitlist subscribers</h1>
+            <p>Track beta signups from your live landing page.</p>
           </div>
-          <div className="adminCount">
-            <strong>{subscribers.length}</strong>
-            <span>shown</span>
+          <Link className="adminHomeLink" href="/">View site</Link>
+        </div>
+
+        <div className="adminStatsGrid">
+          <div className="adminMetric">
+            <span>Total subscribers</span>
+            <strong>{counts?.total ?? subscribers.length}</strong>
           </div>
+          <div className="adminMetric">
+            <span>Joined today</span>
+            <strong>{counts?.today ?? "0"}</strong>
+          </div>
+          <div className="adminMetric adminMetricWide">
+            <span>Latest signup</span>
+            <strong>{latestSubscriber ? latestSubscriber.email : "No signups yet"}</strong>
+          </div>
+        </div>
+
+        <div className="adminToolbar">
+          <div>
+            <h2>Recent signups</h2>
+            <p>Showing the latest {subscribers.length} records from Neon.</p>
+          </div>
+          <span className="adminLivePill">Live database</span>
         </div>
 
         <div className="adminTableWrap">
@@ -94,19 +136,21 @@ export default async function WaitlistAdminPage({
             <tbody>
               {subscribers.map((subscriber) => (
                 <tr key={subscriber.id}>
-                  <td>{subscriber.email}</td>
-                  <td>{subscriber.source}</td>
                   <td>
-                    {new Intl.DateTimeFormat("en-IN", {
-                      dateStyle: "medium",
-                      timeStyle: "short",
-                    }).format(new Date(subscriber.created_at))}
+                    <strong>{subscriber.email}</strong>
                   </td>
+                  <td><span className="sourcePill">{subscriber.source}</span></td>
+                  <td>{formatDate(subscriber.created_at)}</td>
                 </tr>
               ))}
               {subscribers.length === 0 ? (
                 <tr>
-                  <td colSpan={3}>No subscribers yet.</td>
+                  <td colSpan={3}>
+                    <div className="adminEmptyState">
+                      <strong>No subscribers yet.</strong>
+                      <span>Once someone joins from the landing page, they will appear here.</span>
+                    </div>
+                  </td>
                 </tr>
               ) : null}
             </tbody>
