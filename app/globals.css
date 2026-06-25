@@ -2039,3 +2039,44 @@ h1,
     flex: 1;
   }
 }
+
+/* Gmail connection setup */
+.dashboardNotice {
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+  background: var(--soft-blue);
+  color: var(--signal);
+  font-weight: 800;
+  margin-bottom: 18px;
+  padding: 14px 16px;
+}
+
+.gmailStatus {
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #b45309;
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  padding: 7px 10px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.gmailStatus.connected {
+  background: #d1fae5;
+  color: #047857;
+}
+
+.gmailStatus.error {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.setupPanel .connectButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}

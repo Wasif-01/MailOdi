@@ -1,6 +1,12 @@
 ﻿import { UserButton } from "@clerk/nextjs";
 import Link from "next/link";
+import { getInboxConnection } from "@/lib/inboxes";
 import { getCurrentMailodiUser } from "@/lib/users";
+
+type SearchParams = Promise<{
+  gmail?: string;
+  reason?: string;
+}>;
 
 const priorityItems = [
   {
@@ -23,15 +29,52 @@ const priorityItems = [
   },
 ];
 
-export default async function DashboardPage() {
+function getGmailNotice(gmail?: string, reason?: string) {
+  if (gmail === "missing-google-client-id") {
+    return "Gmail setup route is ready. Add GOOGLE_CLIENT_ID before real OAuth starts.";
+  }
+
+  if (gmail === "connected") {
+    return "Gmail connected successfully. Mailodi can now prepare for inbox sync.";
+  }
+
+  if (gmail === "callback-ready") {
+    return "Google returned an OAuth code. Next step is exchanging it for tokens securely.";
+  }
+
+  if (gmail === "error") {
+    return `Google connection was cancelled or failed${reason ? `: ${reason}` : "."}`;
+  }
+
+  if (gmail === "missing-code") {
+    return "Google callback opened without an OAuth code. Try connecting again.";
+  }
+
+  return null;
+}
+
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
+  const params = await searchParams;
   const user = await getCurrentMailodiUser();
+  const inboxConnection = user ? await getInboxConnection(user.id) : null;
   const firstName = user?.first_name ?? "Founder";
+  const gmailNotice = getGmailNotice(params.gmail, params.reason);
+  const gmailStatus = inboxConnection?.status ?? "not_connected";
   const setupSteps = [
     ["Account", user ? "Synced" : "Ready"],
-    ["Gmail connection", "Next"],
+    ["Gmail connection", gmailStatus === "connected" ? "Connected" : inboxConnection ? "Started" : "Next"],
     ["Inbox sync", "Queued"],
     ["AI digest", "Prototype"],
   ];
+  const gmailSetupNote = inboxConnection
+    ? gmailStatus === "connected"
+      ? `Gmail connected for ${inboxConnection.provider_account_email ?? "your account"}. Inbox sync is next.`
+      : `Connection row #${inboxConnection.id} is ready in Neon. Real Google OAuth is next.`
+    : "This creates your Gmail connection record, then starts Google OAuth once credentials are added.";
 
   return (
     <main className="dashboardPage">
@@ -57,6 +100,8 @@ export default async function DashboardPage() {
           </div>
           <UserButton />
         </header>
+
+        {gmailNotice ? <div className="dashboardNotice">{gmailNotice}</div> : null}
 
         <div className="dashboardMetrics">
           <div><span>Priority actions</span><strong>3</strong></div>
@@ -98,6 +143,7 @@ export default async function DashboardPage() {
                 <p className="dashboardEyebrow">Setup</p>
                 <h2>Production path</h2>
               </div>
+              <span className={`gmailStatus ${gmailStatus}`}>{gmailStatus.replace("_", " ")}</span>
             </div>
             <div className="setupList">
               {setupSteps.map(([label, status]) => (
@@ -107,8 +153,10 @@ export default async function DashboardPage() {
                 </div>
               ))}
             </div>
-            <button className="connectButton" type="button">Connect Gmail</button>
-            <p className="setupNote">This button becomes real after we create Google OAuth credentials and Gmail scopes.</p>
+            <a className="connectButton" href="/api/gmail/connect">Connect Gmail</a>
+            <p className="setupNote">
+              {gmailSetupNote}
+            </p>
           </aside>
 
           <section id="followups" className="dashboardPanel followupPanel">
@@ -131,3 +179,5 @@ export default async function DashboardPage() {
     </main>
   );
 }
+
+

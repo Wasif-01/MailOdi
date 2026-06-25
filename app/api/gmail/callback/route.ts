@@ -1,0 +1,116 @@
+﻿import { encryptSecret } from "@/lib/crypto";
+import { markInboxConnectionConnected } from "@/lib/inboxes";
+import { getCurrentMailodiUser } from "@/lib/users";
+import { NextResponse } from "next/server";
+
+type GoogleTokenResponse = {
+  access_token?: string;
+  expires_in?: number;
+  refresh_token?: string;
+  scope?: string;
+  token_type?: string;
+  id_token?: string;
+  error?: string;
+  error_description?: string;
+};
+
+type GoogleUserInfo = {
+  email?: string;
+};
+
+function getBaseUrl(request: Request) {
+  const configuredUrl = process.env.NEXT_PUBLIC_APP_URL;
+
+  if (configuredUrl) {
+    return configuredUrl.replace(/\/$/, "");
+  }
+
+  const url = new URL(request.url);
+  return `${url.protocol}//${url.host}`;
+}
+
+async function exchangeCodeForTokens(code: string, request: Request) {
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  const redirectUri = process.env.GOOGLE_REDIRECT_URI ?? `${getBaseUrl(request)}/api/gmail/callback`;
+
+  if (!clientId || !clientSecret) {
+    throw new Error("Google OAuth credentials are not configured.");
+  }
+
+  const response = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      code,
+      client_id: clientId,
+      client_secret: clientSecret,
+      redirect_uri: redirectUri,
+      grant_type: "authorization_code",
+    }),
+  });
+
+  const data = (await response.json()) as GoogleTokenResponse;
+
+  if (!response.ok || data.error || !data.access_token) {
+    throw new Error(data.error_description ?? data.error ?? "Google token exchange failed.");
+  }
+
+  return data;
+}
+
+async function getGoogleAccountEmail(accessToken: string) {
+  const response = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+
+  if (!response.ok) {
+    return null;
+  }
+
+  const data = (await response.json()) as GoogleUserInfo;
+  return data.email ?? null;
+}
+
+export async function GET(request: Request) {
+  const user = await getCurrentMailodiUser();
+  const url = new URL(request.url);
+  const code = url.searchParams.get("code");
+  const error = url.searchParams.get("error");
+
+  if (!user) {
+    return NextResponse.redirect(new URL("/sign-in", request.url));
+  }
+
+  if (error) {
+    return NextResponse.redirect(new URL(`/dashboard?gmail=error&reason=${encodeURIComponent(error)}`, request.url));
+  }
+
+  if (!code) {
+    return NextResponse.redirect(new URL("/dashboard?gmail=missing-code", request.url));
+  }
+
+  try {
+    const tokens = await exchangeCodeForTokens(code, request);
+    const providerAccountEmail = (await getGoogleAccountEmail(tokens.access_token!)) ?? user.email;
+    const tokenExpiresAt = tokens.expires_in
+      ? new Date(Date.now() + tokens.expires_in * 1000)
+      : null;
+
+    await markInboxConnectionConnected({
+      userId: user.id,
+      providerAccountEmail,
+      scopes: tokens.scope?.split(" ") ?? [],
+      accessTokenEncrypted: encryptSecret(tokens.access_token!),
+      refreshTokenEncrypted: tokens.refresh_token ? encryptSecret(tokens.refresh_token) : null,
+      tokenExpiresAt,
+    });
+
+    return NextResponse.redirect(new URL("/dashboard?gmail=connected", request.url));
+  } catch (callbackError) {
+    const message = callbackError instanceof Error ? callbackError.message : "Gmail callback failed.";
+    return NextResponse.redirect(
+      new URL(`/dashboard?gmail=error&reason=${encodeURIComponent(message)}`, request.url),
+    );
+  }
+}
