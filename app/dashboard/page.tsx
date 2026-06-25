@@ -1,6 +1,6 @@
 ﻿import { UserButton } from "@clerk/nextjs";
-import { currentUser } from "@clerk/nextjs/server";
 import Link from "next/link";
+import { getCurrentMailodiUser } from "@/lib/users";
 
 const priorityItems = [
   {
@@ -23,16 +23,15 @@ const priorityItems = [
   },
 ];
 
-const setupSteps = [
-  ["Account", "Ready"],
-  ["Gmail connection", "Next"],
-  ["Inbox sync", "Queued"],
-  ["AI digest", "Prototype"],
-];
-
 export default async function DashboardPage() {
-  const user = await currentUser();
-  const firstName = user?.firstName ?? "Founder";
+  const user = await getCurrentMailodiUser();
+  const firstName = user?.first_name ?? "Founder";
+  const setupSteps = [
+    ["Account", user ? "Synced" : "Ready"],
+    ["Gmail connection", "Next"],
+    ["Inbox sync", "Queued"],
+    ["AI digest", "Prototype"],
+  ];
 
   return (
     <main className="dashboardPage">
@@ -54,6 +53,7 @@ export default async function DashboardPage() {
             <p className="dashboardEyebrow">Mailodi Command Center</p>
             <h1>Good evening, {firstName}.</h1>
             <p>Your AI email chief of staff has 3 priority actions ready.</p>
+            <span className="userSyncPill">Synced to Neon · User #{user?.id}</span>
           </div>
           <UserButton />
         </header>
@@ -131,5 +131,3 @@ export default async function DashboardPage() {
     </main>
   );
 }
-
-

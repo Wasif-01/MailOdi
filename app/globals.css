@@ -1921,3 +1921,18 @@ h1,
     align-items: flex-start;
   }
 }
+
+.userSyncPill {
+  display: inline-flex;
+  width: fit-content;
+  margin-top: 12px;
+  border-radius: 999px;
+  background: #d1fae5;
+  color: #047857;
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  padding: 7px 10px;
+  text-transform: uppercase;
+}
