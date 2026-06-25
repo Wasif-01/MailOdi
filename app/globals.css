@@ -1373,3 +1373,152 @@ h1,
     width: 100%;
   }
 }
+
+/* Waitlist admin dashboard */
+.adminInsightGrid {
+  display: grid;
+  grid-template-columns: minmax(170px, 0.7fr) minmax(0, 1.3fr);
+  gap: 14px;
+  margin: -8px 0 22px;
+}
+
+.adminInsightCard {
+  min-width: 0;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: #fbfaf7;
+  padding: 18px;
+}
+
+.adminInsightCard > span,
+.adminSearch span {
+  display: block;
+  color: var(--muted);
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.adminInsightCard > strong {
+  display: block;
+  font-family: var(--font-syne), Arial, Helvetica, sans-serif;
+  font-size: 36px;
+  line-height: 1;
+}
+
+.adminInsightCard p {
+  color: var(--muted);
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+.sourceList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.sourceList div {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: white;
+  padding: 7px 10px;
+}
+
+.sourceList strong {
+  font-size: 13px;
+}
+
+.sourceList em {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: white;
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.adminControls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: end;
+  margin-bottom: 16px;
+}
+
+.adminSearch input {
+  width: 100%;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  outline: none;
+  padding: 13px 14px;
+}
+
+.adminSearch input:focus {
+  border-color: #93c5fd;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+}
+
+.adminActions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.adminActions button {
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--ink);
+  color: white;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  padding: 13px 15px;
+  white-space: nowrap;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+
+.adminActions button:first-child {
+  background: white;
+  color: var(--ink);
+}
+
+.adminActions button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.adminActions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+@media (max-width: 760px) {
+  .adminInsightGrid,
+  .adminControls {
+    grid-template-columns: 1fr;
+  }
+
+  .adminActions {
+    justify-content: stretch;
+  }
+
+  .adminActions button {
+    flex: 1;
+  }
+}

@@ -1,16 +1,10 @@
 ﻿import { neon } from "@neondatabase/serverless";
 import Link from "next/link";
+import WaitlistDashboard, { type WaitlistSubscriber } from "./waitlist-dashboard";
 
 type SearchParams = Promise<{
   key?: string;
 }>;
-
-type Subscriber = {
-  id: number;
-  email: string;
-  source: string;
-  created_at: string;
-};
 
 type CountRow = {
   total: string;
@@ -19,12 +13,6 @@ type CountRow = {
 
 export const dynamic = "force-dynamic";
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en-IN", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
-}
 
 export default async function WaitlistAdminPage({
   searchParams,
@@ -78,7 +66,7 @@ export default async function WaitlistAdminPage({
     FROM waitlist_subscribers
     ORDER BY created_at DESC
     LIMIT 200
-  `) as Subscriber[];
+  `) as WaitlistSubscriber[];
 
   const [counts] = (await sql`
     SELECT
@@ -124,39 +112,10 @@ export default async function WaitlistAdminPage({
           <span className="adminLivePill">Live database</span>
         </div>
 
-        <div className="adminTableWrap">
-          <table className="adminTable">
-            <thead>
-              <tr>
-                <th>Email</th>
-                <th>Source</th>
-                <th>Joined</th>
-              </tr>
-            </thead>
-            <tbody>
-              {subscribers.map((subscriber) => (
-                <tr key={subscriber.id}>
-                  <td>
-                    <strong>{subscriber.email}</strong>
-                  </td>
-                  <td><span className="sourcePill">{subscriber.source}</span></td>
-                  <td>{formatDate(subscriber.created_at)}</td>
-                </tr>
-              ))}
-              {subscribers.length === 0 ? (
-                <tr>
-                  <td colSpan={3}>
-                    <div className="adminEmptyState">
-                      <strong>No subscribers yet.</strong>
-                      <span>Once someone joins from the landing page, they will appear here.</span>
-                    </div>
-                  </td>
-                </tr>
-              ) : null}
-            </tbody>
-          </table>
-        </div>
+        <WaitlistDashboard subscribers={subscribers} />
       </section>
     </main>
   );
 }
+
+
