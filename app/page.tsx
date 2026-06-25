@@ -100,7 +100,7 @@ export default function Home() {
             Mailodi reads your email, tracks every commitment, and tells you exactly what needs your attention before a deal, client, or relationship slips away.
           </p>
           <div className="heroActions">
-            <a href="#join" className="primaryBtn">Join the Waitlist</a>
+            <a href="/dashboard" className="primaryBtn">Open Dashboard</a>
             <a href="#how" className="ghostBtn">See how it works →</a>
           </div>
           <div className="trustStrip" aria-label="Mailodi benefits">
@@ -246,3 +246,4 @@ export default function Home() {
     </main>
   );
 }
+
