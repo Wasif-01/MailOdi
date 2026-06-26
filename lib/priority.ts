@@ -17,16 +17,14 @@ const urgentTerms = [
   "urgent",
   "asap",
   "immediately",
-  "important",
   "action required",
   "deadline",
   "overdue",
-  "payment",
-  "invoice",
+  "payment failed",
+  "invoice overdue",
   "security alert",
-  "verification code",
-  "password",
-  "sign-in",
+  "suspicious",
+  "unauthorized",
 ];
 
 const businessTerms = [
@@ -43,7 +41,9 @@ const businessTerms = [
   "approval",
   "document",
   "due diligence",
-  "subscription",
+  "acquisition",
+  "partnership",
+  "customer",
 ];
 
 const lowValueTerms = [
@@ -52,13 +52,56 @@ const lowValueTerms = [
   "sale",
   "discount",
   "terms of service",
+  "privacy policy",
+  "policy update",
+  "product update",
   "no-reply",
   "noreply",
   "unsubscribe",
 ];
 
+const temporaryCodeTerms = [
+  "verification code",
+  "verify your email",
+  "one-time code",
+  "otp",
+  "passcode",
+];
+
 function includesAny(text: string, terms: string[]) {
   return terms.some((term) => text.includes(term));
+}
+
+function labelForScore(score: number): PriorityResult["priorityLabel"] {
+  if (score >= 75) {
+    return "urgent";
+  }
+
+  if (score >= 55) {
+    return "follow_up";
+  }
+
+  if (score >= 35) {
+    return "watch";
+  }
+
+  return "low";
+}
+
+function actionForLabel(label: PriorityResult["priorityLabel"]) {
+  if (label === "urgent") {
+    return "Review now";
+  }
+
+  if (label === "follow_up") {
+    return "Plan reply";
+  }
+
+  if (label === "watch") {
+    return "Scan later";
+  }
+
+  return "Ignore for now";
 }
 
 export function scoreEmailPriority(message: MessageForPriority): PriorityResult {
@@ -67,66 +110,52 @@ export function scoreEmailPriority(message: MessageForPriority): PriorityResult 
   const sender = `${message.fromName ?? ""} ${message.fromEmail ?? ""}`;
   const text = `${subject} ${snippet} ${sender}`.toLowerCase();
   let score = 35;
-  const reasons: string[] = [];
+  let reason = "worth scanning, but not urgent yet";
 
-  if (includesAny(text, urgentTerms)) {
+  const isTemporaryCode = includesAny(text, temporaryCodeTerms);
+  const isLowValue = message.labelIds.includes("CATEGORY_PROMOTIONS") || includesAny(text, lowValueTerms);
+  const isSocialOrForum =
+    message.labelIds.includes("CATEGORY_SOCIAL") || message.labelIds.includes("CATEGORY_FORUMS");
+  const isBusiness = includesAny(text, businessTerms);
+  const isUrgent = includesAny(text, urgentTerms);
+
+  if (isUrgent) {
     score += 35;
-    reasons.push("contains urgent or account-sensitive language");
+    reason = "contains urgent or account-sensitive language";
   }
 
-  if (includesAny(text, businessTerms)) {
+  if (isBusiness) {
     score += 25;
-    reasons.push("looks related to business, clients, deals, or meetings");
+    reason = "looks related to business, clients, deals, or meetings";
   }
 
-  if (message.labelIds.includes("IMPORTANT")) {
+  if (message.labelIds.includes("IMPORTANT") && !isLowValue && !isTemporaryCode) {
     score += 15;
-    reasons.push("Gmail marked it important");
+    reason = "Gmail marked it important";
   }
 
-  if (message.labelIds.includes("CATEGORY_PROMOTIONS") || includesAny(text, lowValueTerms)) {
+  if (isTemporaryCode) {
     score -= 25;
-    reasons.push("looks promotional or informational");
+    reason = "looks like a temporary verification message, not a business follow-up";
   }
 
-  if (message.labelIds.includes("CATEGORY_SOCIAL") || message.labelIds.includes("CATEGORY_FORUMS")) {
+  if (isLowValue) {
+    score -= 35;
+    reason = "looks informational or promotional, not action-critical";
+  }
+
+  if (isSocialOrForum) {
     score -= 20;
-    reasons.push("Gmail categorized it as lower-priority inbox activity");
+    reason = "Gmail categorized it as lower-priority inbox activity";
   }
 
   score = Math.max(0, Math.min(100, score));
-
-  if (score >= 75) {
-    return {
-      priorityScore: score,
-      priorityLabel: "urgent",
-      priorityReason: reasons[0] ?? "this email appears to need fast attention",
-      suggestedAction: "Review now",
-    };
-  }
-
-  if (score >= 55) {
-    return {
-      priorityScore: score,
-      priorityLabel: "follow_up",
-      priorityReason: reasons[0] ?? "this email may need a reply or follow-up",
-      suggestedAction: "Plan reply",
-    };
-  }
-
-  if (score >= 35) {
-    return {
-      priorityScore: score,
-      priorityLabel: "watch",
-      priorityReason: reasons[0] ?? "worth scanning, but not urgent yet",
-      suggestedAction: "Scan later",
-    };
-  }
+  const priorityLabel = labelForScore(score);
 
   return {
     priorityScore: score,
-    priorityLabel: "low",
-    priorityReason: reasons[0] ?? "likely safe to ignore for now",
-    suggestedAction: "Ignore for now",
+    priorityLabel,
+    priorityReason: reason,
+    suggestedAction: actionForLabel(priorityLabel),
   };
 }
