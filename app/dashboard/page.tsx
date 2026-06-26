@@ -9,6 +9,7 @@ type SearchParams = Promise<{
   gmail?: string;
   reason?: string;
   count?: string;
+  new?: string;
 }>;
 
 const priorityItems = [
@@ -32,7 +33,7 @@ const priorityItems = [
   },
 ];
 
-function getGmailNotice(gmail?: string, detail?: string) {
+function getGmailNotice(gmail?: string, detail?: string, newCount?: string) {
   if (gmail === "missing-google-client-id") {
     return "Gmail setup route is ready. Add GOOGLE_CLIENT_ID before real OAuth starts.";
   }
@@ -42,7 +43,11 @@ function getGmailNotice(gmail?: string, detail?: string) {
   }
 
   if (gmail === "synced") {
-    return `Gmail sync complete. AI ranked ${detail ?? "latest"} messages.`;
+    if (newCount === "0") {
+      return `Gmail refreshed. No new messages found, and your daily limit was not used.`;
+    }
+
+    return `Gmail sync complete. Saved ${newCount ?? detail ?? "latest"} new messages and refreshed AI ranking.`;
   }
 
   if (gmail === "sync-not-connected") {
@@ -143,7 +148,7 @@ export default async function DashboardPage({
   const dailyDigest = createDailyDigest(syncedMessages);
   const syncAllowance = user ? getSyncAllowance(user) : null;
   const firstName = user?.first_name ?? "Founder";
-  const gmailNotice = getGmailNotice(params.gmail, params.count ?? params.reason);
+  const gmailNotice = getGmailNotice(params.gmail, params.count ?? params.reason, params.new);
   const gmailStatus = inboxConnection?.status ?? "not_connected";
   const priorityActionCount = syncedMessages.filter(
     (message) => (message.priority_score ?? 0) >= 55,
@@ -321,6 +326,7 @@ export default async function DashboardPage({
     </main>
   );
 }
+
 
 
 

@@ -26,6 +26,10 @@ export type GmailMessage = {
   updated_at: string;
 };
 
+export type SavedGmailMessage = GmailMessage & {
+  was_new: boolean;
+};
+
 export type GmailMessageInput = {
   userId: number;
   inboxConnectionId: number;
@@ -110,9 +114,17 @@ export async function upsertGmailMessages(messages: GmailMessageInput[]) {
   }
 
   const sql = getSql();
-  const savedMessages: GmailMessage[] = [];
+  const savedMessages: SavedGmailMessage[] = [];
 
   for (const message of messages) {
+    const existingRows = (await sql`
+      SELECT id
+      FROM gmail_messages
+      WHERE inbox_connection_id = ${message.inboxConnectionId}
+        AND gmail_message_id = ${message.gmailMessageId}
+      LIMIT 1
+    `) as Array<{ id: number }>;
+    const wasNew = existingRows.length === 0;
     const [savedMessage] = (await sql`
       INSERT INTO gmail_messages (
         user_id,
@@ -174,7 +186,7 @@ export async function upsertGmailMessages(messages: GmailMessageInput[]) {
       RETURNING id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, internal_date, received_at, created_at, updated_at
     `) as GmailMessage[];
 
-    savedMessages.push(savedMessage);
+    savedMessages.push({ ...savedMessage, was_new: wasNew });
   }
 
   return savedMessages;
@@ -192,3 +204,6 @@ export async function getRecentGmailMessages(userId: number, limit = 10) {
     LIMIT ${limit}
   `) as GmailMessage[];
 }
+
+
+

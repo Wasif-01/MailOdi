@@ -255,10 +255,13 @@ export async function GET(request: Request) {
     });
 
     const savedMessages = await upsertGmailMessages(messageInputs);
-    await recordSyncUsage(user.id, savedMessages.length);
+    const newMessageCount = savedMessages.filter((message) => message.was_new).length;
+    await recordSyncUsage(user.id, newMessageCount);
     await markInboxSynced(connection.id);
 
-    return NextResponse.redirect(new URL(`/dashboard?gmail=synced&count=${savedMessages.length}`, request.url));
+    return NextResponse.redirect(
+      new URL(`/dashboard?gmail=synced&count=${savedMessages.length}&new=${newMessageCount}`, request.url),
+    );
   } catch (error) {
     const message = error instanceof Error ? error.message : "Gmail sync failed.";
     return NextResponse.redirect(
@@ -266,6 +269,7 @@ export async function GET(request: Request) {
     );
   }
 }
+
 
 
 
