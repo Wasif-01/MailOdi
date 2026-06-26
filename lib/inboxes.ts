@@ -141,6 +141,90 @@ export async function markInboxConnectionConnected({
   return connection;
 }
 
+
+export type ConnectedInboxConnection = InboxConnection & {
+  user: MailodiUser;
+};
+
+export async function listConnectedInboxConnections(limit = 25, provider = "gmail") {
+  await ensureInboxConnectionsTable();
+  const sql = getSql();
+
+  const rows = (await sql`
+    SELECT
+      inbox_connections.id,
+      inbox_connections.user_id,
+      inbox_connections.provider,
+      inbox_connections.provider_account_email,
+      inbox_connections.status,
+      inbox_connections.scopes,
+      inbox_connections.access_token_encrypted,
+      inbox_connections.refresh_token_encrypted,
+      inbox_connections.token_expires_at,
+      inbox_connections.last_sync_at,
+      inbox_connections.created_at,
+      inbox_connections.updated_at,
+      users.clerk_user_id,
+      users.email,
+      users.first_name,
+      users.last_name,
+      users.image_url,
+      users.plan,
+      users.daily_sync_limit,
+      users.daily_sync_used,
+      users.sync_usage_date,
+      users.created_at AS user_created_at,
+      users.updated_at AS user_updated_at
+    FROM inbox_connections
+    INNER JOIN users ON users.id = inbox_connections.user_id
+    WHERE inbox_connections.provider = ${provider}
+      AND inbox_connections.status = 'connected'
+    ORDER BY COALESCE(inbox_connections.last_sync_at, inbox_connections.created_at) ASC
+    LIMIT ${limit}
+  `) as Array<InboxConnection & {
+    clerk_user_id: string;
+    email: string;
+    first_name: string | null;
+    last_name: string | null;
+    image_url: string | null;
+    plan: MailodiUser["plan"];
+    daily_sync_limit: number;
+    daily_sync_used: number;
+    sync_usage_date: string | null;
+    user_created_at: string;
+    user_updated_at: string;
+  }>;
+
+  return rows.map((row) => ({
+    id: row.id,
+    user_id: row.user_id,
+    provider: row.provider,
+    provider_account_email: row.provider_account_email,
+    status: row.status,
+    scopes: row.scopes,
+    access_token_encrypted: row.access_token_encrypted,
+    refresh_token_encrypted: row.refresh_token_encrypted,
+    token_expires_at: row.token_expires_at,
+    last_sync_at: row.last_sync_at,
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+    user: {
+      id: row.user_id,
+      clerk_user_id: row.clerk_user_id,
+      email: row.email,
+      first_name: row.first_name,
+      last_name: row.last_name,
+      image_url: row.image_url,
+      plan: row.plan,
+      daily_sync_limit: row.daily_sync_limit,
+      daily_sync_used: row.daily_sync_used,
+      sync_usage_date: row.sync_usage_date,
+      created_at: row.user_created_at,
+      updated_at: row.user_updated_at,
+    },
+  })) satisfies ConnectedInboxConnection[];
+}
+
 export async function updateInboxAccessToken({
   connectionId,
   accessTokenEncrypted,
@@ -171,4 +255,5 @@ export async function markInboxSynced(connectionId: number, syncedAt = new Date(
     WHERE id = ${connectionId}
   `;
 }
+
 

@@ -105,6 +105,10 @@ function getSenderTrustClass(message: GmailMessage) {
     return "risky";
   }
 
+  if ((message.priority_score ?? 0) < 55) {
+    return "unknown";
+  }
+
   return "verify";
 }
 
@@ -115,6 +119,10 @@ function getSenderTrustBadge(message: GmailMessage) {
 
   if (message.sender_trust_label === "risky") {
     return "Risky";
+  }
+
+  if ((message.priority_score ?? 0) < 55) {
+    return "Unknown sender";
   }
 
   return "Verify sender";
@@ -326,6 +334,7 @@ export default async function DashboardPage({
     </main>
   );
 }
+
 
 
 
