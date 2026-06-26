@@ -127,7 +127,7 @@ async function refreshAccessToken(refreshToken: string, connectionId: number) {
   return data.access_token;
 }
 
-async function getUsableAccessToken(connection: InboxConnection) {
+export async function getUsableAccessToken(connection: InboxConnection) {
   if (!connection.access_token_encrypted) {
     throw new Error("Gmail access token is missing. Reconnect Gmail.");
   }
@@ -268,3 +268,4 @@ export async function syncGmailConnection({
     limitReached: false,
   };
 }
+

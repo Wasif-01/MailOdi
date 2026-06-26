@@ -42,6 +42,18 @@ function getGmailNotice(gmail?: string, detail?: string, newCount?: string) {
     return "Gmail connected successfully. Mailodi can now prepare for inbox sync.";
   }
 
+  if (gmail === "watch-started") {
+    return "Background Gmail watch is active. New incoming mail can now trigger Mailodi through Pub/Sub.";
+  }
+
+  if (gmail === "watch-missing-topic") {
+    return "Add GOOGLE_PUBSUB_TOPIC before starting background Gmail watch.";
+  }
+
+  if (gmail === "watch-not-connected") {
+    return "Connect Gmail before starting background watch.";
+  }
+
   if (gmail === "synced") {
     if (newCount === "0") {
       return `Gmail checked for new arrivals. No new messages found, and your daily limit was not used.`;
@@ -162,16 +174,23 @@ export default async function DashboardPage({
     (message) => (message.priority_score ?? 0) >= 55,
   ).length;
   const headlinePriorityCount = syncedMessages.length > 0 ? priorityActionCount : 3;
+  const watchActive = inboxConnection?.gmail_watch_expires_at
+    ? new Date(inboxConnection.gmail_watch_expires_at).getTime() > Date.now()
+    : false;
   const setupSteps = [
     ["Account", user ? "Synced" : "Ready"],
     ["Gmail connection", gmailStatus === "connected" ? "Connected" : inboxConnection ? "Started" : "Next"],
     ["Inbox sync", syncedMessages.length > 0 ? `${syncedMessages.length} saved` : "Queued"],
+    ["Background watch", watchActive ? "Active" : gmailStatus === "connected" ? "Ready" : "Queued"],
     ["Daily digest", syncedMessages.length > 0 ? "Ready" : "Queued"],
     ["Plan", syncAllowance ? syncAllowance.plan : "basic"],
   ];
+  const watchText = watchActive
+    ? "Background watch is active. Pub/Sub can notify Mailodi when new Gmail arrives."
+    : "Start background watch after Pub/Sub is configured, then Gmail can notify Mailodi on new arrivals.";
   const gmailSetupNote = inboxConnection
     ? gmailStatus === "connected"
-      ? `Gmail connected for ${inboxConnection.provider_account_email ?? "your account"}. New-arrival usage: ${syncAllowance?.dailySyncUsed ?? 0}/${syncAllowance?.dailySyncLimit ?? 20} today.`
+      ? `Gmail connected for ${inboxConnection.provider_account_email ?? "your account"}. New-arrival usage: ${syncAllowance?.dailySyncUsed ?? 0}/${syncAllowance?.dailySyncLimit ?? 20} today. ${watchText}`
       : `Connection row #${inboxConnection.id} is ready in Neon. Real Google OAuth is next.`
     : "This creates your Gmail connection record, then starts Google OAuth once credentials are added.";
 
@@ -275,7 +294,12 @@ export default async function DashboardPage({
               ))}
             </div>
             {gmailStatus === "connected" ? (
-              <a className="connectButton" href="/api/gmail/sync">Sync Gmail</a>
+              <>
+                <a className="connectButton" href="/api/gmail/sync">Sync Gmail</a>
+                <a className="connectButton secondary" href="/api/gmail/watch">
+                  {watchActive ? "Renew background watch" : "Start background watch"}
+                </a>
+              </>
             ) : (
               <a className="connectButton" href="/api/gmail/connect">Connect Gmail</a>
             )}
@@ -334,6 +358,7 @@ export default async function DashboardPage({
     </main>
   );
 }
+
 
 
 

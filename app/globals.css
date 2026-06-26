@@ -1849,6 +1849,11 @@ h1,
   background: linear-gradient(90deg, var(--accent), var(--signal));
 }
 
+.connectButton.secondary {
+  margin-top: 10px;
+  background: var(--ink);
+}
+
 .setupNote,
 .digestPanel p {
   color: var(--muted);
@@ -2210,3 +2215,5 @@ h1,
   background: #e0f2fe;
   color: #075985 !important;
 }
+
+
