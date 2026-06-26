@@ -82,6 +82,7 @@ export async function createSetupRequiredInboxConnection(user: MailodiUser, prov
 
   return connection;
 }
+
 export async function markInboxConnectionConnected({
   userId,
   provider = "gmail",
@@ -111,7 +112,8 @@ export async function markInboxConnectionConnected({
       scopes,
       access_token_encrypted,
       refresh_token_encrypted,
-      token_expires_at
+      token_expires_at,
+      last_sync_at
     )
     VALUES (
       ${userId},
@@ -121,7 +123,8 @@ export async function markInboxConnectionConnected({
       ${scopes},
       ${accessTokenEncrypted},
       ${refreshTokenEncrypted},
-      ${tokenExpiresAt}
+      ${tokenExpiresAt},
+      NOW()
     )
     ON CONFLICT (user_id, provider) DO UPDATE SET
       provider_account_email = EXCLUDED.provider_account_email,
@@ -130,12 +133,14 @@ export async function markInboxConnectionConnected({
       access_token_encrypted = EXCLUDED.access_token_encrypted,
       refresh_token_encrypted = COALESCE(EXCLUDED.refresh_token_encrypted, inbox_connections.refresh_token_encrypted),
       token_expires_at = EXCLUDED.token_expires_at,
+      last_sync_at = COALESCE(inbox_connections.last_sync_at, NOW()),
       updated_at = NOW()
     RETURNING id, user_id, provider, provider_account_email, status, scopes, last_sync_at, created_at, updated_at
   `) as InboxConnection[];
 
   return connection;
 }
+
 export async function updateInboxAccessToken({
   connectionId,
   accessTokenEncrypted,
@@ -156,12 +161,12 @@ export async function updateInboxAccessToken({
   `;
 }
 
-export async function markInboxSynced(connectionId: number) {
+export async function markInboxSynced(connectionId: number, syncedAt = new Date()) {
   const sql = getSql();
 
   await sql`
     UPDATE inbox_connections
-    SET last_sync_at = NOW(),
+    SET last_sync_at = ${syncedAt},
         updated_at = NOW()
     WHERE id = ${connectionId}
   `;

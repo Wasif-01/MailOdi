@@ -44,10 +44,10 @@ function getGmailNotice(gmail?: string, detail?: string, newCount?: string) {
 
   if (gmail === "synced") {
     if (newCount === "0") {
-      return `Gmail refreshed. No new messages found, and your daily limit was not used.`;
+      return `Gmail checked for new arrivals. No new messages found, and your daily limit was not used.`;
     }
 
-    return `Gmail sync complete. Saved ${newCount ?? detail ?? "latest"} new messages and refreshed AI ranking.`;
+    return `Gmail checked new arrivals. Saved ${newCount ?? detail ?? "latest"} new messages since your last check.`;
   }
 
   if (gmail === "sync-not-connected") {
@@ -163,7 +163,7 @@ export default async function DashboardPage({
   ];
   const gmailSetupNote = inboxConnection
     ? gmailStatus === "connected"
-      ? `Gmail connected for ${inboxConnection.provider_account_email ?? "your account"}. Sync usage: ${syncAllowance?.dailySyncUsed ?? 0}/${syncAllowance?.dailySyncLimit ?? 20} today.`
+      ? `Gmail connected for ${inboxConnection.provider_account_email ?? "your account"}. New-arrival usage: ${syncAllowance?.dailySyncUsed ?? 0}/${syncAllowance?.dailySyncLimit ?? 20} today.`
       : `Connection row #${inboxConnection.id} is ready in Neon. Real Google OAuth is next.`
     : "This creates your Gmail connection record, then starts Google OAuth once credentials are added.";
 
@@ -196,7 +196,7 @@ export default async function DashboardPage({
 
         <div className="dashboardMetrics">
           <div><span>Priority actions</span><strong>{headlinePriorityCount}</strong></div>
-          <div><span>Synced today</span><strong>{syncAllowance ? `${syncAllowance.dailySyncUsed}/${syncAllowance.dailySyncLimit}` : syncedMessages.length}</strong></div>
+          <div><span>New today</span><strong>{syncAllowance ? `${syncAllowance.dailySyncUsed}/${syncAllowance.dailySyncLimit}` : syncedMessages.length}</strong></div>
           <div><span>Ignored noise</span><strong>{dailyDigest.ignoredCount}</strong></div>
           <div><span>Time saved</span><strong>2.5h</strong></div>
         </div>
@@ -326,6 +326,7 @@ export default async function DashboardPage({
     </main>
   );
 }
+
 
 
 

@@ -212,8 +212,14 @@ export async function GET(request: Request) {
     }
 
     const accessToken = await getUsableAccessToken(connection);
-    const gmailMessages = await fetchLatestGmailMessages(accessToken, Math.min(10, allowance.remainingSyncs));
-    const messageInputs: GmailMessageInput[] = gmailMessages.map((message) => {
+    const syncStartedAt = new Date();
+    const cursorDate = connection.last_sync_at ? new Date(connection.last_sync_at) : new Date(connection.created_at);
+    const gmailMessages = await fetchLatestGmailMessages(accessToken, Math.min(20, allowance.remainingSyncs));
+    const newArrivalMessages = gmailMessages.filter((message) => {
+      const receivedAt = parseMessageDate(message);
+      return receivedAt ? receivedAt.getTime() > cursorDate.getTime() : false;
+    });
+    const messageInputs: GmailMessageInput[] = newArrivalMessages.map((message) => {
       const subject = parseHeader(message, "Subject");
       const { fromName, fromEmail } = parseFrom(parseHeader(message, "From"));
       const { fromEmail: replyToEmail } = parseFrom(parseHeader(message, "Reply-To"));
@@ -257,7 +263,7 @@ export async function GET(request: Request) {
     const savedMessages = await upsertGmailMessages(messageInputs);
     const newMessageCount = savedMessages.filter((message) => message.was_new).length;
     await recordSyncUsage(user.id, newMessageCount);
-    await markInboxSynced(connection.id);
+    await markInboxSynced(connection.id, syncStartedAt);
 
     return NextResponse.redirect(
       new URL(`/dashboard?gmail=synced&count=${savedMessages.length}&new=${newMessageCount}`, request.url),
@@ -269,6 +275,8 @@ export async function GET(request: Request) {
     );
   }
 }
+
+
 
 
 
