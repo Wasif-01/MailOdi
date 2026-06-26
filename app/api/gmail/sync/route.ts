@@ -7,7 +7,7 @@ import {
 } from "@/lib/inboxes";
 import { scoreEmailPriority } from "@/lib/priority";
 import { assessSenderTrust } from "@/lib/sender-trust";
-import { getCurrentMailodiUser } from "@/lib/users";
+import { getCurrentMailodiUser, getSyncAllowance, recordSyncUsage } from "@/lib/users";
 import { NextResponse } from "next/server";
 
 type GmailListResponse = {
@@ -149,9 +149,9 @@ async function getUsableAccessToken(connection: Awaited<ReturnType<typeof getInb
   return decryptSecret(connection.access_token_encrypted);
 }
 
-async function fetchLatestGmailMessages(accessToken: string) {
+async function fetchLatestGmailMessages(accessToken: string, maxResults: number) {
   const listUrl = new URL("https://gmail.googleapis.com/gmail/v1/users/me/messages");
-  listUrl.searchParams.set("maxResults", "10");
+  listUrl.searchParams.set("maxResults", String(maxResults));
   listUrl.searchParams.append("labelIds", "INBOX");
 
   const listResponse = await fetch(listUrl, {
@@ -173,6 +173,7 @@ async function fetchLatestGmailMessages(accessToken: string) {
       messageUrl.searchParams.append("metadataHeaders", "Subject");
       messageUrl.searchParams.append("metadataHeaders", "From");
       messageUrl.searchParams.append("metadataHeaders", "Date");
+      messageUrl.searchParams.append("metadataHeaders", "Reply-To");
 
       const messageResponse = await fetch(messageUrl, {
         headers: { Authorization: `Bearer ${accessToken}` },
@@ -204,11 +205,18 @@ export async function GET(request: Request) {
       return NextResponse.redirect(new URL("/dashboard?gmail=sync-not-connected", request.url));
     }
 
+    const allowance = getSyncAllowance(user);
+
+    if (allowance.remainingSyncs <= 0) {
+      return NextResponse.redirect(new URL("/dashboard?gmail=limit-reached", request.url));
+    }
+
     const accessToken = await getUsableAccessToken(connection);
-    const gmailMessages = await fetchLatestGmailMessages(accessToken);
+    const gmailMessages = await fetchLatestGmailMessages(accessToken, Math.min(10, allowance.remainingSyncs));
     const messageInputs: GmailMessageInput[] = gmailMessages.map((message) => {
       const subject = parseHeader(message, "Subject");
       const { fromName, fromEmail } = parseFrom(parseHeader(message, "From"));
+      const { fromEmail: replyToEmail } = parseFrom(parseHeader(message, "Reply-To"));
       const snippet = decodeHtmlEntities(message.snippet ?? null);
       const labelIds = message.labelIds ?? [];
       const receivedAt = parseMessageDate(message);
@@ -224,6 +232,7 @@ export async function GET(request: Request) {
         subject,
         fromEmail,
         fromName,
+        replyToEmail,
         snippet,
         currentUserEmail: user.email,
       });
@@ -246,6 +255,7 @@ export async function GET(request: Request) {
     });
 
     const savedMessages = await upsertGmailMessages(messageInputs);
+    await recordSyncUsage(user.id, savedMessages.length);
     await markInboxSynced(connection.id);
 
     return NextResponse.redirect(new URL(`/dashboard?gmail=synced&count=${savedMessages.length}`, request.url));
@@ -256,5 +266,6 @@ export async function GET(request: Request) {
     );
   }
 }
+
 
 

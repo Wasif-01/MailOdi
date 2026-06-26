@@ -3,7 +3,7 @@ import Link from "next/link";
 import { createDailyDigest } from "@/lib/digest";
 import { getRecentGmailMessages, type GmailMessage } from "@/lib/gmail-messages";
 import { getInboxConnection } from "@/lib/inboxes";
-import { getCurrentMailodiUser } from "@/lib/users";
+import { getCurrentMailodiUser, getSyncAllowance } from "@/lib/users";
 
 type SearchParams = Promise<{
   gmail?: string;
@@ -47,6 +47,10 @@ function getGmailNotice(gmail?: string, detail?: string) {
 
   if (gmail === "sync-not-connected") {
     return "Connect Gmail before running inbox sync.";
+  }
+
+  if (gmail === "limit-reached") {
+    return "Daily sync limit reached for your current plan. New syncs open again tomorrow.";
   }
 
   if (gmail === "callback-ready") {
@@ -137,6 +141,7 @@ export default async function DashboardPage({
       ])
     : [null, []];
   const dailyDigest = createDailyDigest(syncedMessages);
+  const syncAllowance = user ? getSyncAllowance(user) : null;
   const firstName = user?.first_name ?? "Founder";
   const gmailNotice = getGmailNotice(params.gmail, params.count ?? params.reason);
   const gmailStatus = inboxConnection?.status ?? "not_connected";
@@ -149,10 +154,11 @@ export default async function DashboardPage({
     ["Gmail connection", gmailStatus === "connected" ? "Connected" : inboxConnection ? "Started" : "Next"],
     ["Inbox sync", syncedMessages.length > 0 ? `${syncedMessages.length} saved` : "Queued"],
     ["Daily digest", syncedMessages.length > 0 ? "Ready" : "Queued"],
+    ["Plan", syncAllowance ? syncAllowance.plan : "basic"],
   ];
   const gmailSetupNote = inboxConnection
     ? gmailStatus === "connected"
-      ? `Gmail connected for ${inboxConnection.provider_account_email ?? "your account"}. Sync again anytime to refresh AI priority.`
+      ? `Gmail connected for ${inboxConnection.provider_account_email ?? "your account"}. Sync usage: ${syncAllowance?.dailySyncUsed ?? 0}/${syncAllowance?.dailySyncLimit ?? 20} today.`
       : `Connection row #${inboxConnection.id} is ready in Neon. Real Google OAuth is next.`
     : "This creates your Gmail connection record, then starts Google OAuth once credentials are added.";
 
@@ -185,7 +191,7 @@ export default async function DashboardPage({
 
         <div className="dashboardMetrics">
           <div><span>Priority actions</span><strong>{headlinePriorityCount}</strong></div>
-          <div><span>Synced emails</span><strong>{syncedMessages.length}</strong></div>
+          <div><span>Synced today</span><strong>{syncAllowance ? `${syncAllowance.dailySyncUsed}/${syncAllowance.dailySyncLimit}` : syncedMessages.length}</strong></div>
           <div><span>Ignored noise</span><strong>{dailyDigest.ignoredCount}</strong></div>
           <div><span>Time saved</span><strong>2.5h</strong></div>
         </div>
@@ -315,6 +321,7 @@ export default async function DashboardPage({
     </main>
   );
 }
+
 
 
 

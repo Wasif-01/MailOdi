@@ -1,6 +1,8 @@
 ﻿import { currentUser } from "@clerk/nextjs/server";
 import { getSql } from "./db";
 
+export type MailodiPlan = "basic" | "premium" | "business";
+
 export type MailodiUser = {
   id: number;
   clerk_user_id: string;
@@ -8,11 +10,32 @@ export type MailodiUser = {
   first_name: string | null;
   last_name: string | null;
   image_url: string | null;
+  plan: MailodiPlan;
+  daily_sync_limit: number;
+  daily_sync_used: number;
+  sync_usage_date: string | null;
   created_at: string;
   updated_at: string;
 };
 
+export type SyncAllowance = {
+  plan: MailodiPlan;
+  dailySyncLimit: number;
+  dailySyncUsed: number;
+  remainingSyncs: number;
+  usageDate: string;
+};
+
 let usersTableReady: Promise<void> | null = null;
+
+function getUsageDate() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
 
 async function setupUsersTable() {
   const sql = getSql();
@@ -25,10 +48,19 @@ async function setupUsersTable() {
       first_name TEXT,
       last_name TEXT,
       image_url TEXT,
+      plan TEXT NOT NULL DEFAULT 'basic',
+      daily_sync_limit INTEGER NOT NULL DEFAULT 20,
+      daily_sync_used INTEGER NOT NULL DEFAULT 0,
+      sync_usage_date TEXT,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `;
+
+  await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS plan TEXT NOT NULL DEFAULT 'basic'`;
+  await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS daily_sync_limit INTEGER NOT NULL DEFAULT 20`;
+  await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS daily_sync_used INTEGER NOT NULL DEFAULT 0`;
+  await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS sync_usage_date TEXT`;
 
   await sql`
     CREATE INDEX IF NOT EXISTS users_email_idx ON users (email)
@@ -42,6 +74,41 @@ export async function ensureUsersTable() {
   });
 
   return usersTableReady;
+}
+
+export function getSyncAllowance(user: MailodiUser): SyncAllowance {
+  const usageDate = getUsageDate();
+  const dailySyncUsed = user.sync_usage_date === usageDate ? user.daily_sync_used : 0;
+  const remainingSyncs = Math.max(0, user.daily_sync_limit - dailySyncUsed);
+
+  return {
+    plan: user.plan,
+    dailySyncLimit: user.daily_sync_limit,
+    dailySyncUsed,
+    remainingSyncs,
+    usageDate,
+  };
+}
+
+export async function recordSyncUsage(userId: number, count: number) {
+  if (count <= 0) {
+    return;
+  }
+
+  await ensureUsersTable();
+  const sql = getSql();
+  const usageDate = getUsageDate();
+
+  await sql`
+    UPDATE users
+    SET daily_sync_used = CASE
+          WHEN sync_usage_date = ${usageDate} THEN daily_sync_used + ${count}
+          ELSE ${count}
+        END,
+        sync_usage_date = ${usageDate},
+        updated_at = NOW()
+    WHERE id = ${userId}
+  `;
 }
 
 export async function getCurrentMailodiUser() {
@@ -79,7 +146,7 @@ export async function getCurrentMailodiUser() {
       last_name = EXCLUDED.last_name,
       image_url = EXCLUDED.image_url,
       updated_at = NOW()
-    RETURNING id, clerk_user_id, email, first_name, last_name, image_url, created_at, updated_at
+    RETURNING id, clerk_user_id, email, first_name, last_name, image_url, plan, daily_sync_limit, daily_sync_used, sync_usage_date, created_at, updated_at
   `) as MailodiUser[];
 
   return user;

@@ -6,6 +6,7 @@
 
 type SenderTrustInput = {
   fromEmail: string | null;
+  replyToEmail?: string | null;
   fromName: string | null;
   subject: string | null;
   snippet: string | null;
@@ -20,6 +21,8 @@ const freeEmailDomains = new Set([
   "proton.me",
   "protonmail.com",
   "icloud.com",
+  "aol.com",
+  "rediffmail.com",
 ]);
 
 const riskyTerms = [
@@ -30,9 +33,13 @@ const riskyTerms = [
   "claim now",
   "crypto wallet",
   "seed phrase",
-  "password",
-  "bank account",
   "wire transfer",
+  "gift card",
+  "bank account",
+  "password reset",
+  "verify your password",
+  "act now",
+  "limited time",
 ];
 
 const sensitiveBusinessTerms = [
@@ -49,6 +56,30 @@ const sensitiveBusinessTerms = [
   "contract",
   "payment",
   "invoice",
+  "acquisition",
+  "cap table",
+];
+
+const trustedProviderDomains = [
+  "google.com",
+  "clerk.dev",
+  "clerk.com",
+  "github.com",
+  "vercel.com",
+  "neon.tech",
+];
+
+const impersonationNames = [
+  "google",
+  "gmail",
+  "clerk",
+  "github",
+  "vercel",
+  "neon",
+  "bank",
+  "support",
+  "security",
+  "admin",
 ];
 
 function includesAny(text: string, terms: string[]) {
@@ -61,33 +92,52 @@ function getDomain(email: string | null) {
 }
 
 function isTrustedProviderDomain(domain: string | null) {
-  return Boolean(
-    domain &&
-      (domain === "google.com" ||
-        domain.endsWith(".google.com") ||
-        domain === "clerk.dev" ||
-        domain.endsWith(".clerk.dev")),
-  );
+  return Boolean(domain && trustedProviderDomains.some((trustedDomain) => domain === trustedDomain || domain.endsWith(`.${trustedDomain}`)));
+}
+
+function isSameDomain(first: string | null, second: string | null) {
+  return Boolean(first && second && first === second);
 }
 
 export function assessSenderTrust(input: SenderTrustInput): SenderTrustResult {
   const fromEmail = input.fromEmail?.toLowerCase().trim() ?? null;
-  const domain = getDomain(fromEmail);
+  const replyToEmail = input.replyToEmail?.toLowerCase().trim() ?? null;
+  const fromDomain = getDomain(fromEmail);
+  const replyToDomain = getDomain(replyToEmail);
+  const currentUserEmail = input.currentUserEmail.toLowerCase();
   const text = `${input.subject ?? ""} ${input.snippet ?? ""} ${input.fromName ?? ""} ${fromEmail ?? ""}`.toLowerCase();
-  const isOwnEmail = Boolean(fromEmail && fromEmail === input.currentUserEmail.toLowerCase());
+  const isOwnEmail = Boolean(fromEmail && fromEmail === currentUserEmail);
   const hasSensitiveBusinessTerms = includesAny(text, sensitiveBusinessTerms);
   const hasRiskyTerms = includesAny(text, riskyTerms);
-  const isFreeEmail = Boolean(domain && freeEmailDomains.has(domain));
+  const isFreeEmail = Boolean(fromDomain && freeEmailDomains.has(fromDomain));
+  const nameLooksOfficial = includesAny(`${input.fromName ?? ""}`.toLowerCase(), impersonationNames);
+  const fromTrustedProvider = isTrustedProviderDomain(fromDomain);
 
-  if (!fromEmail || !domain) {
+  if (!fromEmail || !fromDomain) {
     return {
-      senderTrustScore: 35,
+      senderTrustScore: 30,
       senderTrustLabel: "verify",
       senderTrustReason: "sender identity is incomplete, verify before acting",
     };
   }
 
-  if (hasRiskyTerms && !isTrustedProviderDomain(domain)) {
+  if (replyToDomain && !isSameDomain(fromDomain, replyToDomain) && !isOwnEmail) {
+    return {
+      senderTrustScore: 20,
+      senderTrustLabel: "risky",
+      senderTrustReason: "reply-to domain does not match the sender domain",
+    };
+  }
+
+  if (nameLooksOfficial && !fromTrustedProvider && !isOwnEmail) {
+    return {
+      senderTrustScore: 20,
+      senderTrustLabel: "risky",
+      senderTrustReason: "sender name looks official but the domain is not verified",
+    };
+  }
+
+  if (hasRiskyTerms && !fromTrustedProvider && !isOwnEmail) {
     return {
       senderTrustScore: 15,
       senderTrustLabel: "risky",
@@ -103,7 +153,7 @@ export function assessSenderTrust(input: SenderTrustInput): SenderTrustResult {
     };
   }
 
-  if (isTrustedProviderDomain(domain)) {
+  if (fromTrustedProvider) {
     return {
       senderTrustScore: 85,
       senderTrustLabel: "trusted",
@@ -113,7 +163,7 @@ export function assessSenderTrust(input: SenderTrustInput): SenderTrustResult {
 
   if (hasSensitiveBusinessTerms && isFreeEmail) {
     return {
-      senderTrustScore: 40,
+      senderTrustScore: 35,
       senderTrustLabel: "verify",
       senderTrustReason: "business-sensitive terms came from a free email address",
     };
