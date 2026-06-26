@@ -1,11 +1,13 @@
 ﻿import { UserButton } from "@clerk/nextjs";
 import Link from "next/link";
+import { getRecentGmailMessages } from "@/lib/gmail-messages";
 import { getInboxConnection } from "@/lib/inboxes";
 import { getCurrentMailodiUser } from "@/lib/users";
 
 type SearchParams = Promise<{
   gmail?: string;
   reason?: string;
+  count?: string;
 }>;
 
 const priorityItems = [
@@ -29,7 +31,7 @@ const priorityItems = [
   },
 ];
 
-function getGmailNotice(gmail?: string, reason?: string) {
+function getGmailNotice(gmail?: string, detail?: string) {
   if (gmail === "missing-google-client-id") {
     return "Gmail setup route is ready. Add GOOGLE_CLIENT_ID before real OAuth starts.";
   }
@@ -38,12 +40,20 @@ function getGmailNotice(gmail?: string, reason?: string) {
     return "Gmail connected successfully. Mailodi can now prepare for inbox sync.";
   }
 
+  if (gmail === "synced") {
+    return `Gmail sync complete. Saved ${detail ?? "latest"} messages.`;
+  }
+
+  if (gmail === "sync-not-connected") {
+    return "Connect Gmail before running inbox sync.";
+  }
+
   if (gmail === "callback-ready") {
     return "Google returned an OAuth code. Next step is exchanging it for tokens securely.";
   }
 
   if (gmail === "error") {
-    return `Google connection was cancelled or failed${reason ? `: ${reason}` : "."}`;
+    return `Google connection was cancelled or failed${detail ? `: ${detail}` : "."}`;
   }
 
   if (gmail === "missing-code") {
@@ -61,13 +71,14 @@ export default async function DashboardPage({
   const params = await searchParams;
   const user = await getCurrentMailodiUser();
   const inboxConnection = user ? await getInboxConnection(user.id) : null;
+  const syncedMessages = user ? await getRecentGmailMessages(user.id, 10) : [];
   const firstName = user?.first_name ?? "Founder";
-  const gmailNotice = getGmailNotice(params.gmail, params.reason);
+  const gmailNotice = getGmailNotice(params.gmail, params.count ?? params.reason);
   const gmailStatus = inboxConnection?.status ?? "not_connected";
   const setupSteps = [
     ["Account", user ? "Synced" : "Ready"],
     ["Gmail connection", gmailStatus === "connected" ? "Connected" : inboxConnection ? "Started" : "Next"],
-    ["Inbox sync", "Queued"],
+    ["Inbox sync", syncedMessages.length > 0 ? `${syncedMessages.length} saved` : "Queued"],
     ["AI digest", "Prototype"],
   ];
   const gmailSetupNote = inboxConnection
@@ -104,7 +115,7 @@ export default async function DashboardPage({
         {gmailNotice ? <div className="dashboardNotice">{gmailNotice}</div> : null}
 
         <div className="dashboardMetrics">
-          <div><span>Priority actions</span><strong>3</strong></div>
+          <div><span>Synced emails</span><strong>{syncedMessages.length}</strong></div>
           <div><span>Follow-ups due</span><strong>2</strong></div>
           <div><span>Drafts ready</span><strong>2</strong></div>
           <div><span>Time saved</span><strong>2.5h</strong></div>
@@ -117,23 +128,38 @@ export default async function DashboardPage({
                 <p className="dashboardEyebrow">Today</p>
                 <h2>Priority inbox</h2>
               </div>
-              <span className="liveStatus">Sample data</span>
+              <span className="liveStatus">{syncedMessages.length > 0 ? "Live Gmail" : "Sample data"}</span>
             </div>
 
             <div className="priorityList">
-              {priorityItems.map((item) => (
-                <article className="priorityCard" key={item.title}>
-                  <div>
-                    <span className={`urgencyDot ${item.urgency.toLowerCase()}`}></span>
-                    <strong>{item.title}</strong>
-                    <p>{item.detail}</p>
-                  </div>
-                  <div>
-                    <span>{item.urgency}</span>
-                    <button type="button">{item.action}</button>
-                  </div>
-                </article>
-              ))}
+              {syncedMessages.length > 0
+                ? syncedMessages.map((message) => (
+                    <article className="priorityCard" key={message.id}>
+                      <div>
+                        <span className="urgencyDot ready"></span>
+                        <strong>{message.subject ?? "No subject"}</strong>
+                        <p>{message.snippet ?? "No snippet available."}</p>
+                        <small>{message.from_name ?? message.from_email ?? "Unknown sender"}</small>
+                      </div>
+                      <div>
+                        <span>Synced</span>
+                        <button type="button">Review</button>
+                      </div>
+                    </article>
+                  ))
+                : priorityItems.map((item) => (
+                    <article className="priorityCard" key={item.title}>
+                      <div>
+                        <span className={`urgencyDot ${item.urgency.toLowerCase()}`}></span>
+                        <strong>{item.title}</strong>
+                        <p>{item.detail}</p>
+                      </div>
+                      <div>
+                        <span>{item.urgency}</span>
+                        <button type="button">{item.action}</button>
+                      </div>
+                    </article>
+                  ))}
             </div>
           </section>
 
@@ -153,10 +179,12 @@ export default async function DashboardPage({
                 </div>
               ))}
             </div>
-            <a className="connectButton" href="/api/gmail/connect">Connect Gmail</a>
-            <p className="setupNote">
-              {gmailSetupNote}
-            </p>
+            {gmailStatus === "connected" ? (
+              <a className="connectButton" href="/api/gmail/sync">Sync Gmail</a>
+            ) : (
+              <a className="connectButton" href="/api/gmail/connect">Connect Gmail</a>
+            )}
+            <p className="setupNote">{gmailSetupNote}</p>
           </aside>
 
           <section id="followups" className="dashboardPanel followupPanel">
@@ -179,5 +207,3 @@ export default async function DashboardPage({
     </main>
   );
 }
-
-

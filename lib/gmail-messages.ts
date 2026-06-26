@@ -1,0 +1,131 @@
+﻿import { getSql } from "./db";
+
+export type GmailMessage = {
+  id: number;
+  user_id: number;
+  inbox_connection_id: number;
+  gmail_message_id: string;
+  gmail_thread_id: string | null;
+  subject: string | null;
+  from_email: string | null;
+  from_name: string | null;
+  snippet: string | null;
+  label_ids: string[] | null;
+  internal_date: string | null;
+  received_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type GmailMessageInput = {
+  userId: number;
+  inboxConnectionId: number;
+  gmailMessageId: string;
+  gmailThreadId: string | null;
+  subject: string | null;
+  fromEmail: string | null;
+  fromName: string | null;
+  snippet: string | null;
+  labelIds: string[];
+  internalDate: Date | null;
+  receivedAt: Date | null;
+};
+
+export async function ensureGmailMessagesTable() {
+  const sql = getSql();
+
+  await sql`
+    CREATE TABLE IF NOT EXISTS gmail_messages (
+      id BIGSERIAL PRIMARY KEY,
+      user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      inbox_connection_id BIGINT NOT NULL REFERENCES inbox_connections(id) ON DELETE CASCADE,
+      gmail_message_id TEXT NOT NULL,
+      gmail_thread_id TEXT,
+      subject TEXT,
+      from_email TEXT,
+      from_name TEXT,
+      snippet TEXT,
+      label_ids TEXT[],
+      internal_date TIMESTAMPTZ,
+      received_at TIMESTAMPTZ,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      UNIQUE(inbox_connection_id, gmail_message_id)
+    )
+  `;
+
+  await sql`
+    CREATE INDEX IF NOT EXISTS gmail_messages_user_received_idx
+    ON gmail_messages (user_id, received_at DESC)
+  `;
+}
+
+export async function upsertGmailMessages(messages: GmailMessageInput[]) {
+  await ensureGmailMessagesTable();
+
+  if (messages.length === 0) {
+    return [];
+  }
+
+  const sql = getSql();
+  const savedMessages: GmailMessage[] = [];
+
+  for (const message of messages) {
+    const [savedMessage] = (await sql`
+      INSERT INTO gmail_messages (
+        user_id,
+        inbox_connection_id,
+        gmail_message_id,
+        gmail_thread_id,
+        subject,
+        from_email,
+        from_name,
+        snippet,
+        label_ids,
+        internal_date,
+        received_at
+      )
+      VALUES (
+        ${message.userId},
+        ${message.inboxConnectionId},
+        ${message.gmailMessageId},
+        ${message.gmailThreadId},
+        ${message.subject},
+        ${message.fromEmail},
+        ${message.fromName},
+        ${message.snippet},
+        ${message.labelIds},
+        ${message.internalDate},
+        ${message.receivedAt}
+      )
+      ON CONFLICT (inbox_connection_id, gmail_message_id) DO UPDATE SET
+        gmail_thread_id = EXCLUDED.gmail_thread_id,
+        subject = EXCLUDED.subject,
+        from_email = EXCLUDED.from_email,
+        from_name = EXCLUDED.from_name,
+        snippet = EXCLUDED.snippet,
+        label_ids = EXCLUDED.label_ids,
+        internal_date = EXCLUDED.internal_date,
+        received_at = EXCLUDED.received_at,
+        updated_at = NOW()
+      RETURNING id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, internal_date, received_at, created_at, updated_at
+    `) as GmailMessage[];
+
+    savedMessages.push(savedMessage);
+  }
+
+  return savedMessages;
+}
+
+export async function getRecentGmailMessages(userId: number, limit = 10) {
+  await ensureGmailMessagesTable();
+  const sql = getSql();
+
+  return (await sql`
+    SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, internal_date, received_at, created_at, updated_at
+    FROM gmail_messages
+    WHERE user_id = ${userId}
+    ORDER BY COALESCE(received_at, internal_date, created_at) DESC
+    LIMIT ${limit}
+  `) as GmailMessage[];
+}

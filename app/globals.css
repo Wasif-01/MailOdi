@@ -2080,3 +2080,10 @@ h1,
   justify-content: center;
   text-decoration: none;
 }
+
+.priorityCard small {
+  display: block;
+  color: #94a3b8;
+  font-size: 12px;
+  margin-top: 6px;
+}

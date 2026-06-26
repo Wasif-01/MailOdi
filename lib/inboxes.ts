@@ -8,6 +8,9 @@ export type InboxConnection = {
   provider_account_email: string | null;
   status: "setup_required" | "connected" | "error";
   scopes: string[] | null;
+  access_token_encrypted?: string | null;
+  refresh_token_encrypted?: string | null;
+  token_expires_at?: string | null;
   last_sync_at: string | null;
   created_at: string;
   updated_at: string;
@@ -44,7 +47,7 @@ export async function getInboxConnection(userId: number, provider = "gmail") {
   const sql = getSql();
 
   const [connection] = (await sql`
-    SELECT id, user_id, provider, provider_account_email, status, scopes, last_sync_at, created_at, updated_at
+    SELECT id, user_id, provider, provider_account_email, status, scopes, access_token_encrypted, refresh_token_encrypted, token_expires_at, last_sync_at, created_at, updated_at
     FROM inbox_connections
     WHERE user_id = ${userId} AND provider = ${provider}
     LIMIT 1
@@ -121,4 +124,34 @@ export async function markInboxConnectionConnected({
   `) as InboxConnection[];
 
   return connection;
+}
+export async function updateInboxAccessToken({
+  connectionId,
+  accessTokenEncrypted,
+  tokenExpiresAt,
+}: {
+  connectionId: number;
+  accessTokenEncrypted: string;
+  tokenExpiresAt: Date | null;
+}) {
+  const sql = getSql();
+
+  await sql`
+    UPDATE inbox_connections
+    SET access_token_encrypted = ${accessTokenEncrypted},
+        token_expires_at = ${tokenExpiresAt},
+        updated_at = NOW()
+    WHERE id = ${connectionId}
+  `;
+}
+
+export async function markInboxSynced(connectionId: number) {
+  const sql = getSql();
+
+  await sql`
+    UPDATE inbox_connections
+    SET last_sync_at = NOW(),
+        updated_at = NOW()
+    WHERE id = ${connectionId}
+  `;
 }
