@@ -36,6 +36,20 @@ const urgentTerms = [
   "invoice overdue",
 ];
 
+const ownershipDealTerms = [
+  "shares",
+  "shareholding",
+  "equity",
+  "stake",
+  "ownership",
+  "investor",
+  "investors",
+  "valuation",
+  "cap table",
+  "cofounder",
+  "co-founder",
+];
+
 const businessTerms = [
   "proposal",
   "contract",
@@ -53,6 +67,7 @@ const businessTerms = [
   "acquisition",
   "partnership",
   "customer",
+  "terms",
 ];
 
 const lowValueTerms = [
@@ -98,7 +113,11 @@ function labelForScore(score: number): PriorityResult["priorityLabel"] {
   return "low";
 }
 
-function actionForLabel(label: PriorityResult["priorityLabel"]) {
+function actionForLabel(label: PriorityResult["priorityLabel"], isOwnershipDeal: boolean) {
+  if (isOwnershipDeal) {
+    return "Review terms";
+  }
+
   if (label === "urgent") {
     return "Review now";
   }
@@ -123,6 +142,7 @@ export function scoreEmailPriority(message: MessageForPriority): PriorityResult 
   let reason = "worth scanning, but not urgent yet";
 
   const isAccountSecurity = includesAny(text, accountSecurityTerms);
+  const isOwnershipDeal = includesAny(text, ownershipDealTerms);
   const isTemporaryCode = includesAny(text, temporaryCodeTerms);
   const isLowValue = message.labelIds.includes("CATEGORY_PROMOTIONS") || includesAny(text, lowValueTerms);
   const isSocialOrForum =
@@ -149,9 +169,13 @@ export function scoreEmailPriority(message: MessageForPriority): PriorityResult 
     reason = "looks related to business, clients, deals, or meetings";
   }
 
+  if (isOwnershipDeal) {
+    score += 20;
+    reason = "business partnership terms need your review";
+  }
+
   if (message.labelIds.includes("IMPORTANT") && !isLowValue && !isTemporaryCode) {
     score += 15;
-    reason = "Gmail marked it important";
   }
 
   if (isTemporaryCode) {
@@ -176,6 +200,6 @@ export function scoreEmailPriority(message: MessageForPriority): PriorityResult 
     priorityScore: score,
     priorityLabel,
     priorityReason: reason,
-    suggestedAction: actionForLabel(priorityLabel),
+    suggestedAction: actionForLabel(priorityLabel, isOwnershipDeal),
   };
 }
