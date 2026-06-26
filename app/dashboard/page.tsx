@@ -87,6 +87,41 @@ function getPriorityBadge(message: GmailMessage) {
 
   return `AI ${message.priority_score}`;
 }
+function getSenderTrustClass(message: GmailMessage) {
+  if (message.sender_trust_label === "trusted") {
+    return "trusted";
+  }
+
+  if (message.sender_trust_label === "risky") {
+    return "risky";
+  }
+
+  return "verify";
+}
+
+function getSenderTrustBadge(message: GmailMessage) {
+  if (message.sender_trust_label === "trusted") {
+    return "Trusted";
+  }
+
+  if (message.sender_trust_label === "risky") {
+    return "Risky";
+  }
+
+  return "Verify sender";
+}
+
+function getMessageAction(message: GmailMessage) {
+  if (message.sender_trust_label === "risky") {
+    return "Avoid";
+  }
+
+  if (message.sender_trust_label === "verify" && (message.priority_score ?? 0) >= 55) {
+    return "Verify sender";
+  }
+
+  return message.suggested_action ?? "Review";
+}
 
 export default async function DashboardPage({
   searchParams,
@@ -177,10 +212,14 @@ export default async function DashboardPage({
                         {message.priority_reason ? (
                           <small className="priorityReason">Mailodi: {message.priority_reason}.</small>
                         ) : null}
+                        {message.sender_trust_reason ? (
+                          <small className="senderTrustLine">Trust: {message.sender_trust_reason}.</small>
+                        ) : null}
                       </div>
                       <div>
                         <span>{getPriorityBadge(message)}</span>
-                        <button type="button">{message.suggested_action ?? "Review"}</button>
+                        <span className={`trustBadge ${getSenderTrustClass(message)}`}>{getSenderTrustBadge(message)}</span>
+                        <button type="button">{getMessageAction(message)}</button>
                       </div>
                     </article>
                   ))
@@ -276,6 +315,7 @@ export default async function DashboardPage({
     </main>
   );
 }
+
 
 
 

@@ -26,11 +26,23 @@ function getSubject(message: GmailMessage) {
   return message.subject ?? "No subject";
 }
 
+function getSafeAction(message: GmailMessage) {
+  if (message.sender_trust_label === "risky") {
+    return "Avoid";
+  }
+
+  if (message.sender_trust_label === "verify" && (message.priority_score ?? 0) >= 55) {
+    return "Verify sender";
+  }
+
+  return message.suggested_action ?? "Review";
+}
+
 function toDigestItem(message: GmailMessage): DigestItem {
   return {
     subject: getSubject(message),
     sender: getSender(message),
-    action: message.suggested_action ?? "Review",
+    action: getSafeAction(message),
     score: message.priority_score ?? 0,
   };
 }
@@ -73,9 +85,9 @@ export function createDailyDigest(messages: GmailMessage[]): DailyDigest {
     : "Your latest synced emails are ranked and ready to review.";
 
   const nextAction = urgentMessages[0]
-    ? `${urgentMessages[0].suggested_action ?? "Review now"}: "${getSubject(urgentMessages[0])}".`
+    ? `${getSafeAction(urgentMessages[0])}: "${getSubject(urgentMessages[0])}".`
     : followUpMessages[0]
-      ? `${followUpMessages[0].suggested_action ?? "Plan reply"}: "${getSubject(followUpMessages[0])}".`
+      ? `${getSafeAction(followUpMessages[0])}: "${getSubject(followUpMessages[0])}".`
       : watchMessages[0]
         ? `Scan "${getSubject(watchMessages[0])}" when you have a quiet minute.`
         : "No action-critical email found in this sync.";

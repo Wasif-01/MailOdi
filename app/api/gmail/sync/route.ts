@@ -6,6 +6,7 @@ import {
   updateInboxAccessToken,
 } from "@/lib/inboxes";
 import { scoreEmailPriority } from "@/lib/priority";
+import { assessSenderTrust } from "@/lib/sender-trust";
 import { getCurrentMailodiUser } from "@/lib/users";
 import { NextResponse } from "next/server";
 
@@ -219,6 +220,13 @@ export async function GET(request: Request) {
         snippet,
         labelIds,
       });
+      const senderTrust = assessSenderTrust({
+        subject,
+        fromEmail,
+        fromName,
+        snippet,
+        currentUserEmail: user.email,
+      });
 
       return {
         userId: user.id,
@@ -231,6 +239,7 @@ export async function GET(request: Request) {
         snippet,
         labelIds,
         priority,
+        senderTrust,
         internalDate,
         receivedAt,
       };
@@ -247,3 +256,5 @@ export async function GET(request: Request) {
     );
   }
 }
+
+
