@@ -16,7 +16,9 @@ export type InboxConnection = {
   updated_at: string;
 };
 
-export async function ensureInboxConnectionsTable() {
+let inboxConnectionsTableReady: Promise<void> | null = null;
+
+async function setupInboxConnectionsTable() {
   const sql = getSql();
 
   await sql`
@@ -40,6 +42,15 @@ export async function ensureInboxConnectionsTable() {
   await sql`
     CREATE INDEX IF NOT EXISTS inbox_connections_user_id_idx ON inbox_connections (user_id)
   `;
+}
+
+export async function ensureInboxConnectionsTable() {
+  inboxConnectionsTableReady ??= setupInboxConnectionsTable().catch((error) => {
+    inboxConnectionsTableReady = null;
+    throw error;
+  });
+
+  return inboxConnectionsTableReady;
 }
 
 export async function getInboxConnection(userId: number, provider = "gmail") {
@@ -155,3 +166,4 @@ export async function markInboxSynced(connectionId: number) {
     WHERE id = ${connectionId}
   `;
 }
+

@@ -95,8 +95,12 @@ export default async function DashboardPage({
 }) {
   const params = await searchParams;
   const user = await getCurrentMailodiUser();
-  const inboxConnection = user ? await getInboxConnection(user.id) : null;
-  const syncedMessages = user ? await getRecentGmailMessages(user.id, 10) : [];
+  const [inboxConnection, syncedMessages] = user
+    ? await Promise.all([
+        getInboxConnection(user.id),
+        getRecentGmailMessages(user.id, 10),
+      ])
+    : [null, []];
   const dailyDigest = createDailyDigest(syncedMessages);
   const firstName = user?.first_name ?? "Founder";
   const gmailNotice = getGmailNotice(params.gmail, params.count ?? params.reason);
@@ -272,4 +276,5 @@ export default async function DashboardPage({
     </main>
   );
 }
+
 

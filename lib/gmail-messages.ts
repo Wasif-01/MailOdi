@@ -37,7 +37,9 @@ export type GmailMessageInput = {
   priority: PriorityResult;
 };
 
-export async function ensureGmailMessagesTable() {
+let gmailMessagesTableReady: Promise<void> | null = null;
+
+async function setupGmailMessagesTable() {
   const sql = getSql();
 
   await sql`
@@ -78,6 +80,15 @@ export async function ensureGmailMessagesTable() {
     CREATE INDEX IF NOT EXISTS gmail_messages_user_priority_idx
     ON gmail_messages (user_id, priority_score DESC)
   `;
+}
+
+export async function ensureGmailMessagesTable() {
+  gmailMessagesTableReady ??= setupGmailMessagesTable().catch((error) => {
+    gmailMessagesTableReady = null;
+    throw error;
+  });
+
+  return gmailMessagesTableReady;
 }
 
 export async function upsertGmailMessages(messages: GmailMessageInput[]) {
@@ -161,3 +172,4 @@ export async function getRecentGmailMessages(userId: number, limit = 10) {
     LIMIT ${limit}
   `) as GmailMessage[];
 }
+

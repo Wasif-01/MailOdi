@@ -12,7 +12,9 @@ export type MailodiUser = {
   updated_at: string;
 };
 
-export async function ensureUsersTable() {
+let usersTableReady: Promise<void> | null = null;
+
+async function setupUsersTable() {
   const sql = getSql();
 
   await sql`
@@ -31,6 +33,15 @@ export async function ensureUsersTable() {
   await sql`
     CREATE INDEX IF NOT EXISTS users_email_idx ON users (email)
   `;
+}
+
+export async function ensureUsersTable() {
+  usersTableReady ??= setupUsersTable().catch((error) => {
+    usersTableReady = null;
+    throw error;
+  });
+
+  return usersTableReady;
 }
 
 export async function getCurrentMailodiUser() {
