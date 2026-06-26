@@ -2087,3 +2087,12 @@ h1,
   font-size: 12px;
   margin-top: 6px;
 }
+
+.urgencyDot.low {
+  background: #94a3b8;
+}
+
+.priorityReason {
+  color: var(--signal) !important;
+  font-weight: 800;
+}

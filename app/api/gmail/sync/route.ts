@@ -5,6 +5,7 @@ import {
   markInboxSynced,
   updateInboxAccessToken,
 } from "@/lib/inboxes";
+import { scoreEmailPriority } from "@/lib/priority";
 import { getCurrentMailodiUser } from "@/lib/users";
 import { NextResponse } from "next/server";
 
@@ -75,6 +76,19 @@ function parseMessageDate(message: GmailMessageResponse) {
   }
 
   return null;
+}
+
+function decodeHtmlEntities(value: string | null) {
+  if (!value) {
+    return null;
+  }
+
+  return value
+    .replace(/&#39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">");
 }
 
 async function refreshAccessToken(refreshToken: string, connectionId: number) {
@@ -192,20 +206,31 @@ export async function GET(request: Request) {
     const accessToken = await getUsableAccessToken(connection);
     const gmailMessages = await fetchLatestGmailMessages(accessToken);
     const messageInputs: GmailMessageInput[] = gmailMessages.map((message) => {
+      const subject = parseHeader(message, "Subject");
       const { fromName, fromEmail } = parseFrom(parseHeader(message, "From"));
+      const snippet = decodeHtmlEntities(message.snippet ?? null);
+      const labelIds = message.labelIds ?? [];
       const receivedAt = parseMessageDate(message);
       const internalDate = message.internalDate ? new Date(Number(message.internalDate)) : null;
+      const priority = scoreEmailPriority({
+        subject,
+        fromEmail,
+        fromName,
+        snippet,
+        labelIds,
+      });
 
       return {
         userId: user.id,
         inboxConnectionId: connection.id,
         gmailMessageId: message.id,
         gmailThreadId: message.threadId ?? null,
-        subject: parseHeader(message, "Subject"),
+        subject,
         fromEmail,
         fromName,
-        snippet: message.snippet ?? null,
-        labelIds: message.labelIds ?? [],
+        snippet,
+        labelIds,
+        priority,
         internalDate,
         receivedAt,
       };
@@ -222,4 +247,3 @@ export async function GET(request: Request) {
     );
   }
 }
-

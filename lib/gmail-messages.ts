@@ -1,4 +1,5 @@
 ﻿import { getSql } from "./db";
+import type { PriorityResult } from "./priority";
 
 export type GmailMessage = {
   id: number;
@@ -11,6 +12,10 @@ export type GmailMessage = {
   from_name: string | null;
   snippet: string | null;
   label_ids: string[] | null;
+  priority_score: number | null;
+  priority_label: "urgent" | "follow_up" | "watch" | "low" | null;
+  priority_reason: string | null;
+  suggested_action: string | null;
   internal_date: string | null;
   received_at: string | null;
   created_at: string;
@@ -29,6 +34,7 @@ export type GmailMessageInput = {
   labelIds: string[];
   internalDate: Date | null;
   receivedAt: Date | null;
+  priority: PriorityResult;
 };
 
 export async function ensureGmailMessagesTable() {
@@ -46,6 +52,10 @@ export async function ensureGmailMessagesTable() {
       from_name TEXT,
       snippet TEXT,
       label_ids TEXT[],
+      priority_score INTEGER,
+      priority_label TEXT,
+      priority_reason TEXT,
+      suggested_action TEXT,
       internal_date TIMESTAMPTZ,
       received_at TIMESTAMPTZ,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -54,9 +64,19 @@ export async function ensureGmailMessagesTable() {
     )
   `;
 
+  await sql`ALTER TABLE gmail_messages ADD COLUMN IF NOT EXISTS priority_score INTEGER`;
+  await sql`ALTER TABLE gmail_messages ADD COLUMN IF NOT EXISTS priority_label TEXT`;
+  await sql`ALTER TABLE gmail_messages ADD COLUMN IF NOT EXISTS priority_reason TEXT`;
+  await sql`ALTER TABLE gmail_messages ADD COLUMN IF NOT EXISTS suggested_action TEXT`;
+
   await sql`
     CREATE INDEX IF NOT EXISTS gmail_messages_user_received_idx
     ON gmail_messages (user_id, received_at DESC)
+  `;
+
+  await sql`
+    CREATE INDEX IF NOT EXISTS gmail_messages_user_priority_idx
+    ON gmail_messages (user_id, priority_score DESC)
   `;
 }
 
@@ -82,6 +102,10 @@ export async function upsertGmailMessages(messages: GmailMessageInput[]) {
         from_name,
         snippet,
         label_ids,
+        priority_score,
+        priority_label,
+        priority_reason,
+        suggested_action,
         internal_date,
         received_at
       )
@@ -95,6 +119,10 @@ export async function upsertGmailMessages(messages: GmailMessageInput[]) {
         ${message.fromName},
         ${message.snippet},
         ${message.labelIds},
+        ${message.priority.priorityScore},
+        ${message.priority.priorityLabel},
+        ${message.priority.priorityReason},
+        ${message.priority.suggestedAction},
         ${message.internalDate},
         ${message.receivedAt}
       )
@@ -105,10 +133,14 @@ export async function upsertGmailMessages(messages: GmailMessageInput[]) {
         from_name = EXCLUDED.from_name,
         snippet = EXCLUDED.snippet,
         label_ids = EXCLUDED.label_ids,
+        priority_score = EXCLUDED.priority_score,
+        priority_label = EXCLUDED.priority_label,
+        priority_reason = EXCLUDED.priority_reason,
+        suggested_action = EXCLUDED.suggested_action,
         internal_date = EXCLUDED.internal_date,
         received_at = EXCLUDED.received_at,
         updated_at = NOW()
-      RETURNING id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, internal_date, received_at, created_at, updated_at
+      RETURNING id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, internal_date, received_at, created_at, updated_at
     `) as GmailMessage[];
 
     savedMessages.push(savedMessage);
@@ -122,10 +154,10 @@ export async function getRecentGmailMessages(userId: number, limit = 10) {
   const sql = getSql();
 
   return (await sql`
-    SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, internal_date, received_at, created_at, updated_at
+    SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, internal_date, received_at, created_at, updated_at
     FROM gmail_messages
     WHERE user_id = ${userId}
-    ORDER BY COALESCE(received_at, internal_date, created_at) DESC
+    ORDER BY COALESCE(priority_score, 0) DESC, COALESCE(received_at, internal_date, created_at) DESC
     LIMIT ${limit}
   `) as GmailMessage[];
 }

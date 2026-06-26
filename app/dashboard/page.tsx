@@ -1,6 +1,6 @@
 ﻿import { UserButton } from "@clerk/nextjs";
 import Link from "next/link";
-import { getRecentGmailMessages } from "@/lib/gmail-messages";
+import { getRecentGmailMessages, type GmailMessage } from "@/lib/gmail-messages";
 import { getInboxConnection } from "@/lib/inboxes";
 import { getCurrentMailodiUser } from "@/lib/users";
 
@@ -41,7 +41,7 @@ function getGmailNotice(gmail?: string, detail?: string) {
   }
 
   if (gmail === "synced") {
-    return `Gmail sync complete. Saved ${detail ?? "latest"} messages.`;
+    return `Gmail sync complete. AI ranked ${detail ?? "latest"} messages.`;
   }
 
   if (gmail === "sync-not-connected") {
@@ -63,6 +63,30 @@ function getGmailNotice(gmail?: string, detail?: string) {
   return null;
 }
 
+function getPriorityDotClass(message: GmailMessage) {
+  if (message.priority_label === "urgent") {
+    return "high";
+  }
+
+  if (message.priority_label === "follow_up") {
+    return "medium";
+  }
+
+  if (message.priority_label === "low") {
+    return "low";
+  }
+
+  return "ready";
+}
+
+function getPriorityBadge(message: GmailMessage) {
+  if (typeof message.priority_score !== "number") {
+    return "AI pending";
+  }
+
+  return `AI ${message.priority_score}`;
+}
+
 export default async function DashboardPage({
   searchParams,
 }: {
@@ -75,15 +99,19 @@ export default async function DashboardPage({
   const firstName = user?.first_name ?? "Founder";
   const gmailNotice = getGmailNotice(params.gmail, params.count ?? params.reason);
   const gmailStatus = inboxConnection?.status ?? "not_connected";
+  const priorityActionCount = syncedMessages.filter(
+    (message) => (message.priority_score ?? 0) >= 55,
+  ).length;
+  const headlinePriorityCount = syncedMessages.length > 0 ? priorityActionCount : 3;
   const setupSteps = [
     ["Account", user ? "Synced" : "Ready"],
     ["Gmail connection", gmailStatus === "connected" ? "Connected" : inboxConnection ? "Started" : "Next"],
     ["Inbox sync", syncedMessages.length > 0 ? `${syncedMessages.length} saved` : "Queued"],
-    ["AI digest", "Prototype"],
+    ["AI priority", syncedMessages.length > 0 ? `${priorityActionCount} flagged` : "Ready"],
   ];
   const gmailSetupNote = inboxConnection
     ? gmailStatus === "connected"
-      ? `Gmail connected for ${inboxConnection.provider_account_email ?? "your account"}. Inbox sync is next.`
+      ? `Gmail connected for ${inboxConnection.provider_account_email ?? "your account"}. Sync again anytime to refresh AI priority.`
       : `Connection row #${inboxConnection.id} is ready in Neon. Real Google OAuth is next.`
     : "This creates your Gmail connection record, then starts Google OAuth once credentials are added.";
 
@@ -106,7 +134,7 @@ export default async function DashboardPage({
           <div>
             <p className="dashboardEyebrow">Mailodi Command Center</p>
             <h1>Good evening, {firstName}.</h1>
-            <p>Your AI email chief of staff has 3 priority actions ready.</p>
+            <p>Your AI email chief of staff has {headlinePriorityCount} priority actions ready.</p>
             <span className="userSyncPill">Synced to Neon · User #{user?.id}</span>
           </div>
           <UserButton />
@@ -115,8 +143,8 @@ export default async function DashboardPage({
         {gmailNotice ? <div className="dashboardNotice">{gmailNotice}</div> : null}
 
         <div className="dashboardMetrics">
+          <div><span>Priority actions</span><strong>{headlinePriorityCount}</strong></div>
           <div><span>Synced emails</span><strong>{syncedMessages.length}</strong></div>
-          <div><span>Follow-ups due</span><strong>2</strong></div>
           <div><span>Drafts ready</span><strong>2</strong></div>
           <div><span>Time saved</span><strong>2.5h</strong></div>
         </div>
@@ -126,7 +154,7 @@ export default async function DashboardPage({
             <div className="panelHeader">
               <div>
                 <p className="dashboardEyebrow">Today</p>
-                <h2>Priority inbox</h2>
+                <h2>AI priority inbox</h2>
               </div>
               <span className="liveStatus">{syncedMessages.length > 0 ? "Live Gmail" : "Sample data"}</span>
             </div>
@@ -136,14 +164,17 @@ export default async function DashboardPage({
                 ? syncedMessages.map((message) => (
                     <article className="priorityCard" key={message.id}>
                       <div>
-                        <span className="urgencyDot ready"></span>
+                        <span className={`urgencyDot ${getPriorityDotClass(message)}`}></span>
                         <strong>{message.subject ?? "No subject"}</strong>
                         <p>{message.snippet ?? "No snippet available."}</p>
                         <small>{message.from_name ?? message.from_email ?? "Unknown sender"}</small>
+                        {message.priority_reason ? (
+                          <small className="priorityReason">Mailodi: {message.priority_reason}.</small>
+                        ) : null}
                       </div>
                       <div>
-                        <span>Synced</span>
-                        <button type="button">Review</button>
+                        <span>{getPriorityBadge(message)}</span>
+                        <button type="button">{message.suggested_action ?? "Review"}</button>
                       </div>
                     </article>
                   ))
@@ -200,7 +231,7 @@ export default async function DashboardPage({
           <section id="digest" className="dashboardPanel digestPanel">
             <p className="dashboardEyebrow">Daily Digest</p>
             <h2>What Mailodi would send at 8:00 AM</h2>
-            <p>Reply to Rahul first, request Anita's document pack, and prepare for Priya's Thursday intro. No other threads need urgent action.</p>
+            <p>Reply to Rahul first, request Anita&apos;s document pack, and prepare for Priya&apos;s Thursday intro. No other threads need urgent action.</p>
           </section>
         </div>
       </section>
