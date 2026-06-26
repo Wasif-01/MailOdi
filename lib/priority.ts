@@ -13,6 +13,18 @@ type MessageForPriority = {
   labelIds: string[];
 };
 
+const accountSecurityTerms = [
+  "security alert",
+  "new sign-in",
+  "new signin",
+  "password was changed",
+  "passkey added",
+  "secure your account",
+  "recover your account",
+  "suspicious",
+  "unauthorized",
+];
+
 const urgentTerms = [
   "urgent",
   "asap",
@@ -22,9 +34,6 @@ const urgentTerms = [
   "overdue",
   "payment failed",
   "invoice overdue",
-  "security alert",
-  "suspicious",
-  "unauthorized",
 ];
 
 const businessTerms = [
@@ -55,8 +64,9 @@ const lowValueTerms = [
   "privacy policy",
   "policy update",
   "product update",
-  "no-reply",
-  "noreply",
+  "roulette",
+  "bet",
+  "casino",
   "unsubscribe",
 ];
 
@@ -112,6 +122,7 @@ export function scoreEmailPriority(message: MessageForPriority): PriorityResult 
   let score = 35;
   let reason = "worth scanning, but not urgent yet";
 
+  const isAccountSecurity = includesAny(text, accountSecurityTerms);
   const isTemporaryCode = includesAny(text, temporaryCodeTerms);
   const isLowValue = message.labelIds.includes("CATEGORY_PROMOTIONS") || includesAny(text, lowValueTerms);
   const isSocialOrForum =
@@ -119,9 +130,18 @@ export function scoreEmailPriority(message: MessageForPriority): PriorityResult 
   const isBusiness = includesAny(text, businessTerms);
   const isUrgent = includesAny(text, urgentTerms);
 
+  if (isAccountSecurity && !isTemporaryCode) {
+    return {
+      priorityScore: 85,
+      priorityLabel: "urgent",
+      priorityReason: "account security needs a quick review",
+      suggestedAction: "Check security",
+    };
+  }
+
   if (isUrgent) {
     score += 35;
-    reason = "contains urgent or account-sensitive language";
+    reason = "contains urgent language";
   }
 
   if (isBusiness) {

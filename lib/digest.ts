@@ -12,6 +12,8 @@ export type DailyDigest = {
   brief: string;
   urgent: DigestItem[];
   followUps: DigestItem[];
+  urgentCount: number;
+  followUpCount: number;
   ignoredCount: number;
   nextAction: string;
 };
@@ -44,6 +46,8 @@ export function createDailyDigest(messages: GmailMessage[]): DailyDigest {
       brief: "Mailodi will summarize urgent emails, follow-ups, and low-priority noise after your first inbox sync.",
       urgent: [],
       followUps: [],
+      urgentCount: 0,
+      followUpCount: 0,
       ignoredCount: 0,
       nextAction: "Connect Gmail, then run Sync Gmail.",
     };
@@ -69,9 +73,9 @@ export function createDailyDigest(messages: GmailMessage[]): DailyDigest {
     : "Your latest synced emails are ranked and ready to review.";
 
   const nextAction = urgentMessages[0]
-    ? `Handle "${getSubject(urgentMessages[0])}" first.`
+    ? `${urgentMessages[0].suggested_action ?? "Review now"}: "${getSubject(urgentMessages[0])}".`
     : followUpMessages[0]
-      ? `Plan a reply for "${getSubject(followUpMessages[0])}".`
+      ? `${followUpMessages[0].suggested_action ?? "Plan reply"}: "${getSubject(followUpMessages[0])}".`
       : watchMessages[0]
         ? `Scan "${getSubject(watchMessages[0])}" when you have a quiet minute.`
         : "No action-critical email found in this sync.";
@@ -81,6 +85,8 @@ export function createDailyDigest(messages: GmailMessage[]): DailyDigest {
     brief,
     urgent: urgentMessages.slice(0, 3).map(toDigestItem),
     followUps: followUpMessages.slice(0, 3).map(toDigestItem),
+    urgentCount,
+    followUpCount,
     ignoredCount: ignoredMessages.length,
     nextAction,
   };

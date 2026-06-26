@@ -242,11 +242,11 @@ export default async function DashboardPage({
             <div className="digestSummaryGrid">
               <div>
                 <span>Urgent</span>
-                <strong>{dailyDigest.urgent.length}</strong>
+                <strong>{dailyDigest.urgentCount}</strong>
               </div>
               <div>
                 <span>Follow-ups</span>
-                <strong>{dailyDigest.followUps.length}</strong>
+                <strong>{dailyDigest.followUpCount}</strong>
               </div>
               <div>
                 <span>Ignored</span>
@@ -276,5 +276,6 @@ export default async function DashboardPage({
     </main>
   );
 }
+
 
 
