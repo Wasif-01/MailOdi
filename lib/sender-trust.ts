@@ -25,6 +25,17 @@ const freeEmailDomains = new Set([
   "rediffmail.com",
 ]);
 
+const distressTerms = [
+  "help me",
+  "please help",
+  "in trouble",
+  "trapped",
+  "stranded",
+  "emergency",
+  "danger",
+  "unsafe",
+];
+
 const riskyTerms = [
   "casino",
   "roulette",
@@ -108,6 +119,7 @@ export function assessSenderTrust(input: SenderTrustInput): SenderTrustResult {
   const text = `${input.subject ?? ""} ${input.snippet ?? ""} ${input.fromName ?? ""} ${fromEmail ?? ""}`.toLowerCase();
   const isOwnEmail = Boolean(fromEmail && fromEmail === currentUserEmail);
   const hasSensitiveBusinessTerms = includesAny(text, sensitiveBusinessTerms);
+  const hasDistressTerms = includesAny(text, distressTerms);
   const hasRiskyTerms = includesAny(text, riskyTerms);
   const isFreeEmail = Boolean(fromDomain && freeEmailDomains.has(fromDomain));
   const nameLooksOfficial = includesAny(`${input.fromName ?? ""}`.toLowerCase(), impersonationNames);
@@ -161,6 +173,22 @@ export function assessSenderTrust(input: SenderTrustInput): SenderTrustResult {
     };
   }
 
+  if (hasDistressTerms && isFreeEmail) {
+    return {
+      senderTrustScore: 45,
+      senderTrustLabel: "verify",
+      senderTrustReason: "distress message came from a free email address; verify identity before sending money or sensitive help",
+    };
+  }
+
+  if (hasDistressTerms) {
+    return {
+      senderTrustScore: 55,
+      senderTrustLabel: "verify",
+      senderTrustReason: "distress message needs sender verification before acting",
+    };
+  }
+
   if (hasSensitiveBusinessTerms && isFreeEmail) {
     return {
       senderTrustScore: 35,
@@ -191,3 +219,4 @@ export function assessSenderTrust(input: SenderTrustInput): SenderTrustResult {
     senderTrustReason: "sender uses a dedicated domain with no obvious risk signals",
   };
 }
+

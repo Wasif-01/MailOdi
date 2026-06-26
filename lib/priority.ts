@@ -25,6 +25,24 @@ const accountSecurityTerms = [
   "unauthorized",
 ];
 
+const distressTerms = [
+  "help me",
+  "please help",
+  "in trouble",
+  "trapped",
+  "stuck in",
+  "stranded",
+  "emergency",
+  "danger",
+  "unsafe",
+  "threat",
+  "threatened",
+  "kidnapped",
+  "hospital",
+  "accident",
+  "police",
+];
+
 const urgentTerms = [
   "urgent",
   "asap",
@@ -113,7 +131,15 @@ function labelForScore(score: number): PriorityResult["priorityLabel"] {
   return "low";
 }
 
-function actionForLabel(label: PriorityResult["priorityLabel"], isOwnershipDeal: boolean) {
+function actionForLabel(
+  label: PriorityResult["priorityLabel"],
+  isOwnershipDeal: boolean,
+  isDistressMessage: boolean,
+) {
+  if (isDistressMessage) {
+    return "Verify and respond";
+  }
+
   if (isOwnershipDeal) {
     return "Review terms";
   }
@@ -142,6 +168,7 @@ export function scoreEmailPriority(message: MessageForPriority): PriorityResult 
   let reason = "worth scanning, but not urgent yet";
 
   const isAccountSecurity = includesAny(text, accountSecurityTerms);
+  const isDistressMessage = includesAny(text, distressTerms);
   const isOwnershipDeal = includesAny(text, ownershipDealTerms);
   const isTemporaryCode = includesAny(text, temporaryCodeTerms);
   const isLowValue = message.labelIds.includes("CATEGORY_PROMOTIONS") || includesAny(text, lowValueTerms);
@@ -159,7 +186,10 @@ export function scoreEmailPriority(message: MessageForPriority): PriorityResult 
     };
   }
 
-  if (isUrgent) {
+  if (isDistressMessage) {
+    score += 45;
+    reason = "contains distress or safety language that needs careful review";
+  } else if (isUrgent) {
     score += 35;
     reason = "contains urgent language";
   }
@@ -200,6 +230,7 @@ export function scoreEmailPriority(message: MessageForPriority): PriorityResult 
     priorityScore: score,
     priorityLabel,
     priorityReason: reason,
-    suggestedAction: actionForLabel(priorityLabel, isOwnershipDeal),
+    suggestedAction: actionForLabel(priorityLabel, isOwnershipDeal, isDistressMessage),
   };
 }
+
