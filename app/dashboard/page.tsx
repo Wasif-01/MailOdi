@@ -257,8 +257,8 @@ export default async function DashboardPage({
 
             {dailyDigest.urgent.length > 0 || dailyDigest.followUps.length > 0 ? (
               <div className="digestItems">
-                {[...dailyDigest.urgent, ...dailyDigest.followUps].slice(0, 4).map((item) => (
-                  <div key={`${item.subject}-${item.sender}`}>
+                {[...dailyDigest.urgent, ...dailyDigest.followUps].slice(0, 4).map((item, index) => (
+                  <div key={`${item.subject}-${item.sender}-${item.score}-${index}`}>
                     <span>AI {item.score}</span>
                     <strong>{item.subject}</strong>
                     <small>{item.sender} · {item.action}</small>
@@ -272,3 +272,4 @@ export default async function DashboardPage({
     </main>
   );
 }
+
