@@ -204,6 +204,16 @@ export async function getRecentGmailMessages(userId: number, limit = 10) {
     LIMIT ${limit}
   `) as GmailMessage[];
 }
+export async function getLatestGmailMessages(userId: number, limit = 5) {
+  await ensureGmailMessagesTable();
+  const sql = getSql();
 
-
+  return (await sql`
+    SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, internal_date, received_at, created_at, updated_at
+    FROM gmail_messages
+    WHERE user_id = ${userId}
+    ORDER BY COALESCE(received_at, internal_date, created_at) DESC, id DESC
+    LIMIT ${limit}
+  `) as GmailMessage[];
+}
 

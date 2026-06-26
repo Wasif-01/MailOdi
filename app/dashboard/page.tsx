@@ -1,7 +1,8 @@
 ﻿import { UserButton } from "@clerk/nextjs";
 import Link from "next/link";
+import { DashboardAutoRefresh } from "./auto-refresh";
 import { createDailyDigest } from "@/lib/digest";
-import { getRecentGmailMessages, type GmailMessage } from "@/lib/gmail-messages";
+import { getLatestGmailMessages, getRecentGmailMessages, type GmailMessage } from "@/lib/gmail-messages";
 import { getInboxConnection } from "@/lib/inboxes";
 import { getCurrentMailodiUser, getSyncAllowance } from "@/lib/users";
 
@@ -159,12 +160,13 @@ export default async function DashboardPage({
 }) {
   const params = await searchParams;
   const user = await getCurrentMailodiUser();
-  const [inboxConnection, syncedMessages] = user
+  const [inboxConnection, syncedMessages, latestMessages] = user
     ? await Promise.all([
         getInboxConnection(user.id),
         getRecentGmailMessages(user.id, 10),
+        getLatestGmailMessages(user.id, 5),
       ])
-    : [null, []];
+    : [null, [], []];
   const dailyDigest = createDailyDigest(syncedMessages);
   const syncAllowance = user ? getSyncAllowance(user) : null;
   const firstName = user?.first_name ?? "Founder";
@@ -196,6 +198,7 @@ export default async function DashboardPage({
 
   return (
     <main className="dashboardPage">
+      <DashboardAutoRefresh enabled={watchActive} />
       <aside className="dashboardSidebar">
         <Link href="/" className="dashboardLogo" aria-label="Mailodi home">
           <img src="/mailodi-logo.png" alt="Mailodi" />
@@ -306,6 +309,30 @@ export default async function DashboardPage({
             <p className="setupNote">{gmailSetupNote}</p>
           </aside>
 
+
+          {latestMessages.length > 0 ? (
+            <section className="dashboardPanel latestPanel">
+              <div className="panelHeader compact">
+                <div>
+                  <p className="dashboardEyebrow">Newest</p>
+                  <h2>Latest arrivals</h2>
+                </div>
+                <span className="liveStatus">Auto refresh</span>
+              </div>
+              <div className="latestList">
+                {latestMessages.map((message) => (
+                  <article className="latestCard" key={message.id}>
+                    <div>
+                      <strong>{message.subject ?? "No subject"}</strong>
+                      <p>{message.snippet ?? "No snippet available."}</p>
+                      <small>{message.from_name ?? message.from_email ?? "Unknown sender"}</small>
+                    </div>
+                    <span>{getPriorityBadge(message)}</span>
+                  </article>
+                ))}
+              </div>
+            </section>
+          ) : null}
           <section id="followups" className="dashboardPanel followupPanel">
             <p className="dashboardEyebrow">Follow-up Radar</p>
             <h2>Relationships at risk</h2>
@@ -358,6 +385,8 @@ export default async function DashboardPage({
     </main>
   );
 }
+
+
 
 
 
