@@ -1,0 +1,87 @@
+﻿import type { GmailMessage } from "./gmail-messages";
+
+type DigestItem = {
+  subject: string;
+  sender: string;
+  action: string;
+  score: number;
+};
+
+export type DailyDigest = {
+  headline: string;
+  brief: string;
+  urgent: DigestItem[];
+  followUps: DigestItem[];
+  ignoredCount: number;
+  nextAction: string;
+};
+
+function getSender(message: GmailMessage) {
+  return message.from_name ?? message.from_email ?? "Unknown sender";
+}
+
+function getSubject(message: GmailMessage) {
+  return message.subject ?? "No subject";
+}
+
+function toDigestItem(message: GmailMessage): DigestItem {
+  return {
+    subject: getSubject(message),
+    sender: getSender(message),
+    action: message.suggested_action ?? "Review",
+    score: message.priority_score ?? 0,
+  };
+}
+
+function firstSubject(messages: GmailMessage[]) {
+  return messages[0] ? getSubject(messages[0]) : null;
+}
+
+export function createDailyDigest(messages: GmailMessage[]): DailyDigest {
+  if (messages.length === 0) {
+    return {
+      headline: "Connect Gmail to unlock your first digest.",
+      brief: "Mailodi will summarize urgent emails, follow-ups, and low-priority noise after your first inbox sync.",
+      urgent: [],
+      followUps: [],
+      ignoredCount: 0,
+      nextAction: "Connect Gmail, then run Sync Gmail.",
+    };
+  }
+
+  const urgentMessages = messages.filter((message) => message.priority_label === "urgent");
+  const followUpMessages = messages.filter((message) => message.priority_label === "follow_up");
+  const ignoredMessages = messages.filter((message) => (message.priority_score ?? 0) < 35);
+  const watchMessages = messages.filter((message) => message.priority_label === "watch");
+  const topMessage = messages[0];
+  const urgentCount = urgentMessages.length;
+  const followUpCount = followUpMessages.length;
+  const topSubject = firstSubject(messages);
+
+  const headline = urgentCount > 0
+    ? `${urgentCount} urgent ${urgentCount === 1 ? "email" : "emails"} need attention.`
+    : followUpCount > 0
+      ? `${followUpCount} follow-up ${followUpCount === 1 ? "email" : "emails"} worth handling today.`
+      : "No urgent email pressure right now.";
+
+  const brief = topSubject
+    ? `Start with "${topSubject}" from ${getSender(topMessage)}. Mailodi ranked it highest from your latest ${messages.length} synced emails.`
+    : "Your latest synced emails are ranked and ready to review.";
+
+  const nextAction = urgentMessages[0]
+    ? `Handle "${getSubject(urgentMessages[0])}" first.`
+    : followUpMessages[0]
+      ? `Plan a reply for "${getSubject(followUpMessages[0])}".`
+      : watchMessages[0]
+        ? `Scan "${getSubject(watchMessages[0])}" when you have a quiet minute.`
+        : "No action-critical email found in this sync.";
+
+  return {
+    headline,
+    brief,
+    urgent: urgentMessages.slice(0, 3).map(toDigestItem),
+    followUps: followUpMessages.slice(0, 3).map(toDigestItem),
+    ignoredCount: ignoredMessages.length,
+    nextAction,
+  };
+}

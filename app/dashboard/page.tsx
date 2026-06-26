@@ -1,5 +1,6 @@
 ﻿import { UserButton } from "@clerk/nextjs";
 import Link from "next/link";
+import { createDailyDigest } from "@/lib/digest";
 import { getRecentGmailMessages, type GmailMessage } from "@/lib/gmail-messages";
 import { getInboxConnection } from "@/lib/inboxes";
 import { getCurrentMailodiUser } from "@/lib/users";
@@ -96,6 +97,7 @@ export default async function DashboardPage({
   const user = await getCurrentMailodiUser();
   const inboxConnection = user ? await getInboxConnection(user.id) : null;
   const syncedMessages = user ? await getRecentGmailMessages(user.id, 10) : [];
+  const dailyDigest = createDailyDigest(syncedMessages);
   const firstName = user?.first_name ?? "Founder";
   const gmailNotice = getGmailNotice(params.gmail, params.count ?? params.reason);
   const gmailStatus = inboxConnection?.status ?? "not_connected";
@@ -107,7 +109,7 @@ export default async function DashboardPage({
     ["Account", user ? "Synced" : "Ready"],
     ["Gmail connection", gmailStatus === "connected" ? "Connected" : inboxConnection ? "Started" : "Next"],
     ["Inbox sync", syncedMessages.length > 0 ? `${syncedMessages.length} saved` : "Queued"],
-    ["AI priority", syncedMessages.length > 0 ? `${priorityActionCount} flagged` : "Ready"],
+    ["Daily digest", syncedMessages.length > 0 ? "Ready" : "Queued"],
   ];
   const gmailSetupNote = inboxConnection
     ? gmailStatus === "connected"
@@ -145,7 +147,7 @@ export default async function DashboardPage({
         <div className="dashboardMetrics">
           <div><span>Priority actions</span><strong>{headlinePriorityCount}</strong></div>
           <div><span>Synced emails</span><strong>{syncedMessages.length}</strong></div>
-          <div><span>Drafts ready</span><strong>2</strong></div>
+          <div><span>Ignored noise</span><strong>{dailyDigest.ignoredCount}</strong></div>
           <div><span>Time saved</span><strong>2.5h</strong></div>
         </div>
 
@@ -230,8 +232,40 @@ export default async function DashboardPage({
 
           <section id="digest" className="dashboardPanel digestPanel">
             <p className="dashboardEyebrow">Daily Digest</p>
-            <h2>What Mailodi would send at 8:00 AM</h2>
-            <p>Reply to Rahul first, request Anita&apos;s document pack, and prepare for Priya&apos;s Thursday intro. No other threads need urgent action.</p>
+            <h2>{dailyDigest.headline}</h2>
+            <p>{dailyDigest.brief}</p>
+
+            <div className="digestSummaryGrid">
+              <div>
+                <span>Urgent</span>
+                <strong>{dailyDigest.urgent.length}</strong>
+              </div>
+              <div>
+                <span>Follow-ups</span>
+                <strong>{dailyDigest.followUps.length}</strong>
+              </div>
+              <div>
+                <span>Ignored</span>
+                <strong>{dailyDigest.ignoredCount}</strong>
+              </div>
+            </div>
+
+            <div className="digestActionBox">
+              <span>Next best action</span>
+              <strong>{dailyDigest.nextAction}</strong>
+            </div>
+
+            {dailyDigest.urgent.length > 0 || dailyDigest.followUps.length > 0 ? (
+              <div className="digestItems">
+                {[...dailyDigest.urgent, ...dailyDigest.followUps].slice(0, 4).map((item) => (
+                  <div key={`${item.subject}-${item.sender}`}>
+                    <span>AI {item.score}</span>
+                    <strong>{item.subject}</strong>
+                    <small>{item.sender} · {item.action}</small>
+                  </div>
+                ))}
+              </div>
+            ) : null}
           </section>
         </div>
       </section>
