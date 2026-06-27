@@ -2405,3 +2405,58 @@ h1,
 }
 
 
+
+.replyDraftToggle {
+  gap: 8px;
+}
+
+.replyDraftBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 54px;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.1);
+  color: var(--signal);
+  font-family: var(--font-mono), monospace;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  line-height: 1;
+  padding: 5px 7px;
+  text-transform: uppercase;
+}
+
+.replyDraftBlocked {
+  display: grid;
+  gap: 6px;
+}
+
+.replyDraftBlockedToggle {
+  cursor: not-allowed;
+  opacity: 0.88;
+}
+
+.replyDraftBlockReason {
+  width: min(420px, 82vw);
+  margin: 0;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.08);
+  color: #7c2d12;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.45;
+  padding: 9px 10px;
+}
+
+.replyDraftBlocked .replyDraftBadge {
+  background: rgba(245, 158, 11, 0.13);
+  color: #b45309;
+}
+
+@media (max-width: 640px) {
+  .replyDraftBlockReason {
+    width: 100%;
+  }
+}
