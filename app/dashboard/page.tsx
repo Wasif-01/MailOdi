@@ -214,7 +214,7 @@ export default async function DashboardPage({
 
   return (
     <main className="dashboardPage">
-      <DashboardAutoRefresh enabled={watchActive} />
+      <DashboardAutoRefresh enabled={gmailStatus === "connected"} />
       <aside className="dashboardSidebar">
         <Link href="/" className="dashboardLogo" aria-label="Mailodi home">
           <img src="/mailodi-logo.png" alt="Mailodi" />
@@ -438,3 +438,4 @@ export default async function DashboardPage({
     </main>
   );
 }
+
