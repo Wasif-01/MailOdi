@@ -2847,3 +2847,37 @@ h1,
     -webkit-line-clamp: 3;
   }
 }
+
+/* Keep the mobile logo from clipping */
+@media (max-width: 640px) {
+  .dashboardSidebar {
+    grid-template-columns: 112px minmax(0, 1fr);
+  }
+
+  .dashboardLogo {
+    width: 112px;
+    min-width: 112px;
+    overflow: visible;
+  }
+
+  .dashboardLogo img {
+    width: 108px;
+    max-width: 108px;
+  }
+}
+
+@media (max-width: 380px) {
+  .dashboardSidebar {
+    grid-template-columns: 104px minmax(0, 1fr);
+  }
+
+  .dashboardLogo {
+    width: 104px;
+    min-width: 104px;
+  }
+
+  .dashboardLogo img {
+    width: 100px;
+    max-width: 100px;
+  }
+}
