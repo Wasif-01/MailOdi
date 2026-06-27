@@ -18,21 +18,42 @@ type GoogleUserInfo = {
   email?: string;
 };
 
+function isLocalhostUrl(value: string) {
+  try {
+    const url = new URL(value);
+    return url.hostname === "localhost" || url.hostname === "127.0.0.1";
+  } catch {
+    return value.includes("localhost") || value.includes("127.0.0.1");
+  }
+}
+
 function getBaseUrl(request: Request) {
   const configuredUrl = process.env.NEXT_PUBLIC_APP_URL;
+  const requestUrl = new URL(request.url);
+  const requestBaseUrl = `${requestUrl.protocol}//${requestUrl.host}`;
 
-  if (configuredUrl) {
+  if (configuredUrl && (!isLocalhostUrl(configuredUrl) || isLocalhostUrl(requestBaseUrl))) {
     return configuredUrl.replace(/\/$/, "");
   }
 
-  const url = new URL(request.url);
-  return `${url.protocol}//${url.host}`;
+  return requestBaseUrl;
+}
+
+function getRedirectUri(request: Request) {
+  const configuredRedirectUri = process.env.GOOGLE_REDIRECT_URI;
+  const fallbackRedirectUri = `${getBaseUrl(request)}/api/gmail/callback`;
+
+  if (configuredRedirectUri && (!isLocalhostUrl(configuredRedirectUri) || isLocalhostUrl(fallbackRedirectUri))) {
+    return configuredRedirectUri;
+  }
+
+  return fallbackRedirectUri;
 }
 
 async function exchangeCodeForTokens(code: string, request: Request) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-  const redirectUri = process.env.GOOGLE_REDIRECT_URI ?? `${getBaseUrl(request)}/api/gmail/callback`;
+  const redirectUri = getRedirectUri(request);
 
   if (!clientId || !clientSecret) {
     throw new Error("Google OAuth credentials are not configured.");
@@ -114,3 +135,4 @@ export async function GET(request: Request) {
     );
   }
 }
+

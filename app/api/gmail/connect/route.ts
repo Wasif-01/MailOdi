@@ -9,15 +9,36 @@ const GMAIL_SCOPES = [
   "profile",
 ];
 
+function isLocalhostUrl(value: string) {
+  try {
+    const url = new URL(value);
+    return url.hostname === "localhost" || url.hostname === "127.0.0.1";
+  } catch {
+    return value.includes("localhost") || value.includes("127.0.0.1");
+  }
+}
+
 function getBaseUrl(request: Request) {
   const configuredUrl = process.env.NEXT_PUBLIC_APP_URL;
+  const requestUrl = new URL(request.url);
+  const requestBaseUrl = `${requestUrl.protocol}//${requestUrl.host}`;
 
-  if (configuredUrl) {
+  if (configuredUrl && (!isLocalhostUrl(configuredUrl) || isLocalhostUrl(requestBaseUrl))) {
     return configuredUrl.replace(/\/$/, "");
   }
 
-  const url = new URL(request.url);
-  return `${url.protocol}//${url.host}`;
+  return requestBaseUrl;
+}
+
+function getRedirectUri(request: Request) {
+  const configuredRedirectUri = process.env.GOOGLE_REDIRECT_URI;
+  const fallbackRedirectUri = `${getBaseUrl(request)}/api/gmail/callback`;
+
+  if (configuredRedirectUri && (!isLocalhostUrl(configuredRedirectUri) || isLocalhostUrl(fallbackRedirectUri))) {
+    return configuredRedirectUri;
+  }
+
+  return fallbackRedirectUri;
 }
 
 export async function GET(request: Request) {
@@ -30,7 +51,7 @@ export async function GET(request: Request) {
   await createSetupRequiredInboxConnection(user);
 
   const clientId = process.env.GOOGLE_CLIENT_ID;
-  const redirectUri = process.env.GOOGLE_REDIRECT_URI ?? `${getBaseUrl(request)}/api/gmail/callback`;
+  const redirectUri = getRedirectUri(request);
 
   if (!clientId) {
     return NextResponse.redirect(new URL("/dashboard?gmail=missing-google-client-id", request.url));
@@ -47,3 +68,4 @@ export async function GET(request: Request) {
 
   return NextResponse.redirect(authUrl);
 }
+
