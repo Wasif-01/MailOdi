@@ -1,6 +1,7 @@
 ﻿import { UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 import { DashboardAutoRefresh } from "./auto-refresh";
+import { PushNotificationSetup } from "./push-notification-setup";
 import { ReplyDraft } from "./reply-draft";
 import { createDailyDigest } from "@/lib/digest";
 import { getLatestGmailMessages, getRecentGmailMessages, type GmailMessage } from "@/lib/gmail-messages";
@@ -346,6 +347,7 @@ export default async function DashboardPage({
             ) : (
               <a className="connectButton" href="/api/gmail/connect">Connect Gmail</a>
             )}
+            {gmailStatus === "connected" ? <PushNotificationSetup /> : null}
             <p className="setupNote">{gmailSetupNote}</p>
           </aside>
 
@@ -438,4 +440,5 @@ export default async function DashboardPage({
     </main>
   );
 }
+
 

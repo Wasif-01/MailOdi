@@ -1,4 +1,5 @@
 ﻿import { getSql } from "./db";
+import { sendPushToUser } from "./push-notifications";
 import type { SavedGmailMessage } from "./gmail-messages";
 
 export type MailodiNotification = {
@@ -135,3 +136,4 @@ export async function getUnreadNotificationCount(userId: number) {
 
   return row?.count ?? 0;
 }
+
