@@ -1,6 +1,7 @@
 ﻿import { getSql } from "./db";
-import type { PriorityResult } from "./priority";
-import type { SenderTrustResult } from "./sender-trust";
+import { scoreEmailPriority, type PriorityResult } from "./priority";
+import { assessSenderTrust, type SenderTrustResult } from "./sender-trust";
+import type { MailodiUser } from "./users";
 
 export type GmailMessage = {
   id: number;
@@ -216,4 +217,50 @@ export async function getLatestGmailMessages(userId: number, limit = 5) {
     LIMIT ${limit}
   `) as GmailMessage[];
 }
+export async function rescoreStoredGmailMessages(user: MailodiUser, limit = 50) {
+  await ensureGmailMessagesTable();
+  const sql = getSql();
+
+  const messages = (await sql`
+    SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, internal_date, received_at, created_at, updated_at
+    FROM gmail_messages
+    WHERE user_id = ${user.id}
+    ORDER BY COALESCE(received_at, internal_date, created_at) DESC, id DESC
+    LIMIT ${limit}
+  `) as GmailMessage[];
+
+  for (const message of messages) {
+    const priority = scoreEmailPriority({
+      subject: message.subject,
+      fromEmail: message.from_email,
+      fromName: message.from_name,
+      snippet: message.snippet,
+      labelIds: message.label_ids ?? [],
+    });
+    const senderTrust = assessSenderTrust({
+      subject: message.subject,
+      fromEmail: message.from_email,
+      fromName: message.from_name,
+      snippet: message.snippet,
+      currentUserEmail: user.email,
+    });
+
+    await sql`
+      UPDATE gmail_messages
+      SET priority_score = ${priority.priorityScore},
+          priority_label = ${priority.priorityLabel},
+          priority_reason = ${priority.priorityReason},
+          suggested_action = ${priority.suggestedAction},
+          sender_trust_score = ${senderTrust.senderTrustScore},
+          sender_trust_label = ${senderTrust.senderTrustLabel},
+          sender_trust_reason = ${senderTrust.senderTrustReason},
+          updated_at = NOW()
+      WHERE id = ${message.id}
+        AND user_id = ${user.id}
+    `;
+  }
+
+  return messages.length;
+}
+
 

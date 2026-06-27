@@ -1854,6 +1854,13 @@ h1,
   background: var(--ink);
 }
 
+.connectButton.subtle {
+  margin-top: 10px;
+  border: 1px solid var(--rule);
+  background: white;
+  color: var(--ink);
+}
+
 .setupNote,
 .digestPanel p {
   color: var(--muted);
@@ -2276,4 +2283,125 @@ h1,
     grid-column: auto;
   }
 }
+.replyDraft {
+  width: 100%;
+}
+
+.replyDraftToggle {
+  width: 100%;
+}
+
+.replyDraftBox {
+  width: min(420px, 82vw);
+  margin-top: 8px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: white;
+  color: var(--ink);
+  padding: 12px;
+  box-shadow: 0 14px 32px rgba(15, 15, 15, 0.08);
+}
+
+.replyDraftTopline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.replyDraftTopline span,
+.replyDraftTopline small {
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+}
+
+.replyDraftTopline span {
+  color: var(--signal);
+}
+
+.replyDraftTopline small {
+  color: var(--muted);
+  text-align: right;
+}
+
+.replyDraftBox textarea {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.55;
+  outline: none;
+  padding: 10px;
+}
+
+.replyDraftBox textarea:focus {
+  border-color: #93c5fd;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+}
+
+.replyDraftActions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.replyDraftActions button,
+.replyDraftActions a {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ink);
+  color: white;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 9px 10px;
+  text-decoration: none;
+}
+
+.replyDraftActions a {
+  background: linear-gradient(90deg, var(--accent), var(--signal));
+}
+
+.replyDraftBox p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 10px 0 0;
+}
+
+.latestMeta {
+  display: flex;
+  align-items: flex-end;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.latestMeta .replyDraftBox {
+  width: min(420px, 78vw);
+}
+
+@media (max-width: 640px) {
+  .replyDraftBox,
+  .latestMeta .replyDraftBox {
+    width: 100%;
+  }
+
+  .latestMeta {
+    width: 100%;
+    align-items: stretch;
+  }
+}
+
 

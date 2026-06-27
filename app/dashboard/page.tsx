@@ -1,6 +1,7 @@
 ﻿import { UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 import { DashboardAutoRefresh } from "./auto-refresh";
+import { ReplyDraft } from "./reply-draft";
 import { createDailyDigest } from "@/lib/digest";
 import { getLatestGmailMessages, getRecentGmailMessages, type GmailMessage } from "@/lib/gmail-messages";
 import { getInboxConnection } from "@/lib/inboxes";
@@ -53,6 +54,10 @@ function getGmailNotice(gmail?: string, detail?: string, newCount?: string) {
 
   if (gmail === "watch-not-connected") {
     return "Connect Gmail before starting background watch.";
+  }
+
+  if (gmail === "rescored") {
+    return `Mailodi rescored ${detail ?? "recent"} saved emails with the latest priority rules.`;
   }
 
   if (gmail === "synced") {
@@ -141,6 +146,19 @@ function getSenderTrustBadge(message: GmailMessage) {
   return "Verify sender";
 }
 
+function getReplyDraftMessage(message: GmailMessage) {
+  return {
+    subject: message.subject,
+    fromEmail: message.from_email,
+    fromName: message.from_name,
+    snippet: message.snippet,
+    priorityScore: message.priority_score,
+    priorityReason: message.priority_reason,
+    senderTrustLabel: message.sender_trust_label,
+    senderTrustReason: message.sender_trust_reason,
+    suggestedAction: message.suggested_action,
+  };
+}
 function getMessageAction(message: GmailMessage) {
   if (message.sender_trust_label === "risky") {
     return "Avoid";
@@ -261,6 +279,7 @@ export default async function DashboardPage({
                         <span>{getPriorityBadge(message)}</span>
                         <span className={`trustBadge ${getSenderTrustClass(message)}`}>{getSenderTrustBadge(message)}</span>
                         <button type="button">{getMessageAction(message)}</button>
+                        <ReplyDraft message={getReplyDraftMessage(message)} />
                       </div>
                     </article>
                   ))
@@ -302,6 +321,7 @@ export default async function DashboardPage({
                 <a className="connectButton secondary" href="/api/gmail/watch">
                   {watchActive ? "Renew background watch" : "Start background watch"}
                 </a>
+                <a className="connectButton subtle" href="/api/gmail/rescore">Rescore inbox</a>
               </>
             ) : (
               <a className="connectButton" href="/api/gmail/connect">Connect Gmail</a>
@@ -327,7 +347,10 @@ export default async function DashboardPage({
                       <p>{message.snippet ?? "No snippet available."}</p>
                       <small>{message.from_name ?? message.from_email ?? "Unknown sender"}</small>
                     </div>
-                    <span>{getPriorityBadge(message)}</span>
+                    <div className="latestMeta">
+                      <span>{getPriorityBadge(message)}</span>
+                      <ReplyDraft message={getReplyDraftMessage(message)} />
+                    </div>
                   </article>
                 ))}
               </div>
@@ -385,6 +408,12 @@ export default async function DashboardPage({
     </main>
   );
 }
+
+
+
+
+
+
 
 
 
