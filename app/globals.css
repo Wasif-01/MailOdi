@@ -2460,3 +2460,114 @@ h1,
     width: 100%;
   }
 }
+
+/* Latest arrivals mobile polish */
+.latestCard {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 11px;
+  padding: 15px;
+}
+
+.latestCard > div:first-child {
+  min-width: 0;
+}
+
+.latestCard strong,
+.latestCard p,
+.latestCard small {
+  overflow-wrap: anywhere;
+}
+
+.latestCard p {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.latestMeta {
+  width: 100%;
+  align-items: stretch;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.latestMeta > span {
+  flex: 0 0 auto;
+  align-self: center;
+  color: var(--ink);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.latestMeta .replyDraft {
+  flex: 1 1 220px;
+  min-width: min(220px, 100%);
+}
+
+.replyDraftToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: white;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 7px 10px;
+  text-align: center;
+}
+
+.replyDraftBlockedToggle {
+  background: #fff7ed;
+  color: #7c2d12;
+}
+
+.latestMeta .replyDraftBlockReason,
+.replyDraftBlockReason {
+  width: 100%;
+  max-width: 100%;
+}
+
+.logo img {
+  width: 166px;
+}
+
+.dashboardLogo img {
+  width: 158px;
+}
+
+.footerLogo img {
+  width: 136px;
+}
+
+@media (max-width: 640px) {
+  .latestPanel {
+    padding: 18px;
+  }
+
+  .latestCard {
+    border-radius: 12px;
+  }
+
+  .latestMeta {
+    flex-direction: column;
+  }
+
+  .latestMeta .replyDraft {
+    width: 100%;
+  }
+
+  .replyDraftToggle {
+    width: 100%;
+  }
+
+  .logo img {
+    width: 142px;
+  }
+}
