@@ -1,5 +1,6 @@
 ﻿import { decryptSecret, encryptSecret } from "./crypto";
 import { upsertGmailMessages, type GmailMessageInput } from "./gmail-messages";
+import { createPriorityNotifications } from "./notifications";
 import {
   markInboxSynced,
   updateInboxAccessToken,
@@ -252,10 +253,16 @@ export async function syncGmailConnection({
   });
 
   const savedMessages = await upsertGmailMessages(messageInputs);
-  const newMessageCount = savedMessages.filter((message) => {
+  const newArrivalMessages = savedMessages.filter((message) => {
     const receivedAt = message.received_at ? new Date(message.received_at) : null;
     return message.was_new && receivedAt ? receivedAt.getTime() > cursorDate.getTime() : false;
-  }).length;
+  });
+  const newMessageCount = newArrivalMessages.length;
+  const notificationCount = await createPriorityNotifications({
+    userId: user.id,
+    messages: newArrivalMessages,
+  });
+
   await recordSyncUsage(user.id, newMessageCount);
   await markInboxSynced(connection.id, syncStartedAt);
 
@@ -263,8 +270,12 @@ export async function syncGmailConnection({
     checkedCount: gmailMessages.length,
     savedCount: savedMessages.length,
     newMessageCount,
+    notificationCount,
     limitReached: false,
   };
 }
+
+
+
 
 

@@ -5,6 +5,7 @@ import { ReplyDraft } from "./reply-draft";
 import { createDailyDigest } from "@/lib/digest";
 import { getLatestGmailMessages, getRecentGmailMessages, type GmailMessage } from "@/lib/gmail-messages";
 import { getInboxConnection } from "@/lib/inboxes";
+import { getRecentNotifications, getUnreadNotificationCount } from "@/lib/notifications";
 import { getCurrentMailodiUser, getSyncAllowance } from "@/lib/users";
 
 type SearchParams = Promise<{
@@ -178,13 +179,15 @@ export default async function DashboardPage({
 }) {
   const params = await searchParams;
   const user = await getCurrentMailodiUser();
-  const [inboxConnection, syncedMessages, latestMessages] = user
+  const [inboxConnection, syncedMessages, latestMessages, notifications, unreadNotificationCount] = user
     ? await Promise.all([
         getInboxConnection(user.id),
         getRecentGmailMessages(user.id, 10),
         getLatestGmailMessages(user.id, 5),
+        getRecentNotifications(user.id, 4),
+        getUnreadNotificationCount(user.id),
       ])
-    : [null, [], []];
+    : [null, [], [], [], 0];
   const dailyDigest = createDailyDigest(syncedMessages);
   const syncAllowance = user ? getSyncAllowance(user) : null;
   const firstName = user?.first_name ?? "Founder";
@@ -241,6 +244,29 @@ export default async function DashboardPage({
         </header>
 
         {gmailNotice ? <div className="dashboardNotice">{gmailNotice}</div> : null}
+
+        {notifications.length > 0 ? (
+          <section className="dashboardNotifications" aria-label="Mailodi notifications">
+            <div className="notificationHeader">
+              <div>
+                <p className="dashboardEyebrow">Notifications</p>
+                <h2>Important arrivals</h2>
+              </div>
+              <span>{unreadNotificationCount} unread</span>
+            </div>
+            <div className="notificationList">
+              {notifications.map((notification) => (
+                <article className={`notificationCard ${notification.severity}`} key={notification.id}>
+                  <div>
+                    <strong>{notification.title}</strong>
+                    <p>{notification.body}</p>
+                  </div>
+                  <span>{notification.action_label}</span>
+                </article>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         <div className="dashboardMetrics">
           <div><span>Priority actions</span><strong>{headlinePriorityCount}</strong></div>
@@ -408,6 +434,8 @@ export default async function DashboardPage({
     </main>
   );
 }
+
+
 
 
 
