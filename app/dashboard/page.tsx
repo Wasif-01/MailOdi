@@ -1,12 +1,10 @@
 ﻿import { UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 import { DashboardAutoRefresh } from "./auto-refresh";
-import { PushNotificationSetup } from "./push-notification-setup";
 import { ReplyDraft } from "./reply-draft";
 import { createDailyDigest } from "@/lib/digest";
 import { getLatestGmailMessages, getRecentGmailMessages, type GmailMessage } from "@/lib/gmail-messages";
 import { getInboxConnection } from "@/lib/inboxes";
-import { getRecentNotifications, getUnreadNotificationCount } from "@/lib/notifications";
 import { getCurrentMailodiUser, getSyncAllowance } from "@/lib/users";
 
 type SearchParams = Promise<{
@@ -169,15 +167,13 @@ export default async function DashboardPage({
 }) {
   const params = await searchParams;
   const user = await getCurrentMailodiUser();
-  const [inboxConnection, syncedMessages, latestMessages, notifications, unreadNotificationCount] = user
+  const [inboxConnection, syncedMessages, latestMessages] = user
     ? await Promise.all([
         getInboxConnection(user.id),
         getRecentGmailMessages(user.id, 10),
         getLatestGmailMessages(user.id, 5),
-        getRecentNotifications(user.id, 4),
-        getUnreadNotificationCount(user.id),
       ])
-    : [null, [], [], [], 0];
+    : [null, [], []];
   const dailyDigest = createDailyDigest(syncedMessages);
   const syncAllowance = user ? getSyncAllowance(user) : null;
   const firstName = user?.first_name ?? "Founder";
@@ -240,29 +236,6 @@ export default async function DashboardPage({
         </header>
 
         {gmailNotice ? <div className="dashboardNotice">{gmailNotice}</div> : null}
-
-        {notifications.length > 0 ? (
-          <section className="dashboardNotifications" aria-label="Mailodi notifications">
-            <div className="notificationHeader">
-              <div>
-                <p className="dashboardEyebrow">Notifications</p>
-                <h2>Important arrivals</h2>
-              </div>
-              <span>{unreadNotificationCount} unread</span>
-            </div>
-            <div className="notificationList">
-              {notifications.map((notification) => (
-                <article className={`notificationCard ${notification.severity}`} key={notification.id}>
-                  <div>
-                    <strong>{notification.title}</strong>
-                    <p>{notification.body}</p>
-                  </div>
-                  <span>{notification.action_label}</span>
-                </article>
-              ))}
-            </div>
-          </section>
-        ) : null}
 
         <div className="dashboardMetrics">
           <div><span>Priority actions</span><strong>{headlinePriorityCount}</strong></div>
@@ -347,7 +320,6 @@ export default async function DashboardPage({
             ) : (
               <a className="connectButton" href="/api/gmail/connect">Connect Gmail</a>
             )}
-            {gmailStatus === "connected" ? <PushNotificationSetup /> : null}
             <p className="setupNote">{gmailSetupNote}</p>
           </aside>
 
@@ -393,7 +365,7 @@ export default async function DashboardPage({
               <div className="howItWorksGrid">
                 <div><span>1</span><strong>Connect Gmail</strong><p>Approve read-only access with the same Gmail used to sign in.</p></div>
                 <div><span>2</span><strong>Automatic scan</strong><p>Mailodi ranks urgent, risky, useful, and noisy emails immediately.</p></div>
-                <div><span>3</span><strong>Watch mode</strong><p>New important arrivals can trigger dashboard notifications through Pub/Sub.</p></div>
+                <div><span>3</span><strong>Watch mode</strong><p>New important arrivals appear automatically in the dashboard.</p></div>
               </div>
             )}
           </section>
@@ -440,5 +412,7 @@ export default async function DashboardPage({
     </main>
   );
 }
+
+
 
 
