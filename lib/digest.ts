@@ -55,13 +55,13 @@ export function createDailyDigest(messages: GmailMessage[]): DailyDigest {
   if (messages.length === 0) {
     return {
       headline: "Connect Gmail to unlock your first digest.",
-      brief: "Mailodi will summarize urgent emails, follow-ups, and low-priority noise after your first inbox sync.",
+      brief: "Mailodi will summarize urgent emails, follow-ups, and low-priority noise after Gmail is connected and scanned.",
       urgent: [],
       followUps: [],
       urgentCount: 0,
       followUpCount: 0,
       ignoredCount: 0,
-      nextAction: "Connect Gmail, then run Sync Gmail.",
+      nextAction: "Connect Gmail once. Mailodi will scan automatically.",
     };
   }
 
@@ -103,3 +103,4 @@ export function createDailyDigest(messages: GmailMessage[]): DailyDigest {
     nextAction,
   };
 }
+

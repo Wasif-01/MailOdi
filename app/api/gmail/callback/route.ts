@@ -1,4 +1,5 @@
 ﻿import { encryptSecret } from "@/lib/crypto";
+import { syncGmailConnection } from "@/lib/gmail-sync";
 import { markInboxConnectionConnected } from "@/lib/inboxes";
 import { getCurrentMailodiUser } from "@/lib/users";
 import { NextResponse } from "next/server";
@@ -113,12 +114,22 @@ export async function GET(request: Request) {
 
   try {
     const tokens = await exchangeCodeForTokens(code, request);
-    const providerAccountEmail = (await getGoogleAccountEmail(tokens.access_token!)) ?? user.email;
+    const providerAccountEmail = ((await getGoogleAccountEmail(tokens.access_token!)) ?? user.email).toLowerCase();
+
+    if (providerAccountEmail !== user.email.toLowerCase()) {
+      return NextResponse.redirect(
+        new URL(
+          `/dashboard?gmail=error&reason=${encodeURIComponent("Please connect the same Gmail you used to sign in.")}`,
+          request.url,
+        ),
+      );
+    }
+
     const tokenExpiresAt = tokens.expires_in
       ? new Date(Date.now() + tokens.expires_in * 1000)
       : null;
 
-    await markInboxConnectionConnected({
+    const connection = await markInboxConnectionConnected({
       userId: user.id,
       providerAccountEmail,
       scopes: tokens.scope?.split(" ") ?? [],
@@ -127,7 +138,20 @@ export async function GET(request: Request) {
       tokenExpiresAt,
     });
 
-    return NextResponse.redirect(new URL("/dashboard?gmail=connected", request.url));
+    try {
+      const syncResult = await syncGmailConnection({ user, connection });
+      return NextResponse.redirect(
+        new URL(
+          `/dashboard?gmail=connected-synced&count=${syncResult.savedCount}&new=${syncResult.newMessageCount}`,
+          request.url,
+        ),
+      );
+    } catch (syncError) {
+      const syncMessage = syncError instanceof Error ? syncError.message : "Initial Gmail sync failed.";
+      return NextResponse.redirect(
+        new URL(`/dashboard?gmail=connected-sync-error&reason=${encodeURIComponent(syncMessage)}`, request.url),
+      );
+    }
   } catch (callbackError) {
     const message = callbackError instanceof Error ? callbackError.message : "Gmail callback failed.";
     return NextResponse.redirect(
@@ -135,4 +159,5 @@ export async function GET(request: Request) {
     );
   }
 }
+
 

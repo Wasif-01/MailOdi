@@ -15,34 +15,21 @@ type SearchParams = Promise<{
   new?: string;
 }>;
 
-const priorityItems = [
-  {
-    title: "Rahul Mehta - Flippa Buyer",
-    detail: "No reply in 4 days after acquisition counter.",
-    action: "Send warm nudge",
-    urgency: "High",
-  },
-  {
-    title: "Anita Shah - M&A Lawyer",
-    detail: "Due diligence document pack is overdue by 2 days.",
-    action: "Request signed docs",
-    urgency: "Medium",
-  },
-  {
-    title: "Priya Ventures",
-    detail: "Intro call confirmed for Thursday 3pm.",
-    action: "Review context",
-    urgency: "Ready",
-  },
-];
-
 function getGmailNotice(gmail?: string, detail?: string, newCount?: string) {
   if (gmail === "missing-google-client-id") {
     return "Gmail setup route is ready. Add GOOGLE_CLIENT_ID before real OAuth starts.";
   }
 
   if (gmail === "connected") {
-    return "Gmail connected successfully. Mailodi can now prepare for inbox sync.";
+    return "Gmail connected successfully.";
+  }
+
+  if (gmail === "connected-synced") {
+    return `Gmail connected and Mailodi scanned ${detail ?? "your latest"} emails automatically.`;
+  }
+
+  if (gmail === "connected-sync-error") {
+    return `Gmail connected, but the first automatic sync failed${detail ? `: ${detail}` : "."}`;
   }
 
   if (gmail === "watch-started") {
@@ -63,7 +50,7 @@ function getGmailNotice(gmail?: string, detail?: string, newCount?: string) {
 
   if (gmail === "synced") {
     if (newCount === "0") {
-      return `Gmail checked for new arrivals. No new messages found, and your daily limit was not used.`;
+      return "Gmail checked for new arrivals. No new messages found, and your daily limit was not used.";
     }
 
     return `Gmail checked new arrivals. Saved ${newCount ?? detail ?? "latest"} new messages since your last check.`;
@@ -115,6 +102,7 @@ function getPriorityBadge(message: GmailMessage) {
 
   return `AI ${message.priority_score}`;
 }
+
 function getSenderTrustClass(message: GmailMessage) {
   if (message.sender_trust_label === "trusted") {
     return "trusted";
@@ -160,6 +148,7 @@ function getReplyDraftMessage(message: GmailMessage) {
     suggestedAction: message.suggested_action,
   };
 }
+
 function getMessageAction(message: GmailMessage) {
   if (message.sender_trust_label === "risky") {
     return "Avoid";
@@ -196,16 +185,17 @@ export default async function DashboardPage({
   const priorityActionCount = syncedMessages.filter(
     (message) => (message.priority_score ?? 0) >= 55,
   ).length;
-  const headlinePriorityCount = syncedMessages.length > 0 ? priorityActionCount : 3;
+  const headlinePriorityCount = priorityActionCount;
+  const hasSyncedMessages = syncedMessages.length > 0;
   const watchActive = inboxConnection?.gmail_watch_expires_at
     ? new Date(inboxConnection.gmail_watch_expires_at).getTime() > Date.now()
     : false;
   const setupSteps = [
     ["Account", user ? "Synced" : "Ready"],
     ["Gmail connection", gmailStatus === "connected" ? "Connected" : inboxConnection ? "Started" : "Next"],
-    ["Inbox sync", syncedMessages.length > 0 ? `${syncedMessages.length} saved` : "Queued"],
+    ["Inbox sync", hasSyncedMessages ? `${syncedMessages.length} saved` : gmailStatus === "connected" ? "Ready" : "Waiting"],
     ["Background watch", watchActive ? "Active" : gmailStatus === "connected" ? "Ready" : "Queued"],
-    ["Daily digest", syncedMessages.length > 0 ? "Ready" : "Queued"],
+    ["Daily digest", hasSyncedMessages ? "Ready" : "Waiting"],
     ["Plan", syncAllowance ? syncAllowance.plan : "basic"],
   ];
   const watchText = watchActive
@@ -215,7 +205,12 @@ export default async function DashboardPage({
     ? gmailStatus === "connected"
       ? `Gmail connected for ${inboxConnection.provider_account_email ?? "your account"}. New-arrival usage: ${syncAllowance?.dailySyncUsed ?? 0}/${syncAllowance?.dailySyncLimit ?? 20} today. ${watchText}`
       : `Connection row #${inboxConnection.id} is ready in Neon. Real Google OAuth is next.`
-    : "This creates your Gmail connection record, then starts Google OAuth once credentials are added.";
+    : "Connect Gmail once. Mailodi will scan the latest inbox automatically after permission is approved.";
+  const headlineCopy = hasSyncedMessages
+    ? `Your AI email chief of staff has ${headlinePriorityCount} priority actions ready.`
+    : gmailStatus === "connected"
+      ? "Gmail is connected. Mailodi will show important arrivals as they appear."
+      : "Connect Gmail once. Mailodi will scan, rank, and summarize your inbox automatically.";
 
   return (
     <main className="dashboardPage">
@@ -237,7 +232,7 @@ export default async function DashboardPage({
           <div>
             <p className="dashboardEyebrow">Mailodi Command Center</p>
             <h1>Good evening, {firstName}.</h1>
-            <p>Your AI email chief of staff has {headlinePriorityCount} priority actions ready.</p>
+            <p>{headlineCopy}</p>
             <span className="userSyncPill">Synced to Neon · User #{user?.id}</span>
           </div>
           <UserButton />
@@ -272,7 +267,7 @@ export default async function DashboardPage({
           <div><span>Priority actions</span><strong>{headlinePriorityCount}</strong></div>
           <div><span>New today</span><strong>{syncAllowance ? `${syncAllowance.dailySyncUsed}/${syncAllowance.dailySyncLimit}` : syncedMessages.length}</strong></div>
           <div><span>Ignored noise</span><strong>{dailyDigest.ignoredCount}</strong></div>
-          <div><span>Time saved</span><strong>2.5h</strong></div>
+          <div><span>Time saved</span><strong>{hasSyncedMessages ? "2.5h" : "0h"}</strong></div>
         </div>
 
         <div className="dashboardGrid">
@@ -282,50 +277,49 @@ export default async function DashboardPage({
                 <p className="dashboardEyebrow">Today</p>
                 <h2>AI priority inbox</h2>
               </div>
-              <span className="liveStatus">{syncedMessages.length > 0 ? "Live Gmail" : "Sample data"}</span>
+              <span className="liveStatus">{hasSyncedMessages ? "Live Gmail" : gmailStatus === "connected" ? "Ready" : "Connect Gmail"}</span>
             </div>
 
-            <div className="priorityList">
-              {syncedMessages.length > 0
-                ? syncedMessages.map((message) => (
-                    <article className="priorityCard" key={message.id}>
-                      <div>
-                        <span className={`urgencyDot ${getPriorityDotClass(message)}`}></span>
-                        <strong>{message.subject ?? "No subject"}</strong>
-                        <p>{message.snippet ?? "No snippet available."}</p>
-                        <small>{message.from_name ?? message.from_email ?? "Unknown sender"}</small>
-                        {message.priority_reason ? (
-                          <small className="priorityReason">Mailodi: {message.priority_reason}.</small>
-                        ) : null}
-                        {message.sender_trust_reason ? (
-                          <small className="senderTrustLine">Trust: {message.sender_trust_reason}.</small>
-                        ) : null}
-                      </div>
-                      <div>
-                        <span>{getPriorityBadge(message)}</span>
-                        <span className={`trustBadge ${getSenderTrustClass(message)}`}>{getSenderTrustBadge(message)}</span>
-                        <button type="button">{getMessageAction(message)}</button>
-                        <ReplyDraft message={getReplyDraftMessage(message)} />
-                      </div>
-                    </article>
-                  ))
-                : priorityItems.map((item) => (
-                    <article className="priorityCard" key={item.title}>
-                      <div>
-                        <span className={`urgencyDot ${item.urgency.toLowerCase()}`}></span>
-                        <strong>{item.title}</strong>
-                        <p>{item.detail}</p>
-                      </div>
-                      <div>
-                        <span>{item.urgency}</span>
-                        <button type="button">{item.action}</button>
-                      </div>
-                    </article>
-                  ))}
-            </div>
+            {hasSyncedMessages ? (
+              <div className="priorityList">
+                {syncedMessages.map((message) => (
+                  <article className="priorityCard" key={message.id}>
+                    <div>
+                      <span className={`urgencyDot ${getPriorityDotClass(message)}`}></span>
+                      <strong>{message.subject ?? "No subject"}</strong>
+                      <p>{message.snippet ?? "No snippet available."}</p>
+                      <small>{message.from_name ?? message.from_email ?? "Unknown sender"}</small>
+                      {message.priority_reason ? (
+                        <small className="priorityReason">Mailodi: {message.priority_reason}.</small>
+                      ) : null}
+                      {message.sender_trust_reason ? (
+                        <small className="senderTrustLine">Trust: {message.sender_trust_reason}.</small>
+                      ) : null}
+                    </div>
+                    <div>
+                      <span>{getPriorityBadge(message)}</span>
+                      <span className={`trustBadge ${getSenderTrustClass(message)}`}>{getSenderTrustBadge(message)}</span>
+                      <button type="button">{getMessageAction(message)}</button>
+                      <ReplyDraft message={getReplyDraftMessage(message)} />
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="dashboardEmptyState">
+                <span>01</span>
+                <strong>No synced Gmail yet</strong>
+                <p>Approve Gmail access once. Mailodi immediately scans your latest inbox, ranks what matters, and keeps watching for important new arrivals.</p>
+                {gmailStatus === "connected" ? (
+                  <a href="/api/gmail/sync">Scan latest Gmail</a>
+                ) : (
+                  <a href="/api/gmail/connect">Connect Gmail</a>
+                )}
+              </div>
+            )}
           </section>
 
-          <aside className="dashboardPanel setupPanel">
+          <aside id="settings" className="dashboardPanel setupPanel">
             <div className="panelHeader compact">
               <div>
                 <p className="dashboardEyebrow">Setup</p>
@@ -343,7 +337,7 @@ export default async function DashboardPage({
             </div>
             {gmailStatus === "connected" ? (
               <>
-                <a className="connectButton" href="/api/gmail/sync">Sync Gmail</a>
+                <a className="connectButton" href="/api/gmail/sync">Check new Gmail</a>
                 <a className="connectButton secondary" href="/api/gmail/watch">
                   {watchActive ? "Renew background watch" : "Start background watch"}
                 </a>
@@ -354,7 +348,6 @@ export default async function DashboardPage({
             )}
             <p className="setupNote">{gmailSetupNote}</p>
           </aside>
-
 
           {latestMessages.length > 0 ? (
             <section className="dashboardPanel latestPanel">
@@ -382,14 +375,25 @@ export default async function DashboardPage({
               </div>
             </section>
           ) : null}
+
           <section id="followups" className="dashboardPanel followupPanel">
             <p className="dashboardEyebrow">Follow-up Radar</p>
-            <h2>Relationships at risk</h2>
-            <div className="followupRows">
-              <div><strong>Rahul Mehta</strong><span>Deal may cool today</span></div>
-              <div><strong>Rohit K.</strong><span>Proposal opened, no reply</span></div>
-              <div><strong>Client onboarding</strong><span>Waiting on final confirmation</span></div>
-            </div>
+            <h2>{hasSyncedMessages ? "Relationships at risk" : "How Mailodi works"}</h2>
+            {hasSyncedMessages ? (
+              <div className="followupRows">
+                {dailyDigest.followUps.length > 0 ? dailyDigest.followUps.map((item) => (
+                  <div key={`${item.subject}-${item.sender}`}><strong>{item.subject}</strong><span>{item.sender} - {item.action}</span></div>
+                )) : (
+                  <div><strong>No follow-ups due</strong><span>Mailodi did not find relationship risk in the latest sync.</span></div>
+                )}
+              </div>
+            ) : (
+              <div className="howItWorksGrid">
+                <div><span>1</span><strong>Connect Gmail</strong><p>Approve read-only access with the same Gmail used to sign in.</p></div>
+                <div><span>2</span><strong>Automatic scan</strong><p>Mailodi ranks urgent, risky, useful, and noisy emails immediately.</p></div>
+                <div><span>3</span><strong>Watch mode</strong><p>New important arrivals can trigger dashboard notifications through Pub/Sub.</p></div>
+              </div>
+            )}
           </section>
 
           <section id="digest" className="dashboardPanel digestPanel">
@@ -423,7 +427,7 @@ export default async function DashboardPage({
                   <div key={`${item.subject}-${item.sender}-${item.score}-${index}`}>
                     <span>AI {item.score}</span>
                     <strong>{item.subject}</strong>
-                    <small>{item.sender} · {item.action}</small>
+                    <small>{item.sender} - {item.action}</small>
                   </div>
                 ))}
               </div>
@@ -434,22 +438,3 @@ export default async function DashboardPage({
     </main>
   );
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
