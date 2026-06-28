@@ -202,6 +202,12 @@ const lowValueTerms = [
   "limited offer",
   "win cash",
   "jackpot",
+  "million dollars",
+  "crore",
+  "guaranteed job",
+  "too good to be true",
+  "send otp",
+  "share otp",
 ];
 
 const temporaryCodeTerms = [

@@ -1,0 +1,22 @@
+﻿import type { Metadata } from "next";
+import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Contact",
+  description: "Contact Mailodi beta support for product, privacy, billing, and account questions.",
+};
+
+export default function ContactPage() {
+  return (
+    <main className="policyPage">
+      <nav className="policyNav"><Link href="/" className="footerLogo"><img src="/mailodi-logo.png" alt="Mailodi" /></Link><Link href="/dashboard" className="policyNavAction">Open Dashboard</Link></nav>
+      <section className="policyHero"><p className="sectionEyebrow">Contact</p><h1>Need help with Mailodi?</h1><p>For beta support, account questions, privacy requests, or billing questions, reach out by email.</p></section>
+      <section className="policyContactCard">
+        <span>Beta support email</span>
+        <a href="mailto:iamwasifali9734@gmail.com">iamwasifali9734@gmail.com</a>
+        <p>Typical beta response time: 1 to 3 business days. For urgent safety, medical, legal, or financial issues, contact the appropriate professional or emergency service directly.</p>
+      </section>
+      <section className="policySection"><h2>Useful links</h2><div className="policyLinkGrid"><Link href="/privacy">Privacy Policy</Link><Link href="/terms">Terms of Service</Link><Link href="/refund">Refund Policy</Link><Link href="/pricing">Pricing</Link></div></section>
+    </main>
+  );
+}

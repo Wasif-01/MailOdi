@@ -86,7 +86,7 @@ export default function Home() {
         <div className="navLinks">
           <a href="#how">How it works</a>
           <a href="#features">Features</a>
-          <a href="#pricing">Pricing</a>
+          <a href="/pricing">Pricing</a>
           <a href="#join" className="navCta">Join Beta</a>
         </div>
       </nav>
@@ -241,7 +241,7 @@ export default function Home() {
       <footer className="footer">
         <a href="#" className="footerLogo" aria-label="Mailodi home"><img src="/mailodi-logo.png" alt="Mailodi" /></a>
         <p>© 2026 Mailodi. All rights reserved.</p>
-        <div><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Contact</a></div>
+        <div><a href="/pricing">Pricing</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/refund">Refunds</a><a href="/contact">Contact</a></div>
       </footer>
     </main>
   );

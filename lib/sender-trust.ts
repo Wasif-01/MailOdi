@@ -51,6 +51,14 @@ const riskyTerms = [
   "verify your password",
   "act now",
   "limited time",
+  "million dollars",
+  "crore",
+  "guaranteed job",
+  "work for them",
+  "too good to be true",
+  "send otp",
+  "share otp",
+  "send code",
 ];
 
 const sensitiveBusinessTerms = [

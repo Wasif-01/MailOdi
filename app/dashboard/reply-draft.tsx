@@ -148,6 +148,14 @@ function detectCategory(message: ReplyDraftMessage): ReplyCategory {
     "inheritance",
     "urgent transfer",
     "wire transfer",
+    "million dollars",
+    "crore",
+    "guaranteed job",
+    "work for them",
+    "too good to be true",
+    "send otp",
+    "share otp",
+    "send code",
   ];
   if (message.senderTrustLabel === "risky" || includesAny(text, scamTerms)) {
     return "spam";
@@ -211,7 +219,7 @@ function detectCategory(message: ReplyDraftMessage): ReplyCategory {
     return "promotional";
   }
 
-  const legalTerms = ["lawyer", "legal", "court", "notice", "agreement", "compliance", "signed docs", "signature", "terms"];
+  const legalTerms = ["lawyer", "legal", "court", "legal notice", "agreement", "compliance", "signed docs", "signature"];
   if (includesAny(text, legalTerms)) {
     return "legal";
   }

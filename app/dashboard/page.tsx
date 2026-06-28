@@ -257,6 +257,12 @@ export default async function DashboardPage({
 
         {gmailNotice ? <div className="dashboardNotice">{gmailNotice}</div> : null}
 
+        <section className="safetyStrip" aria-label="Mailodi safety rules">
+          <div><strong>Read-only Gmail</strong><span>Mailodi scans messages but cannot send, delete, or change your inbox.</span></div>
+          <div><strong>Approve every draft</strong><span>Reply drafts open in compose. You review and send manually.</span></div>
+          <div><strong>Verify risky senders</strong><span>Free-email deals, distress messages, and money requests get extra caution.</span></div>
+        </section>
+
         <div className="dashboardMetrics">
           <div><span>Priority actions</span><strong>{headlinePriorityCount}</strong></div>
           <div><span>New today</span><strong>{syncAllowance ? `${syncAllowance.dailySyncUsed}/${syncAllowance.dailySyncLimit}` : syncedMessages.length}</strong></div>
