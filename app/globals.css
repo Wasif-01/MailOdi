@@ -3474,3 +3474,29 @@ h1,
     text-align: left;
   }
 }
+/* Profile and settings split */
+.largeProfileSummary img,
+.largeProfileSummary > span {
+  width: 76px;
+  height: 76px;
+  font-size: 30px;
+}
+
+.settingsButtonReset {
+  border: 1px solid var(--rule);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.settingsButtonReset:hover {
+  background: #f8fafc;
+}
+
+@media (max-width: 640px) {
+  .largeProfileSummary img,
+  .largeProfileSummary > span {
+    width: 58px;
+    height: 58px;
+    font-size: 24px;
+  }
+}
