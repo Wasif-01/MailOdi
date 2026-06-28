@@ -1,0 +1,21 @@
+﻿{
+  "name": "Mailodi - AI Email Chief of Staff",
+  "short_name": "Mailodi",
+  "description": "AI email chief of staff for Gmail priority, sender trust, follow-ups, and reply drafts.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f4ef",
+  "theme_color": "#0f0f0f",
+  "icons": [
+    {
+      "src": "/mailodi-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/mailodi-icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
