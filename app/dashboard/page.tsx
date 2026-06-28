@@ -223,7 +223,14 @@ export default async function DashboardPage({
           <a href="#settings">Settings</a>
         </nav>
         <details className="dashboardMobileMenu">
-          <summary>Menu</summary>
+          <summary aria-label="Open dashboard menu">
+            <span className="menuIcon" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </span>
+            <span className="srOnly">Open menu</span>
+          </summary>
           <nav aria-label="Mobile dashboard navigation">
             <a href="#priorities">Priorities</a>
             <a href="#followups">Follow-ups</a>
@@ -421,8 +428,3 @@ export default async function DashboardPage({
     </main>
   );
 }
-
-
-
-
-

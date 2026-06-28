@@ -2906,17 +2906,43 @@ h1,
   }
 
   .dashboardMobileMenu summary {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
     list-style: none;
     border: 1px solid var(--rule);
     border-radius: 999px;
     background: white;
     color: var(--ink);
     cursor: pointer;
-    font-size: 13px;
-    font-weight: 900;
-    line-height: 1;
-    padding: 10px 13px;
+    padding: 0;
     user-select: none;
+  }
+
+  .dashboardMobileMenu .menuIcon {
+    display: grid;
+    gap: 4px;
+    width: 18px;
+  }
+
+  .dashboardMobileMenu .menuIcon span {
+    display: block;
+    height: 2px;
+    border-radius: 999px;
+    background: currentColor;
+  }
+
+  .dashboardMobileMenu .srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 
   .dashboardMobileMenu summary::-webkit-details-marker {
