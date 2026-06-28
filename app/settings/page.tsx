@@ -1,8 +1,9 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { SignOutButton, UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 import { getInboxConnection } from "@/lib/inboxes";
 import { getCurrentMailodiUser, getPlanLabel, getSyncAllowance } from "@/lib/users";
+import { defaultFocusCategories, focusCategoryLabels, getUserPreferences, prioritySensitivityLabels } from "@/lib/preferences";
 
 export const metadata: Metadata = {
   title: "Settings",
@@ -28,9 +29,16 @@ function statusLabel(status: string | undefined) {
   return status ? status.replace("_", " ") : "Not connected";
 }
 
-export default async function SettingsPage() {
+export default async function SettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ preferences?: string }>;
+}) {
+  const params = await searchParams;
   const user = await getCurrentMailodiUser();
-  const inboxConnection = user ? await getInboxConnection(user.id) : null;
+  const [inboxConnection, preferences] = user
+    ? await Promise.all([getInboxConnection(user.id), getUserPreferences(user.id)])
+    : [null, null];
   const syncAllowance = user ? getSyncAllowance(user) : null;
   const planLabel = syncAllowance ? getPlanLabel(syncAllowance.plan) : "Free";
   const watchActive = inboxConnection?.gmail_watch_expires_at
@@ -50,6 +58,7 @@ export default async function SettingsPage() {
           <a href="#account">Account</a>
           <a href="#gmail">Gmail</a>
           <a href="#plan">Plan</a>
+          <a href="#preferences">Preferences</a>
           <a href="#privacy">Privacy</a>
           <a href="#support">Support</a>
         </nav>
@@ -65,6 +74,7 @@ export default async function SettingsPage() {
             <a href="#account">Account</a>
             <a href="#gmail">Gmail</a>
             <a href="#plan">Plan</a>
+            <a href="#preferences">Preferences</a>
             <a href="#privacy">Privacy</a>
             <a href="#support">Support</a>
           </nav>
@@ -77,7 +87,7 @@ export default async function SettingsPage() {
             <p className="dashboardEyebrow">Settings</p>
             <h1>Configure Mailodi.</h1>
             <p>Control account access, synced Gmail, plan limits, privacy requests, and support from one place.</p>
-            <span className="userSyncPill">{planLabel} plan · {syncAllowance?.dailySyncUsed ?? 0}/{syncAllowance?.dailySyncLimit ?? 10} emails today</span>
+            <span className="userSyncPill">{planLabel} plan Â· {syncAllowance?.dailySyncUsed ?? 0}/{syncAllowance?.dailySyncLimit ?? 10} emails today</span>
           </div>
           <UserButton />
         </header>
@@ -135,6 +145,54 @@ export default async function SettingsPage() {
             </div>
           </section>
 
+          <section id="preferences" className="dashboardPanel settingsCard supportSettingsCard preferencesCard">
+            <div className="panelHeader compact">
+              <div><p className="dashboardEyebrow">Preferences v0</p><h2>Mailodi behavior</h2></div>
+              <span className="settingsStatusPill">Saved in Neon</span>
+            </div>
+            {params.preferences === "saved" ? <p className="settingsSuccess">Preferences saved. Mailodi will use these controls in future scoring upgrades.</p> : null}
+            <form className="preferencesForm" action="/api/preferences" method="post">
+              <label>
+                <span>Daily digest time</span>
+                <input type="time" name="dailyDigestTime" defaultValue={preferences?.daily_digest_time ?? "08:00"} />
+              </label>
+
+              <fieldset>
+                <legend>Priority sensitivity</legend>
+                <div className="segmentedOptions">
+                  {Object.entries(prioritySensitivityLabels).map(([value, label]) => (
+                    <label key={value}>
+                      <input type="radio" name="prioritySensitivity" value={value} defaultChecked={(preferences?.priority_sensitivity ?? "balanced") === value} />
+                      <span>{label}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend>Focus categories</legend>
+                <div className="categoryOptions">
+                  {defaultFocusCategories.map((category) => (
+                    <label key={category}>
+                      <input type="checkbox" name="focusCategories" value={category} defaultChecked={(preferences?.focus_categories ?? defaultFocusCategories).includes(category)} />
+                      <span>{focusCategoryLabels[category]}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              <label>
+                <span>Trusted senders</span>
+                <textarea name="trustedSenders" rows={4} placeholder={"founder@company.com\nclient.com"} defaultValue={preferences?.trusted_senders ?? ""} />
+                <small>Add email addresses or domains, one per line. v0 stores them now; future AI scoring can trust them more.</small>
+              </label>
+
+              <div className="settingsActions twoColumnActions">
+                <button type="submit" className="connectButton settingsButtonReset primarySettingsButton">Save preferences</button>
+                <Link href="/dashboard" className="connectButton subtle">Back to dashboard</Link>
+              </div>
+            </form>
+          </section>
           <section id="privacy" className="dashboardPanel settingsCard">
             <div className="panelHeader compact"><div><p className="dashboardEyebrow">Privacy and data</p><h2>Data controls</h2></div><span className="settingsStatusPill">Read-only</span></div>
             <p className="settingsBodyText">Mailodi currently uses read-only Gmail access. It cannot send, delete, forward, or modify emails. Reply drafts must be reviewed and sent by you.</p>

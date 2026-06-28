@@ -3865,3 +3865,101 @@ h1,
     width: 100%;
   }
 }
+
+/* Preferences v0 */
+.preferencesCard {
+  grid-column: span 2;
+}
+
+.preferencesForm {
+  display: grid;
+  gap: 18px;
+}
+
+.preferencesForm label,
+.preferencesForm fieldset {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.preferencesForm label > span,
+.preferencesForm legend {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.preferencesForm input[type="time"],
+.preferencesForm textarea {
+  width: 100%;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  padding: 12px 13px;
+}
+
+.preferencesForm textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.preferencesForm small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.segmentedOptions,
+.categoryOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.segmentedOptions label,
+.categoryOptions label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 850;
+  padding: 9px 12px;
+}
+
+.segmentedOptions input,
+.categoryOptions input {
+  accent-color: var(--signal);
+}
+
+.settingsSuccess {
+  border: 1px solid #bbf7d0;
+  border-radius: 12px;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 14px;
+  font-weight: 800;
+  margin: 0;
+  padding: 12px 14px;
+}
+
+.primarySettingsButton {
+  background: linear-gradient(90deg, var(--accent), var(--signal));
+  color: #fff;
+}
+
+@media (max-width: 860px) {
+  .preferencesCard {
+    grid-column: auto;
+  }
+}
