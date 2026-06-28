@@ -263,6 +263,34 @@ export default async function DashboardPage({
 
         {gmailNotice ? <div className="dashboardNotice">{gmailNotice}</div> : null}
 
+        {!hasSyncedMessages ? (
+          <section className="onboardingPanel" aria-label="Mailodi onboarding checklist">
+            <div className="onboardingIntro">
+              <p className="dashboardEyebrow">Onboarding v0</p>
+              <h2>Get your first AI inbox brief in minutes.</h2>
+              <p>Mailodi connects with read-only Gmail access, scans only what it needs, then turns new arrivals into priorities, sender-risk signals, and editable reply drafts.</p>
+              <div className="onboardingActions">
+                <a className="connectButton" href={gmailPrimaryAction.href}>{gmailPrimaryAction.label}</a>
+                <a className="connectButton subtle" href="/settings">Open settings</a>
+              </div>
+            </div>
+            <div className="onboardingChecklist">
+              <div className={user ? "done" : ""}><span>1</span><strong>Sign in</strong><small>{user ? "Account synced to Neon." : "Create your Mailodi account."}</small></div>
+              <div className={gmailStatus === "connected" ? "done" : ""}><span>2</span><strong>Connect Gmail</strong><small>Approve read-only Gmail access with the same email.</small></div>
+              <div className={hasSyncedMessages ? "done" : ""}><span>3</span><strong>Scan latest mail</strong><small>Mailodi ranks urgent, risky, useful, and noisy emails.</small></div>
+              <div className={watchActive ? "done" : ""}><span>4</span><strong>Keep watch active</strong><small>New arrivals can refresh the dashboard automatically.</small></div>
+            </div>
+            <div className="onboardingNext">
+              <strong>What happens next</strong>
+              <ul>
+                <li>Urgent emails move to AI Priority Inbox.</li>
+                <li>Risky senders get verification warnings.</li>
+                <li>Safe messages can get editable reply drafts.</li>
+              </ul>
+            </div>
+          </section>
+        ) : null}
+
         <section className="safetyStrip" aria-label="Mailodi safety rules">
           <div><strong>Read-only Gmail</strong><span>Mailodi scans messages but cannot send, delete, or change your inbox.</span></div>
           <div><strong>Approve every draft</strong><span>Reply drafts open in compose. You review and send manually.</span></div>
