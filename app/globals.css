@@ -3200,3 +3200,66 @@ h1,
     margin-bottom: 12px;
   }
 }
+/* Plan and coming-soon pricing polish */
+.mutedBadge {
+  background: #eef2f7;
+  color: #64748b;
+}
+
+.disabledPriceButton {
+  cursor: default;
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.planSnapshot {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  margin-top: 10px;
+  border: 1px solid #fde68a;
+  border-radius: 999px;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 12px;
+  line-height: 1.3;
+  padding: 8px 11px;
+}
+
+.planSnapshot strong {
+  color: #b45309;
+}
+
+.planSnapshot span {
+  color: #92400e;
+}
+
+@media (max-width: 640px) {
+  .planSnapshot {
+    display: flex;
+    width: 100%;
+    border-radius: 12px;
+    margin-top: 10px;
+  }
+}
+/* Four-tier pricing layout */
+.pricingSection .pricingGrid,
+.policyPricingGrid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 1100px) {
+  .pricingSection .pricingGrid,
+  .policyPricingGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .pricingSection .pricingGrid,
+  .policyPricingGrid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -5,7 +5,7 @@ import { ReplyDraft } from "./reply-draft";
 import { createDailyDigest } from "@/lib/digest";
 import { getLatestGmailMessages, getRecentGmailMessages, type GmailMessage } from "@/lib/gmail-messages";
 import { getInboxConnection } from "@/lib/inboxes";
-import { getCurrentMailodiUser, getSyncAllowance } from "@/lib/users";
+import { getCurrentMailodiUser, getPlanLabel, getSyncAllowance } from "@/lib/users";
 
 type SearchParams = Promise<{
   gmail?: string;
@@ -176,6 +176,7 @@ export default async function DashboardPage({
     : [null, [], []];
   const dailyDigest = createDailyDigest(syncedMessages);
   const syncAllowance = user ? getSyncAllowance(user) : null;
+  const planLabel = syncAllowance ? getPlanLabel(syncAllowance.plan) : "Free";
   const firstName = user?.first_name ?? "Founder";
   const gmailNotice = getGmailNotice(params.gmail, params.count ?? params.reason, params.new);
   const gmailStatus = inboxConnection?.status ?? "not_connected";
@@ -193,7 +194,7 @@ export default async function DashboardPage({
     ["Inbox sync", hasSyncedMessages ? `${syncedMessages.length} saved` : gmailStatus === "connected" ? "Ready" : "Waiting"],
     ["Background watch", watchActive ? "Active" : gmailStatus === "connected" ? "Ready" : "Queued"],
     ["Daily digest", hasSyncedMessages ? "Ready" : "Waiting"],
-    ["Plan", syncAllowance ? syncAllowance.plan : "basic"],
+    ["Plan", planLabel],
   ];
   const watchText = watchActive
     ? "Background watch is active. Pub/Sub can notify Mailodi when new Gmail arrives."
@@ -249,8 +250,12 @@ export default async function DashboardPage({
             <p className="dashboardEyebrow">Mailodi Command Center</p>
             <h1>Good evening, {firstName}.</h1>
             <p>{headlineCopy}</p>
-            <span className="userSyncPill">Synced to Neon · User #{user?.id}</span>
+            <span className="userSyncPill">{planLabel} plan · User #{user?.id}</span>
             <a className="mobileGmailAction" href={gmailPrimaryAction.href}>{gmailPrimaryAction.label}</a>
+            <div className="planSnapshot">
+              <strong>{planLabel} plan</strong>
+              <span>{syncAllowance ? `${syncAllowance.dailySyncLimit} emails/day · 100 AI credits/month` : "10 emails/day · 100 AI credits/month"}</span>
+            </div>
           </div>
           <UserButton />
         </header>

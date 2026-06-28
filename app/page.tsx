@@ -53,25 +53,36 @@ const features = [
 
 const plans = [
   {
-    name: "Solo",
-    price: "₹999",
-    desc: "For consultants and freelancers managing one inbox and a handful of key relationships.",
-    items: ["Daily Priority Digest", "Follow-up Radar", "1 Gmail or Outlook inbox", "30-day email memory", "AI reply drafts, 5 per day"],
+    name: "Free",
+    price: "₹0",
+    desc: "Perfect for students, casual users, and anyone testing Mailodi with one Gmail account.",
+    items: ["1 Gmail connection", "10 analyzed emails/day", "100 AI credits/month", "Priority scoring", "Basic reply drafts", "Daily digest"],
+    featured: true,
+    status: "Available now",
+  },
+  {
+    name: "Standard",
+    price: "₹299",
+    desc: "For freelancers and professionals who want consistent inbox help.",
+    items: ["50 analyzed emails/day", "1,000 AI credits/month", "Commitment detection", "Follow-up reminders", "Better reply drafts", "Weekly insights"],
     featured: false,
+    status: "Coming soon",
   },
   {
     name: "Pro",
-    price: "₹1,999",
-    desc: "For brokers and consultants with multiple active deals and relationships to track.",
-    items: ["Everything in Solo", "3 connected inboxes", "Unlimited deal memory", "Weekly Relationship Audit", "Unlimited AI reply drafts", "Calendar Intelligence"],
-    featured: true,
+    price: "₹799",
+    desc: "For founders, consultants, recruiters, and salespeople who live inside email.",
+    items: ["100 analyzed emails/day", "5,000 AI credits/month", "Relationship tracking", "Meeting extraction", "Advanced AI drafting", "Inbox summaries", "Opportunity alerts"],
+    featured: false,
+    status: "Coming soon",
   },
   {
-    name: "Broker / Agency",
-    price: "₹3,499",
-    desc: "For high-ticket deal brokers and boutique agencies where every relationship can become revenue.",
-    items: ["Everything in Pro", "Unlimited inboxes", "CRM export", "Priority support", "Custom onboarding call"],
+    name: "Business",
+    price: "Custom",
+    desc: "For teams that need custom rules, shared inboxes, and integrations.",
+    items: ["Custom models", "Custom rules", "Team dashboard", "Shared inbox", "CRM integrations", "Slack alerts", "API access"],
     featured: false,
+    status: "Coming soon",
   },
 ];
 
@@ -145,8 +156,8 @@ export default function Home() {
       <section className="statsBar">
         <div className="statItem"><strong>2.5<span>hr</span></strong><p>saved per day on average</p></div>
         <div className="statItem"><strong>0<span>%</span></strong><p>missed follow-ups reported</p></div>
-        <div className="statItem"><strong>₹999<span>/mo</span></strong><p>starting price after beta</p></div>
-        <div className="statItem"><strong>7<span>day</span></strong><p>trial before paid plans</p></div>
+        <div className="statItem"><strong>₹0<span>/mo</span></strong><p>free plan available now</p></div>
+        <div className="statItem"><strong>100<span>AI</span></strong><p>monthly credits on Free</p></div>
       </section>
 
       <section id="how" className="section splitSection">
@@ -198,20 +209,20 @@ export default function Home() {
 
       <section id="pricing" className="section pricingSection">
         <p className="sectionEyebrow">Pricing</p>
-        <h2 className="sectionHeading">Cheaper than a part-time EA. Built for founders first.</h2>
+        <h2 className="sectionHeading">Start free. Upgrade when Mailodi saves real time.</h2>
         <p className="sectionText">
-          A real assistant costs ₹25,000+ per month. Mailodi starts at ₹999, and beta users get early pricing before public launch.
+          Free is available now for beta users. Standard, Pro, and Business plans are coming soon after payment and usage limits are ready.
         </p>
         <div className="pricingGrid">
           {plans.map((plan) => (
             <article className={`priceCard ${plan.featured ? "featuredPrice" : ""}`} key={plan.name}>
-              {plan.featured ? <span className="priceBadge">Most Popular</span> : null}
+              <span className={`priceBadge ${plan.status === "Coming soon" ? "mutedBadge" : ""}`}>{plan.status}</span>
               <p className="priceLabel">{plan.name}</p>
               <h3>{plan.price}</h3>
-              <p className="pricePeriod">/month · billed monthly</p>
+              <p className="pricePeriod">{plan.price === "₹0" ? "Free during beta" : plan.price === "Custom" ? "Usage-based team pricing" : "/month · coming soon"}</p>
               <p className="priceDesc">{plan.desc}</p>
               <ul>{plan.items.map((item) => <li key={item}>{item}</li>)}</ul>
-              <a href="#join" className={`priceButton ${plan.featured ? "priceButtonDark" : "priceButtonLight"}`}>Join Waitlist</a>
+              {plan.price === "₹0" ? <a href="/dashboard" className="priceButton priceButtonDark">Start Free</a> : <span className={`priceButton ${plan.featured ? "priceButtonDark" : "priceButtonLight"} disabledPriceButton`}>Coming Soon</span>}
             </article>
           ))}
         </div>
