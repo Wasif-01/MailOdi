@@ -387,10 +387,24 @@ export default async function DashboardPage({
             <h2>{hasSyncedMessages ? "Relationships at risk" : "How Mailodi works"}</h2>
             {hasSyncedMessages ? (
               <div className="followupRows">
-                {dailyDigest.followUps.length > 0 ? dailyDigest.followUps.map((item) => (
-                  <div key={`${item.subject}-${item.sender}`}><strong>{item.subject}</strong><span>{item.sender} - {item.action}</span></div>
+                {dailyDigest.followUps.length > 0 ? dailyDigest.followUps.map((item, index) => (
+                  <div className="followupRow" key={`${item.subject}-${item.sender}`}>
+                    <span className="followupIndex">{String(index + 1).padStart(2, "0")}</span>
+                    <div>
+                      <strong>{item.subject}</strong>
+                      <small>{item.sender}</small>
+                    </div>
+                    <b>{item.action}</b>
+                  </div>
                 )) : (
-                  <div><strong>No follow-ups due</strong><span>Mailodi did not find relationship risk in the latest sync.</span></div>
+                  <div className="followupRow emptyFollowupRow">
+                    <span className="followupIndex">OK</span>
+                    <div>
+                      <strong>No follow-ups due</strong>
+                      <small>Mailodi did not find relationship risk in the latest sync.</small>
+                    </div>
+                    <b>Clear</b>
+                  </div>
                 )}
               </div>
             ) : (
@@ -430,10 +444,11 @@ export default async function DashboardPage({
             {dailyDigest.urgent.length > 0 || dailyDigest.followUps.length > 0 ? (
               <div className="digestItems">
                 {[...dailyDigest.urgent, ...dailyDigest.followUps].slice(0, 4).map((item, index) => (
-                  <div key={`${item.subject}-${item.sender}-${item.score}-${index}`}>
+                  <div className="digestItem" key={`${item.subject}-${item.sender}-${item.score}-${index}`}>
                     <span>AI {item.score}</span>
                     <strong>{item.subject}</strong>
-                    <small>{item.sender} - {item.action}</small>
+                    <small>{item.sender}</small>
+                    <b>{item.action}</b>
                   </div>
                 ))}
               </div>

@@ -3500,3 +3500,221 @@ h1,
     font-size: 24px;
   }
 }
+/* Dashboard insight panels polish */
+.followupPanel {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(248, 250, 252, 0.96)),
+    radial-gradient(circle at top right, rgba(37, 99, 235, 0.14), transparent 34%);
+}
+
+.followupPanel::before,
+.digestPanel::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: linear-gradient(180deg, var(--accent), var(--signal));
+}
+
+.followupPanel > *,
+.digestPanel > * {
+  position: relative;
+}
+
+.followupPanel h2 {
+  margin-bottom: 18px;
+}
+
+.followupRows {
+  gap: 12px;
+}
+
+.followupRows .followupRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 10px 24px rgba(15, 15, 15, 0.04);
+  padding: 12px;
+}
+
+.followupRows .followupRow:first-child,
+.followupRows .followupRow:last-child {
+  padding: 12px;
+}
+
+.followupIndex {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--soft-blue);
+  color: var(--signal);
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.followupRow div {
+  min-width: 0;
+}
+
+.followupRow strong,
+.followupRow small,
+.followupRow b {
+  display: block;
+}
+
+.followupRow strong {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.followupRow small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+  margin-top: 4px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.followupRow b {
+  border-radius: 999px;
+  background: #fff7ed;
+  color: #c2410c;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1;
+  padding: 8px 10px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.emptyFollowupRow b {
+  background: #d1fae5;
+  color: #047857;
+}
+
+.digestPanel {
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(255, 255, 255, 0.08);
+  background:
+    radial-gradient(circle at 90% 0%, rgba(37, 99, 235, 0.28), transparent 28%),
+    linear-gradient(135deg, #111827 0%, #0f172a 54%, #0f0f0f 100%);
+  box-shadow: 0 22px 56px rgba(15, 15, 15, 0.18);
+}
+
+.digestPanel h2 {
+  max-width: 13ch;
+  font-size: 30px;
+}
+
+.digestSummaryGrid {
+  gap: 12px;
+}
+
+.digestSummaryGrid div {
+  padding: 14px;
+}
+
+.digestSummaryGrid div:nth-child(1) {
+  border-color: rgba(248, 113, 113, 0.32);
+  background: rgba(248, 113, 113, 0.1);
+}
+
+.digestSummaryGrid div:nth-child(2) {
+  border-color: rgba(251, 146, 60, 0.32);
+  background: rgba(251, 146, 60, 0.1);
+}
+
+.digestSummaryGrid div:nth-child(3) {
+  border-color: rgba(52, 211, 153, 0.26);
+  background: rgba(52, 211, 153, 0.09);
+}
+
+.digestActionBox {
+  border-color: rgba(96, 165, 250, 0.38);
+  background: rgba(37, 99, 235, 0.18);
+  padding: 16px;
+}
+
+.digestItems {
+  gap: 12px;
+}
+
+.digestItems .digestItem {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+}
+
+.digestItem span {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #bfdbfe;
+  padding: 7px 9px;
+}
+
+.digestItem strong,
+.digestItem small {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.digestItem strong {
+  margin-top: 0;
+}
+
+.digestItem small {
+  grid-column: 2;
+  margin-top: -2px;
+}
+
+.digestItem b {
+  border-radius: 999px;
+  background: rgba(251, 146, 60, 0.18);
+  color: #fed7aa;
+  font-size: 11px;
+  line-height: 1;
+  padding: 8px 10px;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .followupRows .followupRow,
+  .digestItems .digestItem {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .followupRow b,
+  .digestItem b {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .digestPanel h2 {
+    max-width: none;
+    font-size: 24px;
+  }
+
+  .digestItem small {
+    grid-column: 2;
+  }
+}
