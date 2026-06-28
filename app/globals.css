@@ -2884,3 +2884,78 @@ h1,
 
 
 
+
+/* Mobile dashboard menu */
+.dashboardMobileMenu {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .dashboardSidebar {
+    grid-template-columns: minmax(104px, 1fr) auto;
+  }
+
+  .dashboardSidebar .dashboardNav {
+    display: none;
+  }
+
+  .dashboardMobileMenu {
+    position: relative;
+    display: block;
+    justify-self: end;
+  }
+
+  .dashboardMobileMenu summary {
+    list-style: none;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: white;
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 1;
+    padding: 10px 13px;
+    user-select: none;
+  }
+
+  .dashboardMobileMenu summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .dashboardMobileMenu[open] summary {
+    background: var(--ink);
+    color: white;
+  }
+
+  .dashboardMobileMenu nav {
+    position: absolute;
+    top: calc(100% + 9px);
+    right: 0;
+    z-index: 100;
+    display: grid;
+    min-width: 180px;
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    background: white;
+    box-shadow: 0 18px 44px rgba(15, 15, 15, 0.16);
+    overflow: hidden;
+  }
+
+  .dashboardMobileMenu a {
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 850;
+    padding: 13px 14px;
+    text-decoration: none;
+  }
+
+  .dashboardMobileMenu a + a {
+    border-top: 1px solid var(--rule);
+  }
+
+  .dashboardMobileMenu a:active,
+  .dashboardMobileMenu a:hover {
+    background: #f8fafc;
+  }
+}
