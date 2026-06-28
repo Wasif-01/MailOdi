@@ -2052,6 +2052,10 @@ h1,
   }
 }
 
+.mobileGmailAction {
+  display: none;
+}
+
 /* Gmail connection setup */
 .dashboardNotice {
   border: 1px solid #bfdbfe;
@@ -2679,6 +2683,24 @@ h1,
     letter-spacing: 0.5px;
     line-height: 1.25;
     padding: 6px 8px;
+  }
+
+  .mobileGmailAction {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    min-height: 42px;
+    margin-top: 12px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: white;
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1;
+    padding: 0 17px;
+    text-decoration: none;
+    box-shadow: 0 14px 30px rgba(15, 15, 15, 0.16);
   }
 
   .dashboardNotice {

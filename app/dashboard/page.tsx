@@ -208,6 +208,9 @@ export default async function DashboardPage({
     : gmailStatus === "connected"
       ? "Gmail is connected. Mailodi will show important arrivals as they appear."
       : "Connect Gmail once. Mailodi will scan, rank, and summarize your inbox automatically.";
+  const gmailPrimaryAction = gmailStatus === "connected"
+    ? { href: "/api/gmail/sync", label: "Check new Gmail" }
+    : { href: "/api/gmail/connect", label: "Connect Gmail" };
 
   return (
     <main className="dashboardPage">
@@ -247,6 +250,7 @@ export default async function DashboardPage({
             <h1>Good evening, {firstName}.</h1>
             <p>{headlineCopy}</p>
             <span className="userSyncPill">Synced to Neon · User #{user?.id}</span>
+            <a className="mobileGmailAction" href={gmailPrimaryAction.href}>{gmailPrimaryAction.label}</a>
           </div>
           <UserButton />
         </header>
