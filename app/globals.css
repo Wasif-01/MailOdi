@@ -3263,3 +3263,214 @@ h1,
     grid-template-columns: 1fr;
   }
 }
+/* Settings v0 */
+.settingsMain {
+  max-width: 1180px;
+}
+
+.settingsHeader {
+  margin-bottom: 18px;
+}
+
+.settingsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.settingsCard {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.profileSettingsCard,
+.supportSettingsCard {
+  grid-column: span 2;
+}
+
+.profileSummary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.profileSummary img,
+.profileSummary > span {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--accent), var(--signal));
+  color: white;
+  font-family: var(--font-syne), Arial, Helvetica, sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  object-fit: cover;
+}
+
+.profileSummary strong,
+.profileSummary small {
+  display: block;
+  min-width: 0;
+}
+
+.profileSummary strong {
+  font-family: var(--font-syne), Arial, Helvetica, sans-serif;
+  font-size: 24px;
+  line-height: 1.05;
+}
+
+.profileSummary small,
+.settingsBodyText,
+.usageMeter small {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.settingsRows {
+  display: grid;
+  gap: 10px;
+}
+
+.settingsRows div,
+.usageMeter div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border-top: 1px solid var(--rule);
+  padding-top: 10px;
+}
+
+.settingsRows span,
+.usageMeter span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.settingsRows strong,
+.usageMeter strong {
+  min-width: 0;
+  color: var(--ink);
+  font-size: 13px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.settingsStatusPill {
+  border-radius: 999px;
+  background: #eef2f7;
+  color: #475569;
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  padding: 7px 9px;
+  text-transform: uppercase;
+}
+
+.settingsStatusPill.active {
+  background: #d1fae5;
+  color: #047857;
+}
+
+.usageMeter {
+  display: grid;
+  gap: 10px;
+}
+
+.usageMeter progress {
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: #e5e7eb;
+}
+
+.usageMeter progress::-webkit-progress-bar {
+  background: #e5e7eb;
+}
+
+.usageMeter progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--signal));
+}
+
+.usageMeter progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--signal));
+}
+
+.settingsActions {
+  display: grid;
+  gap: 10px;
+}
+
+.settingsActions .connectButton {
+  margin-top: 0;
+  text-decoration: none;
+}
+
+.twoColumnActions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.disabledSettingsAction {
+  justify-content: center;
+  opacity: 0.68;
+  pointer-events: none;
+}
+
+@media (max-width: 860px) {
+  .settingsGrid,
+  .twoColumnActions {
+    grid-template-columns: 1fr;
+  }
+
+  .profileSettingsCard,
+  .supportSettingsCard {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .settingsMain {
+    padding-top: 22px;
+  }
+
+  .settingsGrid {
+    gap: 12px;
+  }
+
+  .profileSummary {
+    align-items: flex-start;
+  }
+
+  .profileSummary img,
+  .profileSummary > span {
+    width: 48px;
+    height: 48px;
+    font-size: 20px;
+  }
+
+  .profileSummary strong {
+    font-size: 21px;
+  }
+
+  .settingsRows div,
+  .usageMeter div {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .settingsRows strong,
+  .usageMeter strong {
+    text-align: left;
+  }
+}

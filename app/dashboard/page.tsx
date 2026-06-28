@@ -224,7 +224,7 @@ export default async function DashboardPage({
           <a href="#priorities" className="active">Priorities</a>
           <a href="#followups">Follow-ups</a>
           <a href="#digest">Daily Digest</a>
-          <a href="#settings">Settings</a>
+          <Link href="/settings">Settings</Link>
         </nav>
         <details className="dashboardMobileMenu">
           <summary aria-label="Open dashboard menu">
@@ -239,7 +239,7 @@ export default async function DashboardPage({
             <a href="#priorities">Priorities</a>
             <a href="#followups">Follow-ups</a>
             <a href="#digest">Daily Digest</a>
-            <a href="#settings">Settings</a>
+            <Link href="/settings">Settings</Link>
           </nav>
         </details>
       </aside>
