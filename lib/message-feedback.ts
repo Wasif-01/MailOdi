@@ -65,6 +65,16 @@ export async function recordMessageFeedback({
     created_at: string;
     updated_at: string;
   }>;
+  if (feedback) {
+    await sql`
+      UPDATE gmail_messages
+      SET feedback_type = ${feedbackType},
+          feedback_at = NOW(),
+          updated_at = NOW()
+      WHERE id = ${messageId}
+        AND user_id = ${userId}
+    `;
+  }
 
   return feedback ?? null;
 }

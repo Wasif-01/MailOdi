@@ -106,6 +106,14 @@ function getFeedbackLabel(feedback?: string) {
 
   return null;
 }
+function getVisibleFeedback(message: GmailMessage, feedbackMessageId: number | null, feedback?: string) {
+  if (feedbackMessageId === message.id) {
+    return feedback ?? message.feedback_type;
+  }
+
+  return message.feedback_type;
+}
+
 function getMessageStateNotice(state?: string) {
   if (state === "reviewed") {
     return "Email marked reviewed. It stays visible until you resolve it.";
@@ -436,7 +444,7 @@ export default async function DashboardPage({
             {hasSyncedMessages ? (
               <div className="priorityList">
                 {syncedMessages.map((message) => (
-                  <article id={`message-${message.id}`} className={`priorityCard ${message.reviewed_at ? "isReviewed" : ""} ${message.resolved_at ? "isResolved" : ""} ${feedbackMessageId === message.id ? "hasFeedback" : ""}`} key={message.id}>
+                  <article id={`message-${message.id}`} className={`priorityCard ${message.reviewed_at ? "isReviewed" : ""} ${message.resolved_at ? "isResolved" : ""} ${getVisibleFeedback(message, feedbackMessageId, params.feedback) ? "hasFeedback" : ""}`} key={message.id}>
                     <div>
                       <span className={`urgencyDot ${getPriorityDotClass(message)}`}></span>
                       <strong>{message.subject ?? "No subject"}</strong>
@@ -449,6 +457,9 @@ export default async function DashboardPage({
                         <small className="senderTrustLine">Trust: {message.sender_trust_reason}.</small>
                       ) : null}
                       <ReplyDraftBlockReason message={getReplyDraftMessage(message)} />
+                      {getVisibleFeedback(message, feedbackMessageId, params.feedback) ? (
+                        <small className="messageStatePill feedback">Thanks, saved: {getFeedbackLabel(getVisibleFeedback(message, feedbackMessageId, params.feedback) ?? undefined)}</small>
+                      ) : null}
                       {message.resolved_at ? (
                         <small className="messageStatePill resolved">Removed</small>
                       ) : message.reviewed_at ? (
@@ -470,14 +481,14 @@ export default async function DashboardPage({
                           </>
                         )}
                       </form>
-                      <form className={`messageFeedbackActions ${feedbackMessageId === message.id ? "isSaved" : ""}`} action={`/api/gmail/messages/${message.id}/feedback`} method="post" aria-label="Improve Mailodi priority">
+                      <form className={`messageFeedbackActions ${getVisibleFeedback(message, feedbackMessageId, params.feedback) ? "isSaved" : ""}`} action={`/api/gmail/messages/${message.id}/feedback`} method="post" aria-label="Improve Mailodi priority">
                         <input type="hidden" name="redirectTo" value={showResolved ? "/dashboard?view=resolved#priorities" : "/dashboard#priorities"} />
-                        <span>{feedbackMessageId === message.id && feedbackLabel ? `Saved: ${feedbackLabel}` : "Correct priority?"}</span>
-                        <button className={feedbackMessageId === message.id && params.feedback === "correct" ? "saved" : ""} type="submit" name="feedback" value="correct">Correct</button>
-                        <button className={feedbackMessageId === message.id && params.feedback === "too_high" ? "saved" : ""} type="submit" name="feedback" value="too_high">Too high</button>
-                        <button className={feedbackMessageId === message.id && params.feedback === "too_low" ? "saved" : ""} type="submit" name="feedback" value="too_low">Too low</button>
-                        <button className={feedbackMessageId === message.id && params.feedback === "not_important" ? "saved" : ""} type="submit" name="feedback" value="not_important">Not important</button>
-                        <button className={feedbackMessageId === message.id && params.feedback === "risky_sender" ? "saved" : ""} type="submit" name="feedback" value="risky_sender">Risky sender</button>
+                        <span>{getVisibleFeedback(message, feedbackMessageId, params.feedback) ? `Thanks, saved: ${getFeedbackLabel(getVisibleFeedback(message, feedbackMessageId, params.feedback) ?? undefined)}` : "Correct priority?"}</span>
+                        <button className={getVisibleFeedback(message, feedbackMessageId, params.feedback) === "correct" ? "saved" : ""} type="submit" name="feedback" value="correct">Correct</button>
+                        <button className={getVisibleFeedback(message, feedbackMessageId, params.feedback) === "too_high" ? "saved" : ""} type="submit" name="feedback" value="too_high">Too high</button>
+                        <button className={getVisibleFeedback(message, feedbackMessageId, params.feedback) === "too_low" ? "saved" : ""} type="submit" name="feedback" value="too_low">Too low</button>
+                        <button className={getVisibleFeedback(message, feedbackMessageId, params.feedback) === "not_important" ? "saved" : ""} type="submit" name="feedback" value="not_important">Not important</button>
+                        <button className={getVisibleFeedback(message, feedbackMessageId, params.feedback) === "risky_sender" ? "saved" : ""} type="submit" name="feedback" value="risky_sender">Risky sender</button>
                       </form>
                       <ReplyDraft message={getReplyDraftMessage(message)} />
                     </div>
@@ -548,6 +559,9 @@ export default async function DashboardPage({
                         <small className="senderTrustLine">Trust: {message.sender_trust_reason}.</small>
                       ) : null}
                       <ReplyDraftBlockReason message={getReplyDraftMessage(message)} />
+                      {getVisibleFeedback(message, feedbackMessageId, params.feedback) ? (
+                        <small className="messageStatePill feedback">Thanks, saved: {getFeedbackLabel(getVisibleFeedback(message, feedbackMessageId, params.feedback) ?? undefined)}</small>
+                      ) : null}
                     </div>
                     <div className="latestMeta">
                       <span>{getPriorityBadge(message)}</span>
