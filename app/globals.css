@@ -3963,3 +3963,96 @@ h1,
     grid-column: auto;
   }
 }
+
+/* Reviewed / resolved message state */
+.panelHeaderActions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.resolvedToggle {
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 850;
+  padding: 8px 11px;
+  text-decoration: none;
+}
+
+.messageStatePill {
+  display: inline-flex !important;
+  width: fit-content;
+  border-radius: 999px;
+  font-family: var(--font-mono), monospace;
+  font-size: 10px !important;
+  font-weight: 900;
+  letter-spacing: 0.7px;
+  margin-top: 10px !important;
+  padding: 5px 8px;
+  text-transform: uppercase;
+}
+
+.messageStatePill.reviewed {
+  background: #e0f2fe;
+  color: #075985 !important;
+}
+
+.messageStatePill.resolved {
+  background: #dcfce7;
+  color: #166534 !important;
+}
+
+.priorityCard.isReviewed {
+  border-color: rgba(14, 165, 233, 0.35);
+}
+
+.priorityCard.isResolved {
+  background: #fbfefc;
+  border-color: rgba(34, 197, 94, 0.35);
+}
+
+.messageStateActions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.priorityCard .messageStateActions button {
+  width: 100%;
+  border: 1px solid var(--rule);
+  background: #fff;
+  color: var(--ink);
+}
+
+.priorityCard .messageStateActions button[value="resolved"] {
+  border-color: transparent;
+  background: #0f172a;
+  color: #fff;
+}
+
+@media (max-width: 760px) {
+  .panelHeaderActions {
+    justify-content: flex-start;
+  }
+
+  .resolvedToggle {
+    min-height: 34px;
+    padding: 8px 10px;
+  }
+
+  .messageStateActions {
+    flex: 1 1 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .priorityCard .messageStateActions button {
+    flex: 1 1 130px;
+  }
+}

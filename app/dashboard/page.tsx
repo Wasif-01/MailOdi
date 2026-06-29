@@ -1,9 +1,9 @@
-﻿import { UserButton } from "@clerk/nextjs";
+import { UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 import { DashboardAutoRefresh } from "./auto-refresh";
 import { ReplyDraft } from "./reply-draft";
 import { createDailyDigest } from "@/lib/digest";
-import { getLatestGmailMessages, getRecentGmailMessages, type GmailMessage } from "@/lib/gmail-messages";
+import { countResolvedGmailMessages, getLatestGmailMessages, getRecentGmailMessages, type GmailMessage } from "@/lib/gmail-messages";
 import { getInboxConnection } from "@/lib/inboxes";
 import { getCurrentMailodiUser, getPlanLabel, getSyncAllowance } from "@/lib/users";
 
@@ -12,6 +12,8 @@ type SearchParams = Promise<{
   reason?: string;
   count?: string;
   new?: string;
+  view?: string;
+  state?: string;
 }>;
 
 function getGmailNotice(gmail?: string, detail?: string, newCount?: string) {
@@ -78,6 +80,26 @@ function getGmailNotice(gmail?: string, detail?: string, newCount?: string) {
   return null;
 }
 
+
+function getMessageStateNotice(state?: string) {
+  if (state === "reviewed") {
+    return "Email marked reviewed. It stays visible until you resolve it.";
+  }
+
+  if (state === "resolved") {
+    return "Email resolved and hidden from the active dashboard.";
+  }
+
+  if (state === "active") {
+    return "Email restored to active priorities.";
+  }
+
+  if (state === "missing") {
+    return "That email was not found for your account.";
+  }
+
+  return null;
+}
 function getPriorityDotClass(message: GmailMessage) {
   if (message.priority_label === "urgent") {
     return "high";
@@ -167,24 +189,29 @@ export default async function DashboardPage({
 }) {
   const params = await searchParams;
   const user = await getCurrentMailodiUser();
-  const [inboxConnection, syncedMessages, latestMessages] = user
+  const showResolved = params.view === "resolved";
+  const messageVisibility = showResolved ? "resolved" : "active";
+  const [inboxConnection, syncedMessages, latestMessages, resolvedCount] = user
     ? await Promise.all([
         getInboxConnection(user.id),
-        getRecentGmailMessages(user.id, 10),
-        getLatestGmailMessages(user.id, 5),
+        getRecentGmailMessages(user.id, 10, messageVisibility),
+        getLatestGmailMessages(user.id, 5, messageVisibility),
+        countResolvedGmailMessages(user.id),
       ])
-    : [null, [], []];
+    : [null, [], [], 0];
   const dailyDigest = createDailyDigest(syncedMessages);
   const syncAllowance = user ? getSyncAllowance(user) : null;
   const planLabel = syncAllowance ? getPlanLabel(syncAllowance.plan) : "Free";
   const firstName = user?.first_name ?? "Founder";
   const gmailNotice = getGmailNotice(params.gmail, params.count ?? params.reason, params.new);
+  const stateNotice = getMessageStateNotice(params.state);
   const gmailStatus = inboxConnection?.status ?? "not_connected";
   const priorityActionCount = syncedMessages.filter(
     (message) => (message.priority_score ?? 0) >= 55,
   ).length;
   const headlinePriorityCount = priorityActionCount;
   const hasSyncedMessages = syncedMessages.length > 0;
+  const hasInboxHistory = hasSyncedMessages || resolvedCount > 0;
   const watchActive = inboxConnection?.gmail_watch_expires_at
     ? new Date(inboxConnection.gmail_watch_expires_at).getTime() > Date.now()
     : false;
@@ -206,9 +233,11 @@ export default async function DashboardPage({
     : "Connect Gmail once. Mailodi will scan the latest inbox automatically after permission is approved.";
   const headlineCopy = hasSyncedMessages
     ? `Your AI email chief of staff has ${headlinePriorityCount} priority actions ready.`
-    : gmailStatus === "connected"
-      ? "Gmail is connected. Mailodi will show important arrivals as they appear."
-      : "Connect Gmail once. Mailodi will scan, rank, and summarize your inbox automatically.";
+    : hasInboxHistory
+      ? "Your active inbox is clear. Resolved items are tucked away."
+      : gmailStatus === "connected"
+        ? "Gmail is connected. Mailodi will show important arrivals as they appear."
+        : "Connect Gmail once. Mailodi will scan, rank, and summarize your inbox automatically.";
   const gmailPrimaryAction = gmailStatus === "connected"
     ? { href: "/api/gmail/sync", label: "Check new Gmail" }
     : { href: "/api/gmail/connect", label: "Connect Gmail" };
@@ -251,19 +280,19 @@ export default async function DashboardPage({
             <p className="dashboardEyebrow">Mailodi Command Center</p>
             <h1>Good evening, {firstName}.</h1>
             <p>{headlineCopy}</p>
-            <span className="userSyncPill">{planLabel} plan · User #{user?.id}</span>
+            <span className="userSyncPill">{planLabel} plan - User #{user?.id}</span>
             <a className="mobileGmailAction" href={gmailPrimaryAction.href}>{gmailPrimaryAction.label}</a>
             <div className="planSnapshot">
               <strong>{planLabel} plan</strong>
-              <span>{syncAllowance ? `${syncAllowance.dailySyncLimit} emails/day · 100 AI credits/month` : "10 emails/day · 100 AI credits/month"}</span>
+              <span>{syncAllowance ? `${syncAllowance.dailySyncLimit} emails/day - 100 AI credits/month` : "10 emails/day - 100 AI credits/month"}</span>
             </div>
           </div>
           <UserButton />
         </header>
 
-        {gmailNotice ? <div className="dashboardNotice">{gmailNotice}</div> : null}
+        {gmailNotice || stateNotice ? <div className="dashboardNotice">{gmailNotice ?? stateNotice}</div> : null}
 
-        {!hasSyncedMessages ? (
+        {!hasInboxHistory ? (
           <section className="onboardingPanel" aria-label="Mailodi onboarding checklist">
             <div className="onboardingIntro">
               <p className="dashboardEyebrow">Onboarding v0</p>
@@ -311,13 +340,18 @@ export default async function DashboardPage({
                 <p className="dashboardEyebrow">Today</p>
                 <h2>AI priority inbox</h2>
               </div>
-              <span className="liveStatus">{hasSyncedMessages ? "Live Gmail" : gmailStatus === "connected" ? "Ready" : "Connect Gmail"}</span>
+              <div className="panelHeaderActions">
+                <a className="resolvedToggle" href={showResolved ? "/dashboard#priorities" : "/dashboard?view=resolved#priorities"}>
+                  {showResolved ? "Hide resolved" : `Show resolved (${resolvedCount})`}
+                </a>
+                <span className="liveStatus">{showResolved ? "Resolved" : hasSyncedMessages ? "Live Gmail" : gmailStatus === "connected" ? "Ready" : "Connect Gmail"}</span>
+              </div>
             </div>
 
             {hasSyncedMessages ? (
               <div className="priorityList">
                 {syncedMessages.map((message) => (
-                  <article className="priorityCard" key={message.id}>
+                  <article className={`priorityCard ${message.reviewed_at ? "isReviewed" : ""} ${message.resolved_at ? "isResolved" : ""}`} key={message.id}>
                     <div>
                       <span className={`urgencyDot ${getPriorityDotClass(message)}`}></span>
                       <strong>{message.subject ?? "No subject"}</strong>
@@ -329,11 +363,27 @@ export default async function DashboardPage({
                       {message.sender_trust_reason ? (
                         <small className="senderTrustLine">Trust: {message.sender_trust_reason}.</small>
                       ) : null}
+                      {message.resolved_at ? (
+                        <small className="messageStatePill resolved">Resolved</small>
+                      ) : message.reviewed_at ? (
+                        <small className="messageStatePill reviewed">Reviewed</small>
+                      ) : null}
                     </div>
                     <div>
                       <span>{getPriorityBadge(message)}</span>
                       <span className={`trustBadge ${getSenderTrustClass(message)}`}>{getSenderTrustBadge(message)}</span>
                       <button type="button">{getMessageAction(message)}</button>
+                      <form className="messageStateActions" action={`/api/gmail/messages/${message.id}/state`} method="post">
+                        <input type="hidden" name="redirectTo" value={showResolved ? "/dashboard?view=resolved#priorities" : "/dashboard#priorities"} />
+                        {message.resolved_at ? (
+                          <button type="submit" name="action" value="active">Restore</button>
+                        ) : (
+                          <>
+                            <button type="submit" name="action" value="reviewed">Mark reviewed</button>
+                            <button type="submit" name="action" value="resolved">Resolve</button>
+                          </>
+                        )}
+                      </form>
                       <ReplyDraft message={getReplyDraftMessage(message)} />
                     </div>
                   </article>
@@ -342,8 +392,8 @@ export default async function DashboardPage({
             ) : (
               <div className="dashboardEmptyState">
                 <span>01</span>
-                <strong>No synced Gmail yet</strong>
-                <p>Approve Gmail access once. Mailodi immediately scans your latest inbox, ranks what matters, and keeps watching for important new arrivals.</p>
+                <strong>{showResolved ? "No resolved emails yet" : hasInboxHistory ? "Active inbox is clear" : "No synced Gmail yet"}</strong>
+                <p>{showResolved ? "Resolve an email and it will appear here." : hasInboxHistory ? "Everything active has been handled. Use Show resolved when you need to bring something back." : "Approve Gmail access once. Mailodi immediately scans your latest inbox, ranks what matters, and keeps watching for important new arrivals."}</p>
                 {gmailStatus === "connected" ? (
                   <a href="/api/gmail/sync">Scan latest Gmail</a>
                 ) : (

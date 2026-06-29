@@ -1,4 +1,4 @@
-﻿import { getSql } from "./db";
+import { getSql } from "./db";
 import { scoreEmailPriority, type PriorityResult } from "./priority";
 import { assessSenderTrust, type SenderTrustResult } from "./sender-trust";
 import type { MailodiUser } from "./users";
@@ -21,6 +21,8 @@ export type GmailMessage = {
   sender_trust_score: number | null;
   sender_trust_label: "trusted" | "verify" | "risky" | null;
   sender_trust_reason: string | null;
+  reviewed_at: string | null;
+  resolved_at: string | null;
   internal_date: string | null;
   received_at: string | null;
   created_at: string;
@@ -47,6 +49,10 @@ export type GmailMessageInput = {
   senderTrust: SenderTrustResult;
 };
 
+export type GmailMessageVisibility = "active" | "resolved" | "all";
+export type GmailMessageStateAction = "reviewed" | "resolved" | "active";
+
+
 let gmailMessagesTableReady: Promise<void> | null = null;
 
 async function setupGmailMessagesTable() {
@@ -71,6 +77,8 @@ async function setupGmailMessagesTable() {
       sender_trust_score INTEGER,
       sender_trust_label TEXT,
       sender_trust_reason TEXT,
+      reviewed_at TIMESTAMPTZ,
+      resolved_at TIMESTAMPTZ,
       internal_date TIMESTAMPTZ,
       received_at TIMESTAMPTZ,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -86,6 +94,8 @@ async function setupGmailMessagesTable() {
   await sql`ALTER TABLE gmail_messages ADD COLUMN IF NOT EXISTS sender_trust_score INTEGER`;
   await sql`ALTER TABLE gmail_messages ADD COLUMN IF NOT EXISTS sender_trust_label TEXT`;
   await sql`ALTER TABLE gmail_messages ADD COLUMN IF NOT EXISTS sender_trust_reason TEXT`;
+  await sql`ALTER TABLE gmail_messages ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMPTZ`;
+  await sql`ALTER TABLE gmail_messages ADD COLUMN IF NOT EXISTS resolved_at TIMESTAMPTZ`;
 
   await sql`
     CREATE INDEX IF NOT EXISTS gmail_messages_user_received_idx
@@ -95,6 +105,11 @@ async function setupGmailMessagesTable() {
   await sql`
     CREATE INDEX IF NOT EXISTS gmail_messages_user_priority_idx
     ON gmail_messages (user_id, priority_score DESC)
+  `;
+
+  await sql`
+    CREATE INDEX IF NOT EXISTS gmail_messages_user_resolved_idx
+    ON gmail_messages (user_id, resolved_at)
   `;
 }
 
@@ -184,7 +199,7 @@ export async function upsertGmailMessages(messages: GmailMessageInput[]) {
         internal_date = EXCLUDED.internal_date,
         received_at = EXCLUDED.received_at,
         updated_at = NOW()
-      RETURNING id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, internal_date, received_at, created_at, updated_at
+      RETURNING id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
     `) as GmailMessage[];
 
     savedMessages.push({ ...savedMessage, was_new: wasNew });
@@ -193,36 +208,140 @@ export async function upsertGmailMessages(messages: GmailMessageInput[]) {
   return savedMessages;
 }
 
-export async function getRecentGmailMessages(userId: number, limit = 10) {
+export async function getRecentGmailMessages(userId: number, limit = 10, visibility: GmailMessageVisibility = "active") {
   await ensureGmailMessagesTable();
   const sql = getSql();
 
+  if (visibility === "resolved") {
+    return (await sql`
+      SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+      FROM gmail_messages
+      WHERE user_id = ${userId}
+        AND resolved_at IS NOT NULL
+      ORDER BY resolved_at DESC, COALESCE(priority_score, 0) DESC, COALESCE(received_at, internal_date, created_at) DESC
+      LIMIT ${limit}
+    `) as GmailMessage[];
+  }
+
+  if (visibility === "all") {
+    return (await sql`
+      SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+      FROM gmail_messages
+      WHERE user_id = ${userId}
+      ORDER BY COALESCE(priority_score, 0) DESC, COALESCE(received_at, internal_date, created_at) DESC
+      LIMIT ${limit}
+    `) as GmailMessage[];
+  }
+
   return (await sql`
-    SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, internal_date, received_at, created_at, updated_at
+    SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
     FROM gmail_messages
     WHERE user_id = ${userId}
+      AND resolved_at IS NULL
     ORDER BY COALESCE(priority_score, 0) DESC, COALESCE(received_at, internal_date, created_at) DESC
     LIMIT ${limit}
   `) as GmailMessage[];
 }
-export async function getLatestGmailMessages(userId: number, limit = 5) {
+
+export async function getLatestGmailMessages(userId: number, limit = 5, visibility: GmailMessageVisibility = "active") {
   await ensureGmailMessagesTable();
   const sql = getSql();
 
+  if (visibility === "resolved") {
+    return (await sql`
+      SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+      FROM gmail_messages
+      WHERE user_id = ${userId}
+        AND resolved_at IS NOT NULL
+      ORDER BY resolved_at DESC, COALESCE(received_at, internal_date, created_at) DESC, id DESC
+      LIMIT ${limit}
+    `) as GmailMessage[];
+  }
+
+  if (visibility === "all") {
+    return (await sql`
+      SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+      FROM gmail_messages
+      WHERE user_id = ${userId}
+      ORDER BY COALESCE(received_at, internal_date, created_at) DESC, id DESC
+      LIMIT ${limit}
+    `) as GmailMessage[];
+  }
+
   return (await sql`
-    SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, internal_date, received_at, created_at, updated_at
+    SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
     FROM gmail_messages
     WHERE user_id = ${userId}
+      AND resolved_at IS NULL
     ORDER BY COALESCE(received_at, internal_date, created_at) DESC, id DESC
     LIMIT ${limit}
   `) as GmailMessage[];
 }
+
+export async function countResolvedGmailMessages(userId: number) {
+  await ensureGmailMessagesTable();
+  const sql = getSql();
+
+  const [row] = (await sql`
+    SELECT COUNT(*)::INTEGER AS count
+    FROM gmail_messages
+    WHERE user_id = ${userId}
+      AND resolved_at IS NOT NULL
+  `) as Array<{ count: number }>;
+
+  return row?.count ?? 0;
+}
+
+export async function updateGmailMessageState(userId: number, messageId: number, action: GmailMessageStateAction) {
+  await ensureGmailMessagesTable();
+  const sql = getSql();
+
+  if (action === "resolved") {
+    const [message] = (await sql`
+      UPDATE gmail_messages
+      SET reviewed_at = COALESCE(reviewed_at, NOW()),
+          resolved_at = NOW(),
+          updated_at = NOW()
+      WHERE id = ${messageId}
+        AND user_id = ${userId}
+      RETURNING id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+    `) as GmailMessage[];
+
+    return message ?? null;
+  }
+
+  if (action === "active") {
+    const [message] = (await sql`
+      UPDATE gmail_messages
+      SET reviewed_at = NULL,
+          resolved_at = NULL,
+          updated_at = NOW()
+      WHERE id = ${messageId}
+        AND user_id = ${userId}
+      RETURNING id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+    `) as GmailMessage[];
+
+    return message ?? null;
+  }
+
+  const [message] = (await sql`
+    UPDATE gmail_messages
+    SET reviewed_at = NOW(),
+        updated_at = NOW()
+    WHERE id = ${messageId}
+      AND user_id = ${userId}
+    RETURNING id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+  `) as GmailMessage[];
+
+  return message ?? null;
+}
+
 export async function rescoreStoredGmailMessages(user: MailodiUser, limit = 50) {
   await ensureGmailMessagesTable();
   const sql = getSql();
 
   const messages = (await sql`
-    SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, internal_date, received_at, created_at, updated_at
+    SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
     FROM gmail_messages
     WHERE user_id = ${user.id}
     ORDER BY COALESCE(received_at, internal_date, created_at) DESC, id DESC
@@ -262,5 +381,3 @@ export async function rescoreStoredGmailMessages(user: MailodiUser, limit = 50) 
 
   return messages.length;
 }
-
-
