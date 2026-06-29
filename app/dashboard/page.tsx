@@ -334,7 +334,7 @@ export default async function DashboardPage({
         </div>
 
         <div className="dashboardGrid">
-          <section id="priorities" className="dashboardPanel priorityPanel">
+          <section id="priorities" className={`dashboardPanel priorityPanel ${hasSyncedMessages ? "" : "isEmpty"}`}>
             <div className="panelHeader">
               <div>
                 <p className="dashboardEyebrow">Today</p>

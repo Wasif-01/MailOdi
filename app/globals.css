@@ -1,4 +1,4 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 
 :root {
   --ink: #0f0f0f;
@@ -523,7 +523,7 @@ h1 em {
 }
 
 .priceCard li::before {
-  content: "✓";
+  content: "\2713";
   color: var(--green);
   font-weight: 800;
   margin-right: 10px;
@@ -4054,5 +4054,84 @@ h1,
 
   .priorityCard .messageStateActions button {
     flex: 1 1 130px;
+  }
+}
+
+/* Compact empty priority views */
+.priorityPanel.isEmpty {
+  grid-row: auto;
+}
+
+.priorityPanel.isEmpty .panelHeader {
+  align-items: flex-start;
+}
+
+.dashboardEmptyState {
+  display: grid;
+  gap: 10px;
+  max-width: 560px;
+  padding: 18px 0 4px;
+}
+
+.dashboardEmptyState > span {
+  width: fit-content;
+  border-radius: 999px;
+  background: var(--soft-blue);
+  color: var(--signal);
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 6px 9px;
+}
+
+.dashboardEmptyState strong {
+  display: block;
+  font-family: var(--font-syne), Arial, Helvetica, sans-serif;
+  font-size: clamp(22px, 2vw, 30px);
+  line-height: 1.05;
+}
+
+.dashboardEmptyState p {
+  max-width: 52ch;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+  margin: 0;
+}
+
+.dashboardEmptyState a {
+  width: fit-content;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 850;
+  padding: 10px 13px;
+  text-decoration: none;
+}
+
+@media (min-width: 1181px) {
+  .priorityPanel.isEmpty {
+    align-self: start;
+  }
+}
+
+/* Tablet dashboard: avoid squeezed two-column cards */
+@media (max-width: 1180px) {
+  .dashboardPage,
+  .dashboardGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboardSidebar {
+    position: static;
+    height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .dashboardNav {
+    flex-direction: row;
+    flex-wrap: wrap;
   }
 }
