@@ -4135,3 +4135,110 @@ h1,
     flex-wrap: wrap;
   }
 }
+
+/* Priority action rail polish */
+.priorityCard {
+  grid-template-columns: minmax(0, 1fr) 178px;
+  align-items: start;
+}
+
+.priorityActions {
+  display: flex;
+  align-items: stretch;
+  flex-direction: column;
+  gap: 10px;
+  width: 178px;
+}
+
+.priorityActions > span,
+.priorityActions > button,
+.priorityActions .replyDraft,
+.priorityActions .replyDraftToggle,
+.priorityActions .replyDraftBlockedToggle,
+.priorityActions .messageStateActions,
+.priorityActions .messageStateActions button {
+  width: 100%;
+}
+
+.priorityActions > span {
+  text-align: center;
+}
+
+.priorityActions > button,
+.priorityActions .messageStateActions button,
+.priorityActions .replyDraftToggle,
+.priorityActions .replyDraftBlockedToggle {
+  min-height: 42px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+
+.priorityActions .messageStateActions {
+  gap: 10px;
+}
+
+.priorityActions .messageStateActions button[value="reviewed"] {
+  background: #fff;
+  color: var(--ink);
+}
+
+.priorityCard.isReviewed {
+  background: linear-gradient(90deg, rgba(224, 242, 254, 0.42), #fff 34%);
+  border-color: rgba(14, 165, 233, 0.45);
+}
+
+.priorityCard.isReviewed .messageStateActions button[value="reviewed"] {
+  border-color: #bae6fd;
+  background: #e0f2fe;
+  color: #075985;
+}
+
+.priorityCard.isReviewed .messageStateActions button[value="reviewed"]::before {
+  content: "\2713";
+  margin-right: 6px;
+}
+
+.priorityActions .replyDraftBlockReason,
+.priorityActions .replyDraftBox {
+  width: 100%;
+}
+
+@media (max-width: 980px) {
+  .priorityCard {
+    grid-template-columns: 1fr;
+  }
+
+  .priorityActions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .priorityActions > span,
+  .priorityActions .trustBadge,
+  .priorityActions > button {
+    min-width: 0;
+  }
+
+  .priorityActions .replyDraft,
+  .priorityActions .replyDraftBlocked,
+  .priorityActions .messageStateActions {
+    grid-column: 1 / -1;
+  }
+
+  .priorityActions .messageStateActions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .priorityActions {
+    grid-template-columns: 1fr;
+  }
+
+  .priorityActions .messageStateActions {
+    grid-template-columns: 1fr;
+  }
+}

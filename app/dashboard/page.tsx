@@ -87,7 +87,7 @@ function getMessageStateNotice(state?: string) {
   }
 
   if (state === "resolved") {
-    return "Email resolved and hidden from the active dashboard.";
+    return "Email removed from the active dashboard.";
   }
 
   if (state === "active") {
@@ -234,7 +234,7 @@ export default async function DashboardPage({
   const headlineCopy = hasSyncedMessages
     ? `Your AI email chief of staff has ${headlinePriorityCount} priority actions ready.`
     : hasInboxHistory
-      ? "Your active inbox is clear. Resolved items are tucked away."
+      ? "Your active inbox is clear. Removed items are tucked away."
       : gmailStatus === "connected"
         ? "Gmail is connected. Mailodi will show important arrivals as they appear."
         : "Connect Gmail once. Mailodi will scan, rank, and summarize your inbox automatically.";
@@ -342,9 +342,9 @@ export default async function DashboardPage({
               </div>
               <div className="panelHeaderActions">
                 <a className="resolvedToggle" href={showResolved ? "/dashboard#priorities" : "/dashboard?view=resolved#priorities"}>
-                  {showResolved ? "Hide resolved" : `Show resolved (${resolvedCount})`}
+                  {showResolved ? "Hide removed" : `Show removed (${resolvedCount})`}
                 </a>
-                <span className="liveStatus">{showResolved ? "Resolved" : hasSyncedMessages ? "Live Gmail" : gmailStatus === "connected" ? "Ready" : "Connect Gmail"}</span>
+                <span className="liveStatus">{showResolved ? "Removed" : hasSyncedMessages ? "Live Gmail" : gmailStatus === "connected" ? "Ready" : "Connect Gmail"}</span>
               </div>
             </div>
 
@@ -364,12 +364,12 @@ export default async function DashboardPage({
                         <small className="senderTrustLine">Trust: {message.sender_trust_reason}.</small>
                       ) : null}
                       {message.resolved_at ? (
-                        <small className="messageStatePill resolved">Resolved</small>
+                        <small className="messageStatePill resolved">Removed</small>
                       ) : message.reviewed_at ? (
                         <small className="messageStatePill reviewed">Reviewed</small>
                       ) : null}
                     </div>
-                    <div>
+                    <div className="priorityActions">
                       <span>{getPriorityBadge(message)}</span>
                       <span className={`trustBadge ${getSenderTrustClass(message)}`}>{getSenderTrustBadge(message)}</span>
                       <button type="button">{getMessageAction(message)}</button>
@@ -379,8 +379,8 @@ export default async function DashboardPage({
                           <button type="submit" name="action" value="active">Restore</button>
                         ) : (
                           <>
-                            <button type="submit" name="action" value="reviewed">Mark reviewed</button>
-                            <button type="submit" name="action" value="resolved">Resolve</button>
+                            <button type="submit" name="action" value="reviewed">{message.reviewed_at ? "Reviewed" : "Mark reviewed"}</button>
+                            <button type="submit" name="action" value="resolved">Remove</button>
                           </>
                         )}
                       </form>
@@ -392,8 +392,8 @@ export default async function DashboardPage({
             ) : (
               <div className="dashboardEmptyState">
                 <span>01</span>
-                <strong>{showResolved ? "No resolved emails yet" : hasInboxHistory ? "Active inbox is clear" : "No synced Gmail yet"}</strong>
-                <p>{showResolved ? "Resolve an email and it will appear here." : hasInboxHistory ? "Everything active has been handled. Use Show resolved when you need to bring something back." : "Approve Gmail access once. Mailodi immediately scans your latest inbox, ranks what matters, and keeps watching for important new arrivals."}</p>
+                <strong>{showResolved ? "No removed emails yet" : hasInboxHistory ? "Active inbox is clear" : "No synced Gmail yet"}</strong>
+                <p>{showResolved ? "Remove an email and it will appear here." : hasInboxHistory ? "Everything active has been handled. Use Show removed when you need to bring something back." : "Approve Gmail access once. Mailodi immediately scans your latest inbox, ranks what matters, and keeps watching for important new arrivals."}</p>
                 {gmailStatus === "connected" ? (
                   <a href="/api/gmail/sync">Scan latest Gmail</a>
                 ) : (
