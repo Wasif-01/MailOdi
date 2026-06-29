@@ -1,7 +1,7 @@
 import { UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 import { DashboardAutoRefresh } from "./auto-refresh";
-import { ReplyDraft } from "./reply-draft";
+import { ReplyDraft, ReplyDraftBlockReason } from "./reply-draft";
 import { createDailyDigest } from "@/lib/digest";
 import { countResolvedGmailMessages, getLatestGmailMessages, getRecentGmailMessages, type GmailMessage } from "@/lib/gmail-messages";
 import { getInboxConnection } from "@/lib/inboxes";
@@ -269,6 +269,7 @@ export default async function DashboardPage({
             <a href="#priorities">Priorities</a>
             <a href="#followups">Follow-ups</a>
             <a href="#digest">Daily Digest</a>
+            <Link href="/profile">Profile</Link>
             <Link href="/settings">Settings</Link>
           </nav>
         </details>
@@ -363,6 +364,7 @@ export default async function DashboardPage({
                       {message.sender_trust_reason ? (
                         <small className="senderTrustLine">Trust: {message.sender_trust_reason}.</small>
                       ) : null}
+                      <ReplyDraftBlockReason message={getReplyDraftMessage(message)} />
                       {message.resolved_at ? (
                         <small className="messageStatePill resolved">Removed</small>
                       ) : message.reviewed_at ? (
@@ -449,6 +451,10 @@ export default async function DashboardPage({
                       <strong>{message.subject ?? "No subject"}</strong>
                       <p>{message.snippet ?? "No snippet available."}</p>
                       <small>{message.from_name ?? message.from_email ?? "Unknown sender"}</small>
+                      {message.sender_trust_reason ? (
+                        <small className="senderTrustLine">Trust: {message.sender_trust_reason}.</small>
+                      ) : null}
+                      <ReplyDraftBlockReason message={getReplyDraftMessage(message)} />
                     </div>
                     <div className="latestMeta">
                       <span>{getPriorityBadge(message)}</span>

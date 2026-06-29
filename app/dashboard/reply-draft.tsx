@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useMemo, useState } from "react";
 
@@ -364,6 +364,16 @@ function buildDraftResult(message: ReplyDraftMessage): DraftResult {
   };
 }
 
+export function ReplyDraftBlockReason({ message }: { message: ReplyDraftMessage }) {
+  const result = useMemo(() => buildDraftResult(message), [message]);
+
+  if (result.shouldDraft || !result.blockReason) {
+    return null;
+  }
+
+  return <small className="replyDraftInlineReason">{result.blockReason}</small>;
+}
+
 export function ReplyDraft({ message }: { message: ReplyDraftMessage }) {
   const result = useMemo(() => buildDraftResult(message), [message]);
   const initialDraft = result.draft ?? "";
@@ -388,7 +398,6 @@ export function ReplyDraft({ message }: { message: ReplyDraftMessage }) {
           <span className="replyDraftBadge">{result.label}</span>
           <span>No reply needed</span>
         </button>
-        <p className="replyDraftBlockReason">{result.blockReason}</p>
       </div>
     );
   }
@@ -417,5 +426,3 @@ export function ReplyDraft({ message }: { message: ReplyDraftMessage }) {
     </div>
   );
 }
-
-

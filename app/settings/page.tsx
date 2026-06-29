@@ -87,7 +87,7 @@ export default async function SettingsPage({
             <p className="dashboardEyebrow">Settings</p>
             <h1>Configure Mailodi.</h1>
             <p>Control account access, synced Gmail, plan limits, privacy requests, and support from one place.</p>
-            <span className="userSyncPill">{planLabel} plan Â· {syncAllowance?.dailySyncUsed ?? 0}/{syncAllowance?.dailySyncLimit ?? 10} emails today</span>
+            <span className="userSyncPill">{planLabel} plan - {syncAllowance?.dailySyncUsed ?? 0}/{syncAllowance?.dailySyncLimit ?? 10} emails today</span>
           </div>
           <UserButton />
         </header>
@@ -98,11 +98,11 @@ export default async function SettingsPage({
               <div><p className="dashboardEyebrow">Login and account</p><h2>Account controls</h2></div>
               <span className="settingsStatusPill">Clerk</span>
             </div>
-            <p className="settingsBodyText">Mailodi uses Clerk for login, logout, profile details, password/passkey options, and connected sign-in methods. Use Clerk account management for security-sensitive changes.</p>
+            <p className="settingsBodyText">Mailodi uses Clerk for login, logout, profile details, password/passkey options, and connected sign-in methods. For Google login changes, open Google Security and review sign-in methods or linked apps.</p>
             <div className="settingsActions twoColumnActions">
               <Link href="/profile" className="connectButton">View profile</Link>
-              <a className="connectButton secondary" href="https://accounts.google.com/" target="_blank" rel="noreferrer">Manage Google login</a>
-              <a className="connectButton subtle" href="mailto:iamwasifali9734@gmail.com?subject=Mailodi%20account%20change%20request">Request account change</a>
+              <a className="connectButton secondary" href="https://myaccount.google.com/security" target="_blank" rel="noreferrer">Open Google security</a>
+              <Link href="/contact" className="connectButton subtle">Request account change</Link>
               <SignOutButton><button type="button" className="connectButton subtle settingsButtonReset">Log out</button></SignOutButton>
             </div>
           </section>
@@ -128,7 +128,7 @@ export default async function SettingsPage({
               ) : (
                 <Link href="/api/gmail/connect" className="connectButton">Connect Gmail</Link>
               )}
-              <a className="connectButton subtle" href="https://myaccount.google.com/permissions" target="_blank" rel="noreferrer">Remove Mailodi in Google</a>
+              <a className="connectButton subtle" href="https://myaccount.google.com/permissions" target="_blank" rel="noreferrer">Review linked Google apps</a>
             </div>
           </section>
 
