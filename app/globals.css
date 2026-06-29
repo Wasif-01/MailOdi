@@ -4403,3 +4403,10 @@ h1,
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.settingsInlineForm {
+  display: contents;
+}
+
+.settingsInlineForm .connectButton {
+  width: 100%;
+}

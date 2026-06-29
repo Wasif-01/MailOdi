@@ -25,6 +25,19 @@ function formatIndiaDate(value: string | null | undefined) {
   }).format(new Date(value));
 }
 
+
+function getGmailNotice(state: string | undefined) {
+  if (state === "disconnected") {
+    return "Gmail disconnected. Mailodi removed stored Gmail tokens and paused background watch for this account.";
+  }
+
+  if (state === "not-connected") {
+    return "No connected Gmail was found for this Mailodi account.";
+  }
+
+  return null;
+}
+
 function statusLabel(status: string | undefined) {
   return status ? status.replace("_", " ") : "Not connected";
 }
@@ -32,7 +45,7 @@ function statusLabel(status: string | undefined) {
 export default async function SettingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ preferences?: string }>;
+  searchParams: Promise<{ preferences?: string; gmail?: string }>;
 }) {
   const params = await searchParams;
   const user = await getCurrentMailodiUser();
@@ -41,6 +54,7 @@ export default async function SettingsPage({
     : [null, null];
   const syncAllowance = user ? getSyncAllowance(user) : null;
   const planLabel = syncAllowance ? getPlanLabel(syncAllowance.plan) : "Free";
+  const gmailNotice = getGmailNotice(params.gmail);
   const watchActive = inboxConnection?.gmail_watch_expires_at
     ? new Date(inboxConnection.gmail_watch_expires_at).getTime() > Date.now()
     : false;
@@ -92,6 +106,8 @@ export default async function SettingsPage({
           <UserButton />
         </header>
 
+        {gmailNotice ? <div className="dashboardNotice">{gmailNotice}</div> : null}
+
         <div className="settingsGrid">
           <section id="account" className="dashboardPanel settingsCard profileSettingsCard">
             <div className="panelHeader compact">
@@ -124,6 +140,9 @@ export default async function SettingsPage({
                   <Link href="/api/gmail/sync" className="connectButton">Check new Gmail</Link>
                   <Link href="/api/gmail/connect" className="connectButton secondary">Change synced Gmail</Link>
                   <Link href="/api/gmail/watch" className="connectButton subtle">{watchActive ? "Renew background watch" : "Start background watch"}</Link>
+                  <form action="/api/gmail/disconnect" method="post" className="settingsInlineForm">
+                    <button type="submit" className="connectButton subtle settingsButtonReset">Disconnect Gmail</button>
+                  </form>
                 </>
               ) : (
                 <Link href="/api/gmail/connect" className="connectButton">Connect Gmail</Link>
@@ -200,7 +219,7 @@ export default async function SettingsPage({
               <Link href="/privacy" className="connectButton subtle">Privacy policy</Link>
               <Link href="/terms" className="connectButton subtle">Terms</Link>
               <a className="connectButton subtle" href="mailto:iamwasifali9734@gmail.com?subject=Mailodi%20data%20deletion%20request">Request data deletion</a>
-              <a className="connectButton subtle" href="mailto:iamwasifali9734@gmail.com?subject=Mailodi%20Gmail%20disconnect%20request">Request Gmail disconnect</a>
+              <a className="connectButton subtle" href="https://myaccount.google.com/permissions" target="_blank" rel="noreferrer">Review Google permissions</a>
             </div>
           </section>
 

@@ -1,4 +1,4 @@
-﻿import { getSql } from "./db";
+import { getSql } from "./db";
 import type { MailodiUser } from "./users";
 
 export type InboxConnection = {
@@ -350,3 +350,24 @@ export async function updateInboxHistoryId(connectionId: number, historyId: stri
   `;
 }
 
+
+export async function disconnectInboxConnection(userId: number, provider = "gmail") {
+  await ensureInboxConnectionsTable();
+  const sql = getSql();
+
+  const [connection] = (await sql`
+    UPDATE inbox_connections
+    SET status = 'setup_required',
+        access_token_encrypted = NULL,
+        refresh_token_encrypted = NULL,
+        token_expires_at = NULL,
+        gmail_history_id = NULL,
+        gmail_watch_expires_at = NULL,
+        updated_at = NOW()
+    WHERE user_id = ${userId}
+      AND provider = ${provider}
+    RETURNING id, user_id, provider, provider_account_email, status, scopes, access_token_encrypted, refresh_token_encrypted, token_expires_at, last_sync_at, gmail_history_id, gmail_watch_expires_at, created_at, updated_at
+  `) as InboxConnection[];
+
+  return connection ?? null;
+}
