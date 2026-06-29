@@ -1,0 +1,67 @@
+import { NextResponse } from "next/server";
+import { recordMessageFeedback, type MessageFeedbackType } from "@/lib/message-feedback";
+import { getCurrentMailodiUser } from "@/lib/users";
+
+function normalizeFeedback(value: FormDataEntryValue | null): MessageFeedbackType | null {
+  if (
+    value === "correct" ||
+    value === "too_high" ||
+    value === "too_low" ||
+    value === "not_important" ||
+    value === "risky_sender"
+  ) {
+    return value;
+  }
+
+  return null;
+}
+
+function normalizeRedirect(value: FormDataEntryValue | null) {
+  if (typeof value === "string" && value.startsWith("/dashboard")) {
+    return value;
+  }
+
+  return "/dashboard#priorities";
+}
+
+function appendFeedbackParam(path: string) {
+  const [basePath, fragment] = path.split("#");
+  const separator = basePath.includes("?") ? "&" : "?";
+  const nextPath = `${basePath}${separator}state=feedback`;
+
+  return fragment ? `${nextPath}#${fragment}` : nextPath;
+}
+
+export async function POST(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const user = await getCurrentMailodiUser();
+
+  if (!user) {
+    return NextResponse.redirect(new URL("/sign-in", request.url));
+  }
+
+  const { id } = await params;
+  const messageId = Number.parseInt(id, 10);
+
+  if (!Number.isFinite(messageId)) {
+    return NextResponse.redirect(new URL("/dashboard?state=invalid#priorities", request.url));
+  }
+
+  const formData = await request.formData();
+  const feedbackType = normalizeFeedback(formData.get("feedback"));
+  const redirectTo = normalizeRedirect(formData.get("redirectTo"));
+
+  if (!feedbackType) {
+    return NextResponse.redirect(new URL("/dashboard?state=invalid-feedback#priorities", request.url));
+  }
+
+  const feedback = await recordMessageFeedback({ userId: user.id, messageId, feedbackType });
+
+  if (!feedback) {
+    return NextResponse.redirect(new URL("/dashboard?state=missing#priorities", request.url));
+  }
+
+  return NextResponse.redirect(new URL(appendFeedbackParam(redirectTo), request.url));
+}

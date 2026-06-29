@@ -146,9 +146,7 @@ export default async function SettingsPage({
                 </>
               ) : (
                 <Link href="/api/gmail/connect" className="connectButton">Connect Gmail</Link>
-              )}
-              <a className="connectButton subtle" href="https://myaccount.google.com/permissions" target="_blank" rel="noreferrer">Review linked Google apps</a>
-            </div>
+              )}            </div>
           </section>
 
           <section id="plan" className="dashboardPanel settingsCard">
@@ -218,9 +216,7 @@ export default async function SettingsPage({
             <div className="settingsActions twoColumnActions">
               <Link href="/privacy" className="connectButton subtle">Privacy policy</Link>
               <Link href="/terms" className="connectButton subtle">Terms</Link>
-              <a className="connectButton subtle" href="mailto:iamwasifali9734@gmail.com?subject=Mailodi%20data%20deletion%20request">Request data deletion</a>
-              <a className="connectButton subtle" href="https://myaccount.google.com/permissions" target="_blank" rel="noreferrer">Review Google permissions</a>
-            </div>
+              <a className="connectButton subtle" href="mailto:iamwasifali9734@gmail.com?subject=Mailodi%20data%20deletion%20request">Request data deletion</a>            </div>
           </section>
 
           <section id="support" className="dashboardPanel settingsCard supportSettingsCard">

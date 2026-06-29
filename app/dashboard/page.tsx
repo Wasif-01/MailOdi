@@ -94,12 +94,21 @@ function getMessageStateNotice(state?: string) {
     return "Email restored to active priorities.";
   }
 
+
+  if (state === "feedback") {
+    return "Feedback saved. Mailodi will use this signal in future scoring improvements.";
+  }
+
+  if (state === "invalid-feedback") {
+    return "That feedback option was not recognized.";
+  }
   if (state === "missing") {
     return "That email was not found for your account.";
   }
 
   return null;
 }
+
 function getPriorityDotClass(message: GmailMessage) {
   if (message.priority_label === "urgent") {
     return "high";
@@ -170,7 +179,55 @@ function getReplyDraftMessage(message: GmailMessage) {
   };
 }
 
+function compactMessageText(message: GmailMessage) {
+  return [
+    message.subject,
+    message.from_email,
+    message.from_name,
+    message.snippet,
+    message.priority_reason,
+    message.sender_trust_reason,
+    message.suggested_action,
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+}
+
+function messageIncludesAny(text: string, terms: string[]) {
+  return terms.some((term) => text.includes(term));
+}
+
+function shouldBlockReply(message: GmailMessage) {
+  const text = compactMessageText(message);
+  const email = message.from_email?.toLowerCase() ?? "";
+  const noReplySender = /(^|[._-])(no-?reply|do-?not-?reply|donotreply|noreply|mailer-daemon|postmaster|bounce)(@|[._-])/.test(email) ||
+    /(^|[._-])(notifications?|alerts?|updates?|auto|automated)(@|[._-])/.test(email);
+
+  if (noReplySender || messageIncludesAny(text, ["do not reply", "please do not reply", "this mailbox is not monitored", "automated message"])) {
+    return true;
+  }
+
+  if (messageIncludesAny(text, ["security alert", "new sign-in", "new login", "password changed", "passkey", "verification code", "one-time code", "otp", "login code", "2fa code"])) {
+    return true;
+  }
+
+  if (message.sender_trust_label === "risky" || messageIncludesAny(text, ["casino", "roulette", "jackpot", "lottery", "you won", "claim prize", "betting", "gambling", "bet on", "stake.com", "seed phrase", "wallet recovery", "urgent transfer", "wire transfer"])) {
+    return true;
+  }
+
+  if (messageIncludesAny(text, ["unsubscribe", "newsletter", "sponsored", "advertisement", "limited time", "discount", "coupon", "sale ends"]) && !messageIncludesAny(text, ["deal", "partnership", "client", "contract", "meeting", "proposal"])) {
+    return true;
+  }
+
+  return false;
+}
+
 function getMessageAction(message: GmailMessage) {
+  if (shouldBlockReply(message)) {
+    return "No reply needed";
+  }
+
   if (message.sender_trust_label === "risky") {
     return "Avoid";
   }
@@ -385,6 +442,15 @@ export default async function DashboardPage({
                             <button type="submit" name="action" value="resolved">Remove</button>
                           </>
                         )}
+                      </form>
+                      <form className="messageFeedbackActions" action={`/api/gmail/messages/${message.id}/feedback`} method="post" aria-label="Improve Mailodi priority">
+                        <input type="hidden" name="redirectTo" value={showResolved ? "/dashboard?view=resolved#priorities" : "/dashboard#priorities"} />
+                        <span>Correct priority?</span>
+                        <button type="submit" name="feedback" value="correct">Correct</button>
+                        <button type="submit" name="feedback" value="too_high">Too high</button>
+                        <button type="submit" name="feedback" value="too_low">Too low</button>
+                        <button type="submit" name="feedback" value="not_important">Not important</button>
+                        <button type="submit" name="feedback" value="risky_sender">Risky sender</button>
                       </form>
                       <ReplyDraft message={getReplyDraftMessage(message)} />
                     </div>

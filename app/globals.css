@@ -4410,3 +4410,90 @@ h1,
 .settingsInlineForm .connectButton {
   width: 100%;
 }
+/* Feedback v0 and latest-arrival layout cleanup */
+.priorityPanel {
+  grid-row: auto;
+}
+
+.latestPanel {
+  grid-column: 1 / -1;
+}
+
+.latestList {
+  gap: 12px;
+}
+
+.latestCard {
+  min-height: 0;
+  align-items: start;
+}
+
+.latestMeta {
+  align-self: start;
+}
+
+.latestMeta .replyDraft,
+.latestMeta .replyDraftBlocked {
+  flex: 0 0 auto;
+}
+
+.latestMeta .replyDraftBlockedToggle {
+  min-height: 38px;
+  height: auto;
+  padding-block: 8px;
+}
+
+.messageFeedbackActions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  border-top: 1px solid rgba(15, 15, 15, 0.08);
+  padding-top: 8px;
+}
+
+.messageFeedbackActions span {
+  grid-column: 1 / -1;
+  color: var(--muted) !important;
+  font-family: var(--font-mono), monospace;
+  font-size: 9px !important;
+  font-weight: 900;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+}
+
+.messageFeedbackActions button {
+  min-height: 30px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 850;
+  padding: 6px 7px;
+}
+
+.messageFeedbackActions button:hover {
+  border-color: rgba(37, 99, 235, 0.35);
+  background: #eff6ff;
+  color: var(--signal);
+}
+
+@media (max-width: 980px) {
+  .messageFeedbackActions {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .messageFeedbackActions span {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .messageFeedbackActions {
+    grid-template-columns: 1fr 1fr;
+  }
+}
