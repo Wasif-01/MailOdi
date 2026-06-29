@@ -14,6 +14,8 @@ type SearchParams = Promise<{
   new?: string;
   view?: string;
   state?: string;
+  feedback?: string;
+  feedbackId?: string;
 }>;
 
 function getGmailNotice(gmail?: string, detail?: string, newCount?: string) {
@@ -81,6 +83,29 @@ function getGmailNotice(gmail?: string, detail?: string, newCount?: string) {
 }
 
 
+function getFeedbackLabel(feedback?: string) {
+  if (feedback === "correct") {
+    return "Correct";
+  }
+
+  if (feedback === "too_high") {
+    return "Too high";
+  }
+
+  if (feedback === "too_low") {
+    return "Too low";
+  }
+
+  if (feedback === "not_important") {
+    return "Not important";
+  }
+
+  if (feedback === "risky_sender") {
+    return "Risky sender";
+  }
+
+  return null;
+}
 function getMessageStateNotice(state?: string) {
   if (state === "reviewed") {
     return "Email marked reviewed. It stays visible until you resolve it.";
@@ -262,6 +287,8 @@ export default async function DashboardPage({
   const firstName = user?.first_name ?? "Founder";
   const gmailNotice = getGmailNotice(params.gmail, params.count ?? params.reason, params.new);
   const stateNotice = getMessageStateNotice(params.state);
+  const feedbackMessageId = params.feedbackId ? Number.parseInt(params.feedbackId, 10) : null;
+  const feedbackLabel = getFeedbackLabel(params.feedback);
   const gmailStatus = inboxConnection?.status ?? "not_connected";
   const priorityActionCount = syncedMessages.filter(
     (message) => (message.priority_score ?? 0) >= 55,
@@ -409,7 +436,7 @@ export default async function DashboardPage({
             {hasSyncedMessages ? (
               <div className="priorityList">
                 {syncedMessages.map((message) => (
-                  <article className={`priorityCard ${message.reviewed_at ? "isReviewed" : ""} ${message.resolved_at ? "isResolved" : ""}`} key={message.id}>
+                  <article id={`message-${message.id}`} className={`priorityCard ${message.reviewed_at ? "isReviewed" : ""} ${message.resolved_at ? "isResolved" : ""} ${feedbackMessageId === message.id ? "hasFeedback" : ""}`} key={message.id}>
                     <div>
                       <span className={`urgencyDot ${getPriorityDotClass(message)}`}></span>
                       <strong>{message.subject ?? "No subject"}</strong>
@@ -443,14 +470,14 @@ export default async function DashboardPage({
                           </>
                         )}
                       </form>
-                      <form className="messageFeedbackActions" action={`/api/gmail/messages/${message.id}/feedback`} method="post" aria-label="Improve Mailodi priority">
+                      <form className={`messageFeedbackActions ${feedbackMessageId === message.id ? "isSaved" : ""}`} action={`/api/gmail/messages/${message.id}/feedback`} method="post" aria-label="Improve Mailodi priority">
                         <input type="hidden" name="redirectTo" value={showResolved ? "/dashboard?view=resolved#priorities" : "/dashboard#priorities"} />
-                        <span>Correct priority?</span>
-                        <button type="submit" name="feedback" value="correct">Correct</button>
-                        <button type="submit" name="feedback" value="too_high">Too high</button>
-                        <button type="submit" name="feedback" value="too_low">Too low</button>
-                        <button type="submit" name="feedback" value="not_important">Not important</button>
-                        <button type="submit" name="feedback" value="risky_sender">Risky sender</button>
+                        <span>{feedbackMessageId === message.id && feedbackLabel ? `Saved: ${feedbackLabel}` : "Correct priority?"}</span>
+                        <button className={feedbackMessageId === message.id && params.feedback === "correct" ? "saved" : ""} type="submit" name="feedback" value="correct">Correct</button>
+                        <button className={feedbackMessageId === message.id && params.feedback === "too_high" ? "saved" : ""} type="submit" name="feedback" value="too_high">Too high</button>
+                        <button className={feedbackMessageId === message.id && params.feedback === "too_low" ? "saved" : ""} type="submit" name="feedback" value="too_low">Too low</button>
+                        <button className={feedbackMessageId === message.id && params.feedback === "not_important" ? "saved" : ""} type="submit" name="feedback" value="not_important">Not important</button>
+                        <button className={feedbackMessageId === message.id && params.feedback === "risky_sender" ? "saved" : ""} type="submit" name="feedback" value="risky_sender">Risky sender</button>
                       </form>
                       <ReplyDraft message={getReplyDraftMessage(message)} />
                     </div>

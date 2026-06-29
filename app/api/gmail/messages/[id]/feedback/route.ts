@@ -24,12 +24,12 @@ function normalizeRedirect(value: FormDataEntryValue | null) {
   return "/dashboard#priorities";
 }
 
-function appendFeedbackParam(path: string) {
-  const [basePath, fragment] = path.split("#");
+function appendFeedbackParam(path: string, messageId: number, feedbackType: MessageFeedbackType) {
+  const [basePath] = path.split("#");
   const separator = basePath.includes("?") ? "&" : "?";
-  const nextPath = `${basePath}${separator}state=feedback`;
+  const nextPath = `${basePath}${separator}state=feedback&feedbackId=${messageId}&feedback=${feedbackType}`;
 
-  return fragment ? `${nextPath}#${fragment}` : nextPath;
+  return `${nextPath}#message-${messageId}`;
 }
 
 export async function POST(
@@ -63,5 +63,5 @@ export async function POST(
     return NextResponse.redirect(new URL("/dashboard?state=missing#priorities", request.url));
   }
 
-  return NextResponse.redirect(new URL(appendFeedbackParam(redirectTo), request.url));
+  return NextResponse.redirect(new URL(appendFeedbackParam(redirectTo, messageId, feedbackType), request.url));
 }

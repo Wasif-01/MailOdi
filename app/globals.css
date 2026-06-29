@@ -4497,3 +4497,28 @@ h1,
     grid-template-columns: 1fr 1fr;
   }
 }
+.priorityCard.hasFeedback {
+  border-color: rgba(37, 99, 235, 0.35);
+  box-shadow: 0 16px 40px rgba(37, 99, 235, 0.08);
+}
+
+.messageStatePill.feedback {
+  border-color: rgba(37, 99, 235, 0.18);
+  background: #dbeafe;
+  color: var(--signal) !important;
+}
+
+.messageFeedbackActions.isSaved {
+  border-top-color: rgba(37, 99, 235, 0.18);
+}
+
+.messageFeedbackActions button.saved {
+  border-color: rgba(37, 99, 235, 0.45);
+  background: var(--signal);
+  color: #fff;
+}
+
+.messageFeedbackActions button.saved::before {
+  content: "\2713";
+  margin-right: 5px;
+}
