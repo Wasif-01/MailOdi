@@ -250,3 +250,7 @@ Suggested future schema additions:
 
 - No database schema changes in this pass.
 - Commitment detection behavior changed in application logic only; it still writes to the existing commitments table.
+
+## Update Log - 2026-06-30 UI Polish
+
+- No database schema changes.

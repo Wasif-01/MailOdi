@@ -313,3 +313,10 @@ Status: implemented with query-key auth.
 
 - No API route contract changes in this pass.
 - /api/gmail/sync behavior improved indirectly because commitment detection now recognizes more casual request phrases during sync.
+
+## Update Log - 2026-06-30 UI Polish
+
+- No API contract changes.
+- The 
+not_important feedback value remains unchanged internally; only the user-facing label is now "Ignore".
+

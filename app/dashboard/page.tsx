@@ -105,7 +105,7 @@ function getFeedbackLabel(feedback?: string) {
   }
 
   if (feedback === "not_important") {
-    return "Not important";
+    return "Ignore";
   }
 
   if (feedback === "risky_sender") {
@@ -498,7 +498,7 @@ export default async function DashboardPage({
                         <button className={getVisibleFeedback(message, feedbackMessageId, params.feedback) === "correct" ? "saved" : ""} type="submit" name="feedback" value="correct">Correct</button>
                         <button className={getVisibleFeedback(message, feedbackMessageId, params.feedback) === "too_high" ? "saved" : ""} type="submit" name="feedback" value="too_high">Too high</button>
                         <button className={getVisibleFeedback(message, feedbackMessageId, params.feedback) === "too_low" ? "saved" : ""} type="submit" name="feedback" value="too_low">Too low</button>
-                        <button className={getVisibleFeedback(message, feedbackMessageId, params.feedback) === "not_important" ? "saved" : ""} type="submit" name="feedback" value="not_important">Not important</button>
+                        <button className={getVisibleFeedback(message, feedbackMessageId, params.feedback) === "not_important" ? "saved" : ""} type="submit" name="feedback" value="not_important">Ignore</button>
                         <button className={getVisibleFeedback(message, feedbackMessageId, params.feedback) === "risky_sender" ? "saved" : ""} type="submit" name="feedback" value="risky_sender">Risky sender</button>
                       </form>
                       <ReplyDraft message={getReplyDraftMessage(message)} />
@@ -548,6 +548,9 @@ export default async function DashboardPage({
               <a className="connectButton" href="/api/gmail/connect">Connect Gmail</a>
             )}
             <p className="setupNote">{gmailSetupNote}</p>
+          </aside>
+
+          <aside className="dashboardPanel commitmentPanel">
             <div className="commitmentWidget">
               <div className="commitmentWidgetHeader">
                 <div>
@@ -684,6 +687,7 @@ export default async function DashboardPage({
     </main>
   );
 }
+
 
 
 

@@ -31,7 +31,7 @@ Public pages:
 
 Authenticated/product pages:
 
-- `/dashboard` command center with priority inbox, setup path, latest arrivals, follow-up radar, daily digest, feedback controls, reviewed/removed state, reply drafts, and commitments widget
+- `/dashboard` command center with priority inbox, setup path, latest arrivals, follow-up radar, daily digest, feedback controls, reviewed/removed state, reply drafts, and a separate commitments panel
 - `/commitments` commitment intelligence page
 - `/profile` profile and plan usage view
 - `/settings` Gmail controls, preferences, privacy/data controls
@@ -223,7 +223,7 @@ Paused/unused:
 3. Server routes/pages call `getCurrentMailodiUser()`.
 4. The helper reads current Clerk user, extracts email, upserts into `users`, and returns the Mailodi user row.
 5. Admin pages use `?key=ADMIN_SECRET`, not Clerk roles.
-6. `/commitments` does server-side auth handling but should also be added to middleware protection.
+6. `/commitments` is protected by Clerk middleware/proxy alongside dashboard, profile, and settings.
 
 ## 6. Gmail Flow
 
@@ -340,7 +340,6 @@ Nice to have:
 
 - Runtime schema creation instead of formal migrations
 - Rule logic split across multiple files without one intelligence interface
-- `/commitments` not in middleware protected matcher
 - Query-secret admin pages
 - Cron endpoint without cron config
 - Gmail push syncs latest inbox instead of true history delta
@@ -372,3 +371,11 @@ Nice to have:
 - Protected /commitments at the proxy layer in the previous hardening pass.
 - Expanded Commitment v0 detection to catch casual request language such as "you have to", "give my", "return my", "bring my", and book-return deadlines like "book return by tomorrow".
 - Added dashboard CSS guardrails so feedback buttons, no-reply pills, and open reply draft boxes stay inside priority/latest-arrival cards.
+
+
+## Update Log - 2026-06-30 UI Polish
+
+- Changed the feedback label for 
+not_important from "Not important" to "Ignore" so the button and saved-feedback text fit cleanly in the action rail.
+- Split Commitments into its own dashboard panel instead of nesting it inside the Production path block.
+

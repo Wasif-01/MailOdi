@@ -199,3 +199,13 @@ Still remaining:
 - Commitment v1 with editable commitments, completion detection, and stronger extraction.
 - Reliable background jobs/watch renewal.
 - Real AI model integration.
+
+
+## Update Log - 2026-06-30 UI Polish
+
+Completed in this pass:
+
+- Renamed the visible 
+not_important feedback option to "Ignore" for better fit and familiarity.
+- Separated Commitments into its own dashboard card, independent from Production path.
+

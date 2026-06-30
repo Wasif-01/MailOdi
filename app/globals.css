@@ -4856,3 +4856,38 @@ h1,
     max-width: 100%;
   }
 }
+
+/* Commitments as a standalone dashboard block */
+.commitmentPanel {
+  align-self: start;
+}
+
+.commitmentPanel .commitmentWidget {
+  margin-top: 0;
+  border-top: 0;
+  padding-top: 0;
+}
+
+.commitmentPanel .connectButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.messageFeedbackActions button[value="not_important"] {
+  min-width: 0;
+}
+
+@media (min-width: 1181px) {
+  .commitmentPanel {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 1180px) {
+  .commitmentPanel {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+}
