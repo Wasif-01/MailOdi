@@ -1,0 +1,188 @@
+﻿# Mailodi Production TODO
+
+Last updated: 2026-06-30
+
+## P0 Critical
+
+### Protect `/commitments` in middleware
+
+- Complexity: Low
+- Dependencies: none
+- Why: Page uses server auth, but route should be middleware-protected like dashboard/profile/settings.
+
+### Automatic Gmail watch renewal
+
+- Complexity: Medium
+- Dependencies: Gmail Pub/Sub topic, Pub/Sub permissions, scheduler
+- Why: Gmail watch expires; production cannot rely on users clicking renew.
+
+### Configure real scheduled jobs
+
+- Complexity: Medium
+- Dependencies: `CRON_SECRET`, Vercel Cron or workflow
+- Why: Needed for sync fallback and watch renewal.
+
+### Google OAuth production verification
+
+- Complexity: High
+- Dependencies: final domain, privacy policy, terms, app details, Google Cloud OAuth consent setup
+- Why: Required before broad user testing outside test users.
+
+### Secure admin access
+
+- Complexity: Medium
+- Dependencies: Clerk roles/metadata
+- Why: Query-key admin links are not production-grade.
+
+### Formal database migrations
+
+- Complexity: Medium
+- Dependencies: choose migration approach
+- Why: Runtime schema creation is risky as product grows.
+
+### Data deletion and export controls
+
+- Complexity: Medium-High
+- Dependencies: privacy policy decisions
+- Why: Gmail/email data is sensitive; users need clear control.
+
+### Error monitoring and logs
+
+- Complexity: Medium
+- Dependencies: Vercel Observability/Sentry/etc.
+- Why: Gmail/OAuth failures need visibility.
+
+### Rate limiting and abuse controls
+
+- Complexity: Medium
+- Dependencies: chosen rate limit storage/tool
+- Why: Public API routes and sync endpoints need protection.
+
+## P1 Important
+
+### Gmail History API incremental sync
+
+- Complexity: High
+- Dependencies: stored `gmail_history_id`
+- Why: Current push route syncs latest inbox instead of true delta history.
+
+### Apply settings preferences to scoring
+
+- Complexity: Medium
+- Dependencies: `user_preferences`
+- Why: Settings currently store preferences but scoring does not strongly use them.
+
+### Improve Commitment Intelligence v1
+
+- Complexity: Medium-High
+- Dependencies: commitments table
+- Tasks:
+  - Better extraction of action/deadline/person
+  - Manual edit/create commitment
+  - Completion detection
+  - Waiting-on-others follow-up timers
+
+### Add tests
+
+- Complexity: Medium
+- Dependencies: test runner decision
+- Coverage:
+  - priority scoring
+  - sender trust
+  - reply category blocking
+  - commitment detection
+  - API route helpers
+
+### Payment/subscription foundation
+
+- Complexity: High
+- Dependencies: Razorpay/Stripe decision, pricing finalization
+- Tasks:
+  - customer ids
+  - subscription table
+  - plan limits
+  - entitlement checks
+  - webhook handling
+
+### AI credit ledger
+
+- Complexity: Medium
+- Dependencies: plan model
+- Why: Email limits alone are not enough for cost control.
+
+### Persist reply drafts
+
+- Complexity: Medium
+- Dependencies: new drafts table
+- Why: Drafts are currently client-only.
+
+### Improve dashboard component structure
+
+- Complexity: Medium
+- Dependencies: none
+- Why: `app/dashboard/page.tsx` is large and mixes many concerns.
+
+### Production Clerk configuration
+
+- Complexity: Medium
+- Dependencies: domain and Clerk production instance
+- Why: Avoid development-key warnings and limits.
+
+## P2 Nice To Have
+
+### Email daily digest delivery
+
+- Complexity: Medium
+- Dependencies: email provider, scheduler, preferences
+
+### Outside-app notifications
+
+- Complexity: High
+- Dependencies: stable push/sync pipeline and notification preference model
+
+### Product analytics
+
+- Complexity: Medium
+- Dependencies: PostHog/Vercel Analytics decision
+
+### Calendar integration
+
+- Complexity: High
+- Dependencies: Google Calendar OAuth scopes and UX
+
+### Outlook support
+
+- Complexity: High
+- Dependencies: Microsoft OAuth/Graph integration
+
+### CRM export
+
+- Complexity: Medium-High
+- Dependencies: target CRM choice
+
+### Team/shared inbox support
+
+- Complexity: High
+- Dependencies: teams schema, roles, billing, shared permissions
+
+### Slack/WhatsApp alerts
+
+- Complexity: Medium-High
+- Dependencies: notification routing and user preferences
+
+### In-app onboarding tour
+
+- Complexity: Low-Medium
+- Dependencies: stable dashboard layout
+
+## Suggested Next Sprint Order
+
+1. Protect `/commitments` in middleware.
+2. Add SQL migration docs or migration script.
+3. Configure scheduled watch renewal.
+4. Add tests for scoring/trust/commitments.
+5. Improve commitment UI with edit/create/manual complete.
+6. Apply settings preferences to scoring.
+7. Add admin roles.
+8. Start subscription schema and entitlement checks.
+

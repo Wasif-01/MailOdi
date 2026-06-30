@@ -1,0 +1,247 @@
+﻿# Mailodi Database Schema
+
+Last updated: 2026-06-30
+
+## Notes
+
+Schemas are created lazily in application code with `CREATE TABLE IF NOT EXISTS` and incremental `ALTER TABLE ADD COLUMN IF NOT EXISTS`. This document reflects the current code-defined schema.
+
+## Table: waitlist_subscribers
+
+Created in: `app/api/waitlist/route.ts`
+
+Columns:
+
+| Column | Type | Constraints | Notes |
+|---|---|---|---|
+| id | BIGSERIAL | PRIMARY KEY | Internal id |
+| email | TEXT | NOT NULL UNIQUE | Lowercased subscriber email |
+| source | TEXT | NOT NULL DEFAULT 'landing_page' | Signup source |
+| created_at | TIMESTAMPTZ | NOT NULL DEFAULT NOW() | Signup time |
+
+Relationships: none.
+
+Indexes/constraints:
+
+- Primary key on `id`
+- Unique constraint on `email`
+
+## Table: users
+
+Created in: `lib/users.ts`
+
+Columns:
+
+| Column | Type | Constraints | Notes |
+|---|---|---|---|
+| id | BIGSERIAL | PRIMARY KEY | Mailodi user id |
+| clerk_user_id | TEXT | NOT NULL UNIQUE | Clerk user id |
+| email | TEXT | NOT NULL | Current primary email |
+| first_name | TEXT | nullable | From Clerk |
+| last_name | TEXT | nullable | From Clerk |
+| image_url | TEXT | nullable | From Clerk |
+| plan | TEXT | NOT NULL DEFAULT 'free' | `basic` is migrated to `free` |
+| daily_sync_limit | INTEGER | NOT NULL DEFAULT 10 | Free default is 10 |
+| daily_sync_used | INTEGER | NOT NULL DEFAULT 0 | Usage count for usage date |
+| sync_usage_date | TEXT | nullable | Asia/Kolkata date string |
+| created_at | TIMESTAMPTZ | NOT NULL DEFAULT NOW() | Created time |
+| updated_at | TIMESTAMPTZ | NOT NULL DEFAULT NOW() | Updated time |
+
+Relationships:
+
+- Parent of `inbox_connections.user_id`
+- Parent of `gmail_messages.user_id`
+- Parent of `gmail_message_feedback.user_id`
+- Parent of `user_preferences.user_id`
+- Parent of `commitments.user_id`
+
+Indexes/constraints:
+
+- Primary key on `id`
+- Unique constraint on `clerk_user_id`
+- Index `users_email_idx` on `email`
+
+## Table: inbox_connections
+
+Created in: `lib/inboxes.ts`
+
+Columns:
+
+| Column | Type | Constraints | Notes |
+|---|---|---|---|
+| id | BIGSERIAL | PRIMARY KEY | Connection id |
+| user_id | BIGINT | NOT NULL REFERENCES users(id) ON DELETE CASCADE | Owner |
+| provider | TEXT | NOT NULL | Currently `gmail` |
+| provider_account_email | TEXT | nullable | Connected Gmail address |
+| status | TEXT | NOT NULL DEFAULT 'setup_required' | `setup_required`, `connected`, `error` |
+| scopes | TEXT[] | nullable | Google scopes |
+| access_token_encrypted | TEXT | nullable | AES-GCM encrypted |
+| refresh_token_encrypted | TEXT | nullable | AES-GCM encrypted |
+| token_expires_at | TIMESTAMPTZ | nullable | Access token expiry |
+| last_sync_at | TIMESTAMPTZ | nullable | Last sync cursor/time |
+| gmail_history_id | TEXT | nullable | Gmail watch/history id |
+| gmail_watch_expires_at | TIMESTAMPTZ | nullable | Gmail watch expiry |
+| created_at | TIMESTAMPTZ | NOT NULL DEFAULT NOW() | Created time |
+| updated_at | TIMESTAMPTZ | NOT NULL DEFAULT NOW() | Updated time |
+
+Relationships:
+
+- `user_id` -> `users.id`
+- Parent of `gmail_messages.inbox_connection_id`
+
+Indexes/constraints:
+
+- Primary key on `id`
+- Unique constraint on `(user_id, provider)`
+- Index `inbox_connections_user_id_idx` on `user_id`
+- Index `inbox_connections_provider_email_idx` on `(provider, lower(provider_account_email))`
+
+## Table: gmail_messages
+
+Created in: `lib/gmail-messages.ts`
+
+Columns:
+
+| Column | Type | Constraints | Notes |
+|---|---|---|---|
+| id | BIGSERIAL | PRIMARY KEY | Internal message id |
+| user_id | BIGINT | NOT NULL REFERENCES users(id) ON DELETE CASCADE | Owner |
+| inbox_connection_id | BIGINT | NOT NULL REFERENCES inbox_connections(id) ON DELETE CASCADE | Gmail connection |
+| gmail_message_id | TEXT | NOT NULL | Gmail API message id |
+| gmail_thread_id | TEXT | nullable | Gmail thread id |
+| subject | TEXT | nullable | Subject header |
+| from_email | TEXT | nullable | Parsed sender email |
+| from_name | TEXT | nullable | Parsed sender name |
+| snippet | TEXT | nullable | Gmail snippet, decoded |
+| label_ids | TEXT[] | nullable | Gmail labels |
+| priority_score | INTEGER | nullable | Rule score 0-100 |
+| priority_label | TEXT | nullable | urgent/follow_up/watch/low |
+| priority_reason | TEXT | nullable | Human reason |
+| suggested_action | TEXT | nullable | Suggested next action |
+| sender_trust_score | INTEGER | nullable | Trust score 0-100 |
+| sender_trust_label | TEXT | nullable | trusted/verify/risky |
+| sender_trust_reason | TEXT | nullable | Trust explanation |
+| feedback_type | TEXT | nullable | Latest selected feedback |
+| feedback_at | TIMESTAMPTZ | nullable | Latest feedback time |
+| reviewed_at | TIMESTAMPTZ | nullable | User reviewed marker |
+| resolved_at | TIMESTAMPTZ | nullable | Removed from active dashboard |
+| internal_date | TIMESTAMPTZ | nullable | Gmail internal date |
+| received_at | TIMESTAMPTZ | nullable | Parsed Date header/internal fallback |
+| created_at | TIMESTAMPTZ | NOT NULL DEFAULT NOW() | First stored |
+| updated_at | TIMESTAMPTZ | NOT NULL DEFAULT NOW() | Last updated |
+
+Relationships:
+
+- `user_id` -> `users.id`
+- `inbox_connection_id` -> `inbox_connections.id`
+- Parent of `gmail_message_feedback.gmail_message_id`
+- Optional parent of `commitments.gmail_message_id`
+
+Indexes/constraints:
+
+- Primary key on `id`
+- Unique constraint on `(inbox_connection_id, gmail_message_id)`
+- Index `gmail_messages_user_received_idx` on `(user_id, received_at DESC)`
+- Index `gmail_messages_user_priority_idx` on `(user_id, priority_score DESC)`
+- Index `gmail_messages_user_resolved_idx` on `(user_id, resolved_at)`
+
+## Table: gmail_message_feedback
+
+Created in: `lib/message-feedback.ts`
+
+Columns:
+
+| Column | Type | Constraints | Notes |
+|---|---|---|---|
+| id | BIGSERIAL | PRIMARY KEY | Feedback id |
+| user_id | BIGINT | NOT NULL REFERENCES users(id) ON DELETE CASCADE | Owner |
+| gmail_message_id | BIGINT | NOT NULL REFERENCES gmail_messages(id) ON DELETE CASCADE | Message |
+| feedback_type | TEXT | NOT NULL | correct/too_high/too_low/not_important/risky_sender |
+| created_at | TIMESTAMPTZ | NOT NULL DEFAULT NOW() | Created time |
+| updated_at | TIMESTAMPTZ | NOT NULL DEFAULT NOW() | Updated time |
+
+Relationships:
+
+- `user_id` -> `users.id`
+- `gmail_message_id` -> `gmail_messages.id`
+
+Indexes/constraints:
+
+- Primary key on `id`
+- Unique constraint on `(user_id, gmail_message_id, feedback_type)`
+- Index `gmail_message_feedback_user_idx` on `(user_id, created_at DESC)`
+
+## Table: user_preferences
+
+Created in: `lib/preferences.ts`
+
+Columns:
+
+| Column | Type | Constraints | Notes |
+|---|---|---|---|
+| user_id | BIGINT | PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE | One-to-one user id |
+| daily_digest_time | TEXT | NOT NULL DEFAULT '08:00' | User preferred digest time |
+| priority_sensitivity | TEXT | NOT NULL DEFAULT 'balanced' | low/balanced/strict |
+| focus_categories | TEXT[] | NOT NULL DEFAULT business/personal/student/finance/health | Preference categories |
+| trusted_senders | TEXT | NOT NULL DEFAULT '' | Newline list |
+| created_at | TIMESTAMPTZ | NOT NULL DEFAULT NOW() | Created time |
+| updated_at | TIMESTAMPTZ | NOT NULL DEFAULT NOW() | Updated time |
+
+Relationships:
+
+- `user_id` -> `users.id`
+
+Indexes/constraints:
+
+- Primary key on `user_id`
+
+## Table: commitments
+
+Created in: `lib/commitments.ts`
+
+Columns:
+
+| Column | Type | Constraints | Notes |
+|---|---|---|---|
+| id | BIGSERIAL | PRIMARY KEY | Commitment id |
+| user_id | BIGINT | NOT NULL REFERENCES users(id) ON DELETE CASCADE | Owner |
+| gmail_message_id | BIGINT | REFERENCES gmail_messages(id) ON DELETE SET NULL | Source message |
+| kind | TEXT | NOT NULL DEFAULT 'user_owes' | `user_owes` or `waiting_on_other` |
+| title | TEXT | NOT NULL | Detected task title |
+| counterparty | TEXT | nullable | Sender/person |
+| due_date | DATE | nullable | Parsed due date |
+| status | TEXT | NOT NULL DEFAULT 'open' | open/waiting/completed/dismissed |
+| confidence | INTEGER | NOT NULL DEFAULT 70 | Detection confidence |
+| source_subject | TEXT | nullable | Source subject |
+| source_snippet | TEXT | nullable | Source snippet |
+| completed_at | TIMESTAMPTZ | nullable | Done time |
+| created_at | TIMESTAMPTZ | NOT NULL DEFAULT NOW() | Created time |
+| updated_at | TIMESTAMPTZ | NOT NULL DEFAULT NOW() | Updated time |
+
+Relationships:
+
+- `user_id` -> `users.id`
+- `gmail_message_id` -> `gmail_messages.id` with SET NULL on source deletion
+
+Indexes/constraints:
+
+- Primary key on `id`
+- Unique constraint on `(user_id, gmail_message_id, title)`
+- Index `commitments_user_status_due_idx` on `(user_id, status, due_date)`
+- Index `commitments_user_kind_idx` on `(user_id, kind)`
+
+## Future Tables Planned
+
+Suggested future schema additions:
+
+- `subscriptions`: user plan, provider customer id, status, renewal date
+- `usage_events`: credit-based AI usage ledger
+- `ai_runs`: prompt/model/result metadata for debugging and cost tracking
+- `notifications`: durable important-arrival notifications
+- `gmail_history_events`: incremental Gmail History API cursor/event tracking
+- `commitment_events`: commitment timeline changes
+- `trusted_contacts`: user-approved trusted senders/domains
+- `teams`: organizations/workspaces
+- `team_members`: team membership and roles
+- `connected_calendars`: calendar OAuth state
+- `audit_logs`: sensitive account/token/admin events

@@ -1,0 +1,310 @@
+﻿# Mailodi API Documentation
+
+Last updated: 2026-06-30
+
+## Conventions
+
+- Authenticated user routes call Clerk through `getCurrentMailodiUser()`.
+- Many mutation routes redirect rather than return JSON because they are used by forms/buttons.
+- Admin pages are not API routes and use `?key=ADMIN_SECRET`.
+
+## POST /api/waitlist
+
+Purpose: add landing page email to waitlist.
+
+Auth: public.
+
+Request body:
+
+```json
+{ "email": "user@example.com" }
+```
+
+Success response:
+
+```json
+{ "ok": true, "duplicate": false, "email": "user@example.com" }
+```
+
+Errors:
+
+- 400 invalid email
+- 500 missing `DATABASE_URL`
+
+Status: implemented.
+
+## GET /api/gmail/connect
+
+Purpose: start Google OAuth for Gmail read-only access.
+
+Auth: Clerk required. Redirects to `/sign-in` if missing.
+
+Request: no body.
+
+Behavior:
+
+- Creates/updates setup-required inbox connection.
+- Redirects to Google OAuth.
+- Uses `GOOGLE_CLIENT_ID`, `GOOGLE_REDIRECT_URI`, `NEXT_PUBLIC_APP_URL`.
+
+Response: redirect.
+
+Status: implemented.
+
+## GET /api/gmail/callback
+
+Purpose: complete Google OAuth callback.
+
+Auth: Clerk required. Redirects to `/sign-in` if missing.
+
+Query params:
+
+- `code` from Google
+- `error` optional from Google
+
+Behavior:
+
+- Exchanges code for tokens.
+- Fetches Google account email.
+- Rejects if Gmail does not match Clerk email.
+- Encrypts and stores tokens.
+- Runs initial Gmail sync.
+
+Response: redirect to dashboard with status query.
+
+Status: implemented.
+
+## GET /api/gmail/sync
+
+Purpose: manually sync connected Gmail.
+
+Auth: Clerk required.
+
+Request: no body.
+
+Behavior:
+
+- Loads user's Gmail connection.
+- Calls `syncGmailConnection()`.
+- Redirects with `gmail=synced`, `count`, `new`, or `limit-reached`.
+
+Response: redirect.
+
+Status: implemented.
+
+## GET /api/gmail/live
+
+Purpose: dashboard polling endpoint for live sync.
+
+Auth: Clerk required.
+
+Request: no body.
+
+Success response:
+
+```json
+{
+  "ok": true,
+  "checkedCount": 10,
+  "savedCount": 10,
+  "newMessageCount": 1,
+  "notificationCount": 0,
+  "limitReached": false
+}
+```
+
+Errors:
+
+- 401 not authenticated
+- 409 Gmail not connected
+- 500 sync failure
+
+Status: implemented.
+
+## GET /api/gmail/watch
+
+Purpose: start or renew Gmail Pub/Sub watch.
+
+Auth: Clerk required.
+
+Request: no body.
+
+Behavior:
+
+- Requires `GOOGLE_PUBSUB_TOPIC`.
+- Calls Gmail `users.watch` for INBOX.
+- Stores `gmail_history_id` and `gmail_watch_expires_at`.
+
+Response: redirect to dashboard.
+
+Status: implemented, but automatic renewal missing.
+
+## POST /api/gmail/push
+
+Purpose: receive Google Pub/Sub push notifications from Gmail.
+
+Auth: shared secret via `?secret=` or `x-mailodi-push-secret`.
+
+Request body: Google Pub/Sub push envelope.
+
+Example:
+
+```json
+{
+  "message": {
+    "data": "base64-json",
+    "messageId": "123",
+    "publishTime": "2026-06-30T00:00:00Z"
+  },
+  "subscription": "projects/.../subscriptions/..."
+}
+```
+
+Decoded message data:
+
+```json
+{ "emailAddress": "user@gmail.com", "historyId": "12345" }
+```
+
+Success response:
+
+```json
+{ "received": true }
+```
+
+Errors:
+
+- 503 missing `PUBSUB_PUSH_SECRET`
+- 401 bad secret
+- 400 invalid payload/data
+
+Status: implemented foundation.
+
+## GET /api/gmail/rescore
+
+Purpose: rescore recent stored Gmail messages with latest rules.
+
+Auth: Clerk required.
+
+Request: no body.
+
+Behavior: rescoring limit is 50 messages.
+
+Response: redirect to dashboard with count.
+
+Status: implemented.
+
+## POST /api/gmail/disconnect
+
+Purpose: revoke Google token and disconnect Gmail locally.
+
+Auth: Clerk required.
+
+Request body: none.
+
+Behavior:
+
+- Attempts Google token revoke.
+- Clears encrypted tokens, token expiry, history id, watch expiry.
+- Sets status to `setup_required`.
+
+Response: redirect to settings.
+
+Status: implemented.
+
+## POST /api/gmail/messages/[id]/state
+
+Purpose: mark email reviewed, removed/resolved, or active/restored.
+
+Auth: Clerk required.
+
+Form body:
+
+- `action`: `reviewed`, `resolved`, or `active`
+- `redirectTo`: dashboard path, optional
+
+Response: redirect to dashboard.
+
+Status: implemented.
+
+## POST /api/gmail/messages/[id]/feedback
+
+Purpose: save user feedback on Mailodi priority/trust result.
+
+Auth: Clerk required.
+
+Form body:
+
+- `feedback`: `correct`, `too_high`, `too_low`, `not_important`, `risky_sender`
+- `redirectTo`: dashboard path, optional
+
+Response: redirect to dashboard anchored to message.
+
+Status: implemented.
+
+## POST /api/commitments/[id]/state
+
+Purpose: update commitment status.
+
+Auth: Clerk required.
+
+Form body:
+
+- `status`: `open`, `waiting`, `completed`, `dismissed`
+- `redirectTo`: path, optional
+
+Response: redirect.
+
+Status: implemented.
+
+## POST /api/preferences
+
+Purpose: save user settings/preferences.
+
+Auth: Clerk required.
+
+Form body:
+
+- `dailyDigestTime`: HH:mm string
+- `prioritySensitivity`: `low`, `balanced`, or `strict`
+- `focusCategories`: repeated values from business/personal/student/finance/health
+- `trustedSenders`: comma/newline separated text
+
+Response: redirect to settings.
+
+Status: implemented storage; partial product effect.
+
+## GET /api/cron/gmail-sync
+
+Purpose: scheduled sync endpoint for connected inboxes.
+
+Auth: `Authorization: Bearer CRON_SECRET`.
+
+Request: no body.
+
+Success response:
+
+```json
+{
+  "ok": true,
+  "processed": 1,
+  "newMessages": 1,
+  "results": []
+}
+```
+
+Status: implemented endpoint; scheduler not configured.
+
+## Non-API Admin Routes
+
+### GET /admin/waitlist?key=ADMIN_SECRET
+
+Purpose: view waitlist subscribers.
+
+Status: implemented with query-key auth.
+
+### GET /admin/users?key=ADMIN_SECRET
+
+Purpose: view synced app users.
+
+Status: implemented with query-key auth.

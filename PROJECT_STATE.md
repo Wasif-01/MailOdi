@@ -1,0 +1,368 @@
+﻿# Mailodi Project State
+
+Last updated: 2026-06-30
+
+## Executive Summary
+
+Mailodi is a Next.js 16 App Router app deployed on Vercel. It uses Clerk for authentication, Neon Postgres for persistence, Google OAuth/Gmail APIs for inbox access, and rule-based intelligence for priority scoring, sender trust, reply drafting, daily digest, feedback, and commitment detection.
+
+The product is a functional v0. It can onboard users, connect Gmail with read-only OAuth, sync new Gmail messages, score and display priorities, flag risky senders, generate editable reply draft templates, collect feedback, track reviewed/removed state, disconnect Gmail, and detect basic commitments. It is not production-complete yet for paid subscriptions, robust background scheduling, true LLM intelligence, notifications, enterprise controls, or full Google OAuth verification.
+
+## 1. Current Architecture
+
+### Tech Stack
+
+- Framework: Next.js 16.2.9 App Router
+- React: 19.2.4
+- Styling: global CSS in `app/globals.css` plus Tailwind import
+- Auth: Clerk via `@clerk/nextjs`
+- Database: Neon Postgres via `@neondatabase/serverless`
+- Deployment: Vercel connected to GitHub `main`
+- External APIs: Google OAuth 2.0, Gmail API, Google Pub/Sub push endpoint
+
+### Frontend Structure
+
+Public pages:
+
+- `/` landing page and waitlist form
+- `/pricing` pricing plans
+- `/privacy`, `/terms`, `/refund`, `/contact` legal/support pages
+- `/sign-in/[[...sign-in]]`, `/sign-up/[[...sign-up]]` Clerk auth pages
+
+Authenticated/product pages:
+
+- `/dashboard` command center with priority inbox, setup path, latest arrivals, follow-up radar, daily digest, feedback controls, reviewed/removed state, reply drafts, and commitments widget
+- `/commitments` commitment intelligence page
+- `/profile` profile and plan usage view
+- `/settings` Gmail controls, preferences, privacy/data controls
+
+Admin pages:
+
+- `/admin/waitlist?key=...` waitlist admin protected by `ADMIN_SECRET`
+- `/admin/users?key=...` users admin protected by `ADMIN_SECRET`
+
+Shared UI:
+
+- `app/waitlist-form.tsx`
+- `app/dashboard/auto-refresh.tsx`
+- `app/dashboard/reply-draft.tsx`
+- `app/admin/waitlist/waitlist-dashboard.tsx`
+
+### Backend Structure
+
+API routes live in `app/api`. Core server logic lives in `lib`:
+
+- `db.ts` lazy Neon SQL client
+- `users.ts` Clerk user sync, plans, daily usage
+- `inboxes.ts` Gmail connection/token/watch state
+- `gmail-sync.ts` Gmail fetch, scoring, persistence, usage
+- `gmail-messages.ts` message schema and operations
+- `priority.ts` rule-based priority scoring
+- `sender-trust.ts` rule-based sender trust/scam risk
+- `digest.ts` daily digest generation
+- `message-feedback.ts` feedback persistence
+- `preferences.ts` user preferences
+- `commitments.ts` commitment schema/detection/state
+- `crypto.ts` AES-256-GCM token encryption
+
+### APIs
+
+Implemented route handlers:
+
+- `POST /api/waitlist`
+- `GET /api/gmail/connect`
+- `GET /api/gmail/callback`
+- `GET /api/gmail/sync`
+- `GET /api/gmail/live`
+- `GET /api/gmail/watch`
+- `POST /api/gmail/push`
+- `GET /api/gmail/rescore`
+- `POST /api/gmail/disconnect`
+- `POST /api/gmail/messages/[id]/state`
+- `POST /api/gmail/messages/[id]/feedback`
+- `POST /api/commitments/[id]/state`
+- `POST /api/preferences`
+- `GET /api/cron/gmail-sync`
+
+### Background Jobs
+
+Current background mechanisms:
+
+- Dashboard polling calls `/api/gmail/live` every 30 seconds when visible.
+- Dashboard refreshes server-rendered data every 60 seconds when visible.
+- Gmail Pub/Sub push endpoint exists at `/api/gmail/push` and processes notifications with `after()`.
+- Cron-style endpoint exists at `/api/cron/gmail-sync` and syncs up to 25 connected inboxes when called with `Authorization: Bearer CRON_SECRET`.
+
+Limitation: no active `vercel.json` cron schedule is present. Scheduling must be configured later.
+
+### Gmail Integration
+
+Implemented:
+
+- Google OAuth read-only Gmail + OpenID/email/profile scopes
+- Same-email enforcement between Clerk email and connected Gmail
+- Encrypted access/refresh token storage
+- Access token refresh
+- Latest INBOX metadata fetch
+- Message parsing, scoring, sender trust, persistence
+- Daily usage tracking
+- Commitment detection during sync
+- Gmail watch start via `GOOGLE_PUBSUB_TOPIC`
+- Pub/Sub push route protected by `PUBSUB_PUSH_SECRET`
+- Token revoke and local disconnect
+
+## 2. Completed Features
+
+### Fully Implemented v0
+
+- Landing page, branding, SEO metadata, favicon/icon assets
+- Waitlist submission and admin waitlist dashboard
+- Clerk sign-in/sign-up and user sync into Neon
+- Protected `/dashboard`, `/commitments`, `/profile`, `/settings`
+- Gmail OAuth connect/callback with read-only access
+- Same Gmail account requirement
+- Encrypted token storage and token refresh
+- Manual sync and first sync after OAuth
+- Dashboard live polling
+- Gmail message storage
+- Free plan daily usage counter
+- Priority inbox UI
+- Priority scoring v0
+- Sender trust/scam-risk v0
+- Reply Draft v0: editable, copyable, mailto compose
+- Reply blocking for no-reply/security/OTP/promo/risky messages
+- Feedback buttons with persisted selected state
+- Reviewed/removed message state
+- Real Gmail disconnect
+- Settings/preferences v0
+- Profile page
+- Pricing/legal/contact pages
+- Commitments v0 table, detection, dashboard widget, page, and state actions
+- Production build passed at commit `a193c3d`
+
+### Partially Implemented
+
+- Gmail Pub/Sub push: route/watch foundation exists; reliability depends on Pub/Sub setup, renewal, and monitoring.
+- Scheduled sync: API route exists; active scheduler is not configured.
+- Notifications: outside-app notification work is paused/removed.
+- Commitments: rule-based only; no LLM extraction or completion detection from sent replies.
+- Preferences: stored but not deeply applied to scoring.
+- Pricing: displayed, but no payment checkout or entitlement enforcement.
+- Admin: query-secret protected, not role-based.
+- Daily digest: generated in-app, not emailed.
+- Watch renewal: manual only.
+
+### Placeholder/Mock
+
+- Real LLM model calls
+- Payments/subscriptions
+- Outlook support
+- Calendar intelligence
+- CRM export
+- Slack alerts
+- Team/shared inbox dashboard
+- Daily digest email sending
+- Push/browser/mobile notifications
+- Automatic reply sending
+
+## 3. Database
+
+Current tables:
+
+- `waitlist_subscribers`
+- `users`
+- `inbox_connections`
+- `gmail_messages`
+- `gmail_message_feedback`
+- `user_preferences`
+- `commitments`
+
+See `DATABASE_SCHEMA.md` for detailed columns, constraints, relationships, and indexes.
+
+## 4. Environment Variables
+
+Required core app:
+
+- `DATABASE_URL`
+- `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`
+- `CLERK_SECRET_KEY`
+- `NEXT_PUBLIC_CLERK_SIGN_IN_URL`
+- `NEXT_PUBLIC_CLERK_SIGN_UP_URL`
+- `NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL`
+- `NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL`
+
+Required Gmail OAuth:
+
+- `NEXT_PUBLIC_APP_URL`
+- `GOOGLE_CLIENT_ID`
+- `GOOGLE_CLIENT_SECRET`
+- `GOOGLE_REDIRECT_URI`
+- `TOKEN_ENCRYPTION_KEY`
+
+Required admin:
+
+- `ADMIN_SECRET`
+
+Required Gmail push/watch:
+
+- `GOOGLE_PUBSUB_TOPIC`
+- `PUBSUB_PUSH_SECRET`
+
+Optional/conditional:
+
+- `CRON_SECRET`
+
+Paused/unused:
+
+- Web push variables are not active in the current app.
+
+## 5. Authentication Flow
+
+1. User signs in/signs up through Clerk.
+2. `proxy.ts` protects `/dashboard`, `/profile`, `/settings`.
+3. Server routes/pages call `getCurrentMailodiUser()`.
+4. The helper reads current Clerk user, extracts email, upserts into `users`, and returns the Mailodi user row.
+5. Admin pages use `?key=ADMIN_SECRET`, not Clerk roles.
+6. `/commitments` does server-side auth handling but should also be added to middleware protection.
+
+## 6. Gmail Flow
+
+### OAuth
+
+1. User opens `/api/gmail/connect`.
+2. App creates/updates `inbox_connections` as `setup_required`.
+3. App redirects to Google OAuth.
+4. Google returns to `/api/gmail/callback`.
+5. App exchanges code for tokens.
+6. App fetches Google user email.
+7. App rejects mismatch with Clerk email.
+8. App encrypts tokens and stores connection.
+9. App runs initial sync.
+
+### Sync
+
+1. Check daily allowance.
+2. Refresh access token if needed.
+3. Fetch latest INBOX message refs.
+4. Fetch metadata for each message.
+5. Parse headers/snippet/date/labels.
+6. Score priority and sender trust.
+7. Upsert `gmail_messages`.
+8. Upsert detected commitments.
+9. Record daily new-arrival usage.
+10. Update `last_sync_at`.
+
+### Push Notifications
+
+1. `/api/gmail/watch` starts Gmail watch on configured Pub/Sub topic.
+2. Google Pub/Sub sends push POST to `/api/gmail/push?secret=...`.
+3. App validates secret.
+4. App decodes base64 Gmail notification.
+5. App finds inbox by email and runs sync.
+6. App updates `gmail_history_id`.
+
+### Watch Renewal
+
+- Manual renewal exists through `/api/gmail/watch`.
+- Expiration is stored in `gmail_watch_expires_at`.
+- Automatic renewal is missing and production-critical.
+
+## 7. AI Flow
+
+Current “AI” is rule-based, not LLM-based.
+
+### Priority Scoring
+
+File: `lib/priority.ts`
+
+Inputs: subject, sender, snippet, Gmail labels.
+
+Signals: security, distress, urgency, academic, healthcare, finance, ownership/deal, business, personal importance, temporary codes, low-value/promotional, Gmail category labels, Gmail IMPORTANT.
+
+Outputs: `priorityScore`, `priorityLabel`, `priorityReason`, `suggestedAction`.
+
+### Sender Trust
+
+File: `lib/sender-trust.ts`
+
+Signals: missing sender, reply-to mismatch, official-name impersonation, risky terms, known trusted providers, free email domains, distress terms, sensitive business terms.
+
+Outputs: `senderTrustScore`, `senderTrustLabel`, `senderTrustReason`.
+
+### Reply Draft
+
+File: `app/dashboard/reply-draft.tsx`
+
+Client-side template logic categorizes email and either blocks reply or generates editable copy. It supports copy and `mailto:` compose only. No Gmail send scope is used.
+
+### Commitments
+
+File: `lib/commitments.ts`
+
+Detects simple request/promises and simple due dates. Stores `user_owes` and `waiting_on_other` commitments.
+
+## 8. Missing Production Items
+
+Critical:
+
+- Google OAuth production verification
+- Automatic Gmail watch renewal
+- Real scheduled background jobs
+- Error monitoring and alerting
+- Role-based admin auth
+- Production Clerk environment
+- Payments/subscription enforcement
+- Data deletion/export controls
+- Rate limiting
+- Privacy/security review
+
+Important:
+
+- LLM-based intelligence engine with cost controls
+- Gmail History API incremental sync
+- More reliable notification strategy
+- Scoring preferences integration
+- Tests
+- Observability
+- Better mobile QA
+
+Nice to have:
+
+- Email daily digest
+- Calendar integration
+- Outlook support
+- Team/shared inboxes
+- CRM export
+- Slack/WhatsApp alerts
+- Product analytics
+
+## 9. Technical Debt
+
+- Runtime schema creation instead of formal migrations
+- Rule logic split across multiple files without one intelligence interface
+- `/commitments` not in middleware protected matcher
+- Query-secret admin pages
+- Cron endpoint without cron config
+- Gmail push syncs latest inbox instead of true history delta
+- Usage counting and fetched-message behavior are not perfectly aligned
+- Dashboard page is large and mixes UI/business logic
+- Reply drafts are client-only and not persisted
+- No automated tests
+- No typed API contract
+- No payment entitlement model
+
+## 10. Recommended Next Tasks
+
+1. Add `/commitments` to `proxy.ts` protected matcher. Complexity: low.
+2. Add automatic Gmail watch renewal. Complexity: medium.
+3. Add real cron/workflow scheduling. Complexity: medium.
+4. Add formal SQL migrations. Complexity: medium.
+5. Improve commitment detection and completion state. Complexity: medium.
+6. Apply user preferences to scoring. Complexity: medium.
+7. Replace admin query secret with Clerk roles. Complexity: medium.
+8. Add tests for priority, trust, commitments, and routes. Complexity: medium.
+9. Build subscription entitlements. Complexity: high.
+10. Add privacy/data deletion/export controls. Complexity: medium-high.
+11. Add LLM-backed intelligence engine. Complexity: high.
+12. Revisit notifications after sync reliability is stable. Complexity: high.
+
