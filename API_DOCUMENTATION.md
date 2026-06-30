@@ -324,3 +324,6 @@ not_important feedback value remains unchanged internally; only the user-facing 
 ## Update Log - 2026-06-30 Dashboard Layout Repair
 - No API contract changes. Existing Gmail, message state, feedback, and commitment state routes remain unchanged.
 
+
+## Update Log - 2026-06-30 Dashboard Compact V2
+- No API route changes. Latest arrivals display now limits client-visible dashboard items to four, using the same existing Gmail data source.

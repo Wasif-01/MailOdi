@@ -5190,3 +5190,369 @@ h1,
   }
 }
 
+
+/* Dashboard compact v2: stable professional workspace layout */
+.dashboardMain {
+  max-width: 1440px;
+}
+
+.dashboardGrid {
+  align-items: start;
+}
+
+@media (min-width: 1181px) {
+  .dashboardGrid {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 16px;
+  }
+
+  .priorityPanel {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+  }
+
+  .setupPanel {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .commitmentPanel {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .followupPanel {
+    grid-column: 2;
+    grid-row: 3;
+  }
+
+  .latestPanel {
+    grid-column: 1;
+    grid-row: 4;
+  }
+
+  .digestPanel {
+    grid-column: 2;
+    grid-row: 4;
+  }
+}
+
+.dashboardPanel {
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.panelHeader {
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.panelHeader h2,
+.dashboardPanel h2 {
+  font-size: 22px;
+}
+
+.panelHeaderActions {
+  align-items: center;
+  gap: 8px;
+}
+
+.priorityList {
+  gap: 10px;
+}
+
+.priorityCard {
+  grid-template-columns: minmax(0, 1fr) 168px;
+  gap: 14px;
+  border-radius: 14px;
+  padding: 15px 16px;
+}
+
+.priorityCard strong {
+  font-size: 15px;
+  line-height: 1.25;
+  margin-bottom: 2px;
+}
+
+.priorityCard p {
+  display: -webkit-box;
+  max-width: 86ch;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 14px;
+}
+
+.priorityReason,
+.senderTrustLine {
+  line-height: 1.45;
+}
+
+.replyDraftBlockReason {
+  max-width: 640px;
+  padding: 8px 10px;
+}
+
+.priorityActions {
+  max-width: 168px;
+  gap: 7px;
+}
+
+.priorityActions > span,
+.priorityActions > button,
+.priorityActions .messageStateActions button,
+.priorityActions .replyDraftToggle {
+  min-height: 34px;
+  border-radius: 10px;
+  font-size: 12px;
+  padding: 8px 10px;
+}
+
+.priorityActions .trustBadge {
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.messageStateActions {
+  gap: 7px;
+}
+
+.messageFeedbackActions {
+  border-top: 1px solid rgba(15, 15, 15, 0.06);
+  gap: 5px;
+  padding-top: 7px;
+}
+
+.messageFeedbackActions span {
+  font-size: 8px !important;
+  letter-spacing: 0.55px;
+}
+
+.messageFeedbackActions button {
+  min-height: 28px;
+  border-radius: 8px;
+  font-size: 10px;
+  padding: 6px 7px;
+}
+
+.messageFeedbackActions button[value="risky_sender"] {
+  width: 100%;
+}
+
+.setupPanel,
+.commitmentPanel,
+.followupPanel,
+.digestPanel {
+  padding: 18px;
+}
+
+.setupList div,
+.followupRows div {
+  padding: 9px 0;
+}
+
+.setupList span,
+.followupRows span,
+.setupNote,
+.digestPanel p {
+  font-size: 13px;
+}
+
+.connectButton {
+  min-height: 38px;
+  margin-top: 12px;
+  border-radius: 10px;
+  padding: 9px 12px;
+}
+
+.commitmentPanel {
+  background: #fff;
+  box-shadow: none;
+}
+
+.commitmentWidgetHeader strong {
+  font-size: 20px;
+}
+
+.commitmentWidgetHeader > span {
+  font-size: 9px;
+  padding: 5px 7px;
+}
+
+.commitmentMiniList {
+  gap: 7px;
+  margin: 10px 0;
+}
+
+.commitmentMiniItem {
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.commitmentMiniItem strong {
+  font-size: 12px;
+}
+
+.latestPanel {
+  padding: 20px;
+}
+
+.latestList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.latestCard {
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.latestCard p {
+  -webkit-line-clamp: 2;
+  font-size: 13px;
+}
+
+.latestMeta {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 8px;
+  max-width: none;
+}
+
+.latestMeta .replyDraft {
+  max-width: 190px;
+}
+
+.followupRow {
+  display: grid !important;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center !important;
+}
+
+.followupRow strong,
+.digestItem strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.digestPanel {
+  border: 0;
+}
+
+.digestSummaryGrid {
+  gap: 8px;
+}
+
+.digestItems {
+  gap: 8px;
+}
+
+.digestItem {
+  grid-template-columns: 46px minmax(0, 1fr);
+  gap: 4px 8px;
+  padding: 9px;
+}
+
+@media (max-width: 1180px) {
+  .dashboardGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .priorityPanel,
+  .setupPanel,
+  .commitmentPanel,
+  .latestPanel,
+  .followupPanel,
+  .digestPanel {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  .priorityCard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .priorityActions {
+    max-width: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .priorityActions .messageStateActions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .priorityActions .messageFeedbackActions {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .priorityActions .messageFeedbackActions span,
+  .priorityActions .messageFeedbackActions button[value="risky_sender"] {
+    grid-column: auto;
+  }
+
+  .latestList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .dashboardPanel {
+    padding: 16px;
+  }
+
+  .panelHeader,
+  .panelHeader.compact {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .priorityActions,
+  .priorityActions .messageStateActions,
+  .priorityActions .messageFeedbackActions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .priorityActions > span,
+  .priorityActions > button {
+    width: 100%;
+  }
+
+  .priorityActions .messageFeedbackActions span,
+  .priorityActions .messageFeedbackActions button[value="risky_sender"] {
+    grid-column: 1 / -1;
+  }
+
+  .latestMeta {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .latestMeta .replyDraft {
+    max-width: none;
+  }
+
+  .followupRow {
+    grid-template-columns: 30px minmax(0, 1fr);
+  }
+
+  .followupRow b {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 460px) {
+  .priorityActions,
+  .priorityActions .messageStateActions,
+  .priorityActions .messageFeedbackActions {
+    grid-template-columns: 1fr;
+  }
+}

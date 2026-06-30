@@ -386,3 +386,8 @@ not_important from "Not important" to "Ignore" so the button and saved-feedback 
 - Reworked the dashboard commitments panel into a separate compact workspace card.
 - Restyled the `/commitments` empty state with a clearer onboarding guide and more balanced desktop/tablet layout.
 
+
+## Update Log - 2026-06-30 Dashboard Compact V2
+- Rebalanced the dashboard into a stable desktop grid: priority inbox on the left, Production path, Commitments, Follow-ups, and Daily Digest in a compact right rail.
+- Limited Latest arrivals to the newest four messages and displayed them in compact cards so the page does not stretch unnecessarily.
+- Tightened panel padding, setup rows, follow-up rows, digest rows, and feedback controls for better tablet/mobile readability.

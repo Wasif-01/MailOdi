@@ -258,3 +258,6 @@ Suggested future schema additions:
 ## Update Log - 2026-06-30 Dashboard Layout Repair
 - No database schema changes. This pass only changed dashboard/commitments UI layout and documentation.
 
+
+## Update Log - 2026-06-30 Dashboard Compact V2
+- No database schema changes. This was a dashboard layout and documentation update only.

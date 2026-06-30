@@ -214,3 +214,7 @@ not_important feedback option to "Ignore" for better fit and familiarity.
 - Completed: improved dashboard priority-card layout, commitments panel layout, and commitments empty-state presentation.
 - Remaining: real AI model integration, robust background queues, production notifications, billing, Google OAuth verification, and commitment intelligence v1.
 
+
+## Update Log - 2026-06-30 Dashboard Compact V2
+- Completed: compact dashboard workspace layout for Production path, Commitments, Follow-ups, Daily Digest, and Latest arrivals.
+- Remaining: visual QA on live Vercel after deployment, then continue with real AI, notification, billing, OAuth verification, monitoring, and queue hardening.

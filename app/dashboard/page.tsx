@@ -586,7 +586,7 @@ export default async function DashboardPage({
                 <span className="liveStatus">Auto refresh</span>
               </div>
               <div className="latestList">
-                {latestMessages.map((message) => (
+                {latestMessages.slice(0, 4).map((message) => (
                   <article className="latestCard" key={message.id}>
                     <div>
                       <strong>{message.subject ?? "No subject"}</strong>
@@ -687,6 +687,7 @@ export default async function DashboardPage({
     </main>
   );
 }
+
 
 
 
