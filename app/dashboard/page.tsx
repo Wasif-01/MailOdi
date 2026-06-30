@@ -501,7 +501,7 @@ export default async function DashboardPage({
                         <button className={getVisibleFeedback(message, feedbackMessageId, params.feedback) === "not_important" ? "saved" : ""} type="submit" name="feedback" value="not_important">Ignore</button>
                         <button className={getVisibleFeedback(message, feedbackMessageId, params.feedback) === "risky_sender" ? "saved" : ""} type="submit" name="feedback" value="risky_sender">Risky sender</button>
                       </form>
-                      <ReplyDraft message={getReplyDraftMessage(message)} />
+                      {shouldBlockReply(message) ? null : <ReplyDraft message={getReplyDraftMessage(message)} />}
                     </div>
                   </article>
                 ))}
@@ -602,7 +602,7 @@ export default async function DashboardPage({
                     </div>
                     <div className="latestMeta">
                       <span>{getPriorityBadge(message)}</span>
-                      <ReplyDraft message={getReplyDraftMessage(message)} />
+                      {shouldBlockReply(message) ? null : <ReplyDraft message={getReplyDraftMessage(message)} />}
                     </div>
                   </article>
                 ))}
@@ -687,6 +687,8 @@ export default async function DashboardPage({
     </main>
   );
 }
+
+
 
 
 

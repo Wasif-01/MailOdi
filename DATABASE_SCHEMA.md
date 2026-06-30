@@ -254,3 +254,7 @@ Suggested future schema additions:
 ## Update Log - 2026-06-30 UI Polish
 
 - No database schema changes.
+
+## Update Log - 2026-06-30 Dashboard Layout Repair
+- No database schema changes. This pass only changed dashboard/commitments UI layout and documentation.
+

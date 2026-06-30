@@ -379,3 +379,10 @@ Nice to have:
 not_important from "Not important" to "Ignore" so the button and saved-feedback text fit cleanly in the action rail.
 - Split Commitments into its own dashboard panel instead of nesting it inside the Production path block.
 
+
+## Update Log - 2026-06-30 Dashboard Layout Repair
+- Compacted the dashboard priority cards so action buttons, feedback, and reply state no longer create a stretched sidebar.
+- Removed duplicate blocked reply controls from priority/latest cards while keeping the warning explanation under the trust line.
+- Reworked the dashboard commitments panel into a separate compact workspace card.
+- Restyled the `/commitments` empty state with a clearer onboarding guide and more balanced desktop/tablet layout.
+

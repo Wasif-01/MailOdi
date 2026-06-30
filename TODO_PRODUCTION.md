@@ -209,3 +209,8 @@ Completed in this pass:
 not_important feedback option to "Ignore" for better fit and familiarity.
 - Separated Commitments into its own dashboard card, independent from Production path.
 
+
+## Update Log - 2026-06-30 Dashboard Layout Repair
+- Completed: improved dashboard priority-card layout, commitments panel layout, and commitments empty-state presentation.
+- Remaining: real AI model integration, robust background queues, production notifications, billing, Google OAuth verification, and commitment intelligence v1.
+

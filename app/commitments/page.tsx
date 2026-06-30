@@ -170,17 +170,26 @@ export default async function CommitmentsPage({ searchParams }: { searchParams: 
             </section>
           </div>
         ) : (
-          <section className="dashboardPanel commitmentEmpty">
-            <p className="dashboardEyebrow">No commitments yet</p>
-            <h2>Mailodi will build this list as new email arrives.</h2>
-            <p>Try sending a test email like: “Can you send the proposal by Friday?” After the next sync, it should appear here with a due date and confidence score.</p>
-            <Link className="connectButton" href={inboxConnection?.status === "connected" ? "/api/gmail/sync" : "/api/gmail/connect"}>
-              {inboxConnection?.status === "connected" ? "Check new Gmail" : "Connect Gmail"}
-            </Link>
+          <section className="dashboardPanel commitmentEmpty commitmentEmptyWorkspace">
+            <div>
+              <p className="dashboardEyebrow">No commitments yet</p>
+              <h2>Mailodi will build this list as new email arrives.</h2>
+              <p>Try sending a test email like: “Can you send the proposal by Friday?” After the next sync, it should appear here with a due date and confidence score.</p>
+              <Link className="connectButton" href={inboxConnection?.status === "connected" ? "/api/gmail/sync" : "/api/gmail/connect"}>
+                {inboxConnection?.status === "connected" ? "Check new Gmail" : "Connect Gmail"}
+              </Link>
+            </div>
+            <div className="commitmentEmptyGuide" aria-label="How commitments are created">
+              <div><span>01</span><strong>New request arrives</strong><small>Mailodi looks for promises, asks, and due dates.</small></div>
+              <div><span>02</span><strong>Commitment appears</strong><small>Only confident items become open tasks.</small></div>
+              <div><span>03</span><strong>You clear the list</strong><small>Mark done, dismiss, or keep active.</small></div>
+            </div>
           </section>
         )}
       </section>
     </main>
   );
 }
+
+
 

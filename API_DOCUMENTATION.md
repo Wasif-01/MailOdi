@@ -320,3 +320,7 @@ Status: implemented with query-key auth.
 - The 
 not_important feedback value remains unchanged internally; only the user-facing label is now "Ignore".
 
+
+## Update Log - 2026-06-30 Dashboard Layout Repair
+- No API contract changes. Existing Gmail, message state, feedback, and commitment state routes remain unchanged.
+
