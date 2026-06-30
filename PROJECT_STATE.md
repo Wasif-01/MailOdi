@@ -391,3 +391,9 @@ not_important from "Not important" to "Ignore" so the button and saved-feedback 
 - Rebalanced the dashboard into a stable desktop grid: priority inbox on the left, Production path, Commitments, Follow-ups, and Daily Digest in a compact right rail.
 - Limited Latest arrivals to the newest four messages and displayed them in compact cards so the page does not stretch unnecessarily.
 - Tightened panel padding, setup rows, follow-up rows, digest rows, and feedback controls for better tablet/mobile readability.
+
+## Update Log - 2026-06-30 Dashboard Spacious Grid
+- Replaced the narrow compact dashboard arrangement with a full-width 12-column SaaS layout.
+- Top dashboard row now places Daily Digest and Commitments side by side at 6 columns each.
+- Second row now places Latest Arrivals across 8 columns and a right-side stack for Production path, Follow-up Radar, and Usage across 4 columns.
+- AI Priority Inbox remains full-width below the dashboard overview so business logic and message actions are unchanged.

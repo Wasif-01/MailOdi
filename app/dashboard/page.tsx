@@ -430,13 +430,6 @@ export default async function DashboardPage({
           <div><strong>Verify risky senders</strong><span>Free-email deals, distress messages, and money requests get extra caution.</span></div>
         </section>
 
-        <div className="dashboardMetrics">
-          <div><span>Priority actions</span><strong>{headlinePriorityCount}</strong></div>
-          <div><span>New today</span><strong>{syncAllowance ? `${syncAllowance.dailySyncUsed}/${syncAllowance.dailySyncLimit}` : syncedMessages.length}</strong></div>
-          <div><span>Ignored noise</span><strong>{dailyDigest.ignoredCount}</strong></div>
-          <div><span>Time saved</span><strong>{hasSyncedMessages ? "2.5h" : "0h"}</strong></div>
-        </div>
-
         <div className="dashboardGrid">
           <section id="priorities" className={`dashboardPanel priorityPanel ${hasSyncedMessages ? "" : "isEmpty"}`}>
             <div className="panelHeader">
@@ -520,36 +513,6 @@ export default async function DashboardPage({
             )}
           </section>
 
-          <aside id="settings" className="dashboardPanel setupPanel">
-            <div className="panelHeader compact">
-              <div>
-                <p className="dashboardEyebrow">Setup</p>
-                <h2>Production path</h2>
-              </div>
-              <span className={`gmailStatus ${gmailStatus}`}>{gmailStatus.replace("_", " ")}</span>
-            </div>
-            <div className="setupList">
-              {setupSteps.map(([label, status]) => (
-                <div key={label}>
-                  <span>{label}</span>
-                  <strong>{status}</strong>
-                </div>
-              ))}
-            </div>
-            {gmailStatus === "connected" ? (
-              <>
-                <a className="connectButton" href="/api/gmail/sync">Check new Gmail</a>
-                <a className="connectButton secondary" href="/api/gmail/watch">
-                  {watchActive ? "Renew background watch" : "Start background watch"}
-                </a>
-                <a className="connectButton subtle" href="/api/gmail/rescore">Rescore inbox</a>
-              </>
-            ) : (
-              <a className="connectButton" href="/api/gmail/connect">Connect Gmail</a>
-            )}
-            <p className="setupNote">{gmailSetupNote}</p>
-          </aside>
-
           <aside className="dashboardPanel commitmentPanel">
             <div className="commitmentWidget">
               <div className="commitmentWidgetHeader">
@@ -586,7 +549,7 @@ export default async function DashboardPage({
                 <span className="liveStatus">Auto refresh</span>
               </div>
               <div className="latestList">
-                {latestMessages.slice(0, 4).map((message) => (
+                {latestMessages.map((message) => (
                   <article className="latestCard" key={message.id}>
                     <div>
                       <strong>{message.subject ?? "No subject"}</strong>
@@ -609,6 +572,37 @@ export default async function DashboardPage({
               </div>
             </section>
           ) : null}
+
+          <aside className="dashboardSideStack">
+          <aside id="settings" className="dashboardPanel setupPanel">
+            <div className="panelHeader compact">
+              <div>
+                <p className="dashboardEyebrow">Setup</p>
+                <h2>Production path</h2>
+              </div>
+              <span className={`gmailStatus ${gmailStatus}`}>{gmailStatus.replace("_", " ")}</span>
+            </div>
+            <div className="setupList">
+              {setupSteps.map(([label, status]) => (
+                <div key={label}>
+                  <span>{label}</span>
+                  <strong>{status}</strong>
+                </div>
+              ))}
+            </div>
+            {gmailStatus === "connected" ? (
+              <>
+                <a className="connectButton" href="/api/gmail/sync">Check new Gmail</a>
+                <a className="connectButton secondary" href="/api/gmail/watch">
+                  {watchActive ? "Renew background watch" : "Start background watch"}
+                </a>
+                <a className="connectButton subtle" href="/api/gmail/rescore">Rescore inbox</a>
+              </>
+            ) : (
+              <a className="connectButton" href="/api/gmail/connect">Connect Gmail</a>
+            )}
+            <p className="setupNote">{gmailSetupNote}</p>
+          </aside>
 
           <section id="followups" className="dashboardPanel followupPanel">
             <p className="dashboardEyebrow">Follow-up Radar</p>
@@ -644,6 +638,22 @@ export default async function DashboardPage({
             )}
           </section>
 
+          <section className="dashboardPanel usagePanel">
+            <div className="panelHeader compact">
+              <div>
+                <p className="dashboardEyebrow">Usage</p>
+                <h2>Today</h2>
+              </div>
+            </div>
+            <div className="dashboardMetrics">
+              <div><span>Priority actions</span><strong>{headlinePriorityCount}</strong></div>
+              <div><span>New today</span><strong>{syncAllowance ? `${syncAllowance.dailySyncUsed}/${syncAllowance.dailySyncLimit}` : syncedMessages.length}</strong></div>
+              <div><span>Ignored noise</span><strong>{dailyDigest.ignoredCount}</strong></div>
+              <div><span>Time saved</span><strong>{hasSyncedMessages ? "2.5h" : "0h"}</strong></div>
+        </div>
+
+          </section>
+          </aside>
           <section id="digest" className="dashboardPanel digestPanel">
             <p className="dashboardEyebrow">Daily Digest</p>
             <h2>{dailyDigest.headline}</h2>
@@ -687,6 +697,7 @@ export default async function DashboardPage({
     </main>
   );
 }
+
 
 
 
