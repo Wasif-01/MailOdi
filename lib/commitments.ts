@@ -163,6 +163,7 @@ function inferTitle(text: string, subject: string | null) {
   if (includesAny(text, ["contract", "agreement", "signed copy", "signature"])) return "Send signed contract";
   if (includesAny(text, ["document", "documents", "docs", "file", "files"])) return "Send requested documents";
   if (includesAny(text, ["availability", "available", "schedule", "meeting time"])) return "Share availability";
+  if (includesAny(text, ["book", "books", "library"])) return "Return book";
   if (includesAny(text, ["payment", "pay", "receipt"])) return "Check payment request";
   if (includesAny(text, ["reply", "respond", "confirm"])) return "Reply and confirm";
 
@@ -220,7 +221,18 @@ export function detectCommitmentFromMessage(message: GmailMessage | SavedGmailMe
     "reply with",
     "confirm",
     "need you to",
+    "you need to",
+    "you have to",
+    "have to give",
+    "have to return",
     "request you to",
+    "give me",
+    "give my",
+    "give back",
+    "return my",
+    "return the",
+    "bring my",
+    "bring the",
   ];
   const waitingTerms = [
     "i will send",
@@ -371,5 +383,7 @@ export async function updateCommitmentStatus(userId: number, commitmentId: numbe
 
   return commitment ?? null;
 }
+
+
 
 

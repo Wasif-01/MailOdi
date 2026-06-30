@@ -4754,3 +4754,105 @@ h1,
   }
 }
 
+
+/* Production polish: keep dashboard action blocks inside their cards */
+.priorityActions,
+.latestMeta,
+.replyDraft,
+.replyDraftBlocked,
+.replyDraftBox,
+.messageFeedbackActions {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.priorityActions > button,
+.priorityActions .messageStateActions button,
+.priorityActions .replyDraftToggle,
+.priorityActions .replyDraftBlockedToggle,
+.latestMeta .replyDraftToggle,
+.latestMeta .replyDraftBlockedToggle,
+.messageFeedbackActions button {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.replyDraftToggle,
+.replyDraftBlockedToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+.replyDraftToggle > span:last-child,
+.replyDraftBlockedToggle > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.replyDraftBadge {
+  flex: 0 0 auto;
+}
+
+.replyDraftBox,
+.latestMeta .replyDraftBox,
+.priorityActions .replyDraftBox {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.replyDraftBox textarea {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.replyDraftActions {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.replyDraftActions button,
+.replyDraftActions a {
+  min-width: 0;
+}
+
+.latestCard {
+  min-width: 0;
+}
+
+.latestCard > div:first-child,
+.priorityCard > div:first-child {
+  min-width: 0;
+}
+
+.messageFeedbackActions {
+  overflow: hidden;
+}
+
+.messageFeedbackActions button {
+  white-space: nowrap;
+}
+
+@media (min-width: 721px) {
+  .latestCard {
+    grid-template-columns: minmax(0, 1fr) minmax(190px, 240px);
+  }
+
+  .latestMeta {
+    width: 100%;
+    max-width: 240px;
+  }
+}
+
+@media (max-width: 720px) {
+  .latestMeta,
+  .priorityActions {
+    max-width: 100%;
+  }
+}

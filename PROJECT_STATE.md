@@ -366,3 +366,9 @@ Nice to have:
 11. Add LLM-backed intelligence engine. Complexity: high.
 12. Revisit notifications after sync reliability is stable. Complexity: high.
 
+
+## Update Log - 2026-06-30
+
+- Protected /commitments at the proxy layer in the previous hardening pass.
+- Expanded Commitment v0 detection to catch casual request language such as "you have to", "give my", "return my", "bring my", and book-return deadlines like "book return by tomorrow".
+- Added dashboard CSS guardrails so feedback buttons, no-reply pills, and open reply draft boxes stay inside priority/latest-arrival cards.

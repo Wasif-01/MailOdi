@@ -308,3 +308,8 @@ Status: implemented with query-key auth.
 Purpose: view synced app users.
 
 Status: implemented with query-key auth.
+
+## Update Log - 2026-06-30
+
+- No API route contract changes in this pass.
+- /api/gmail/sync behavior improved indirectly because commitment detection now recognizes more casual request phrases during sync.

@@ -245,3 +245,8 @@ Suggested future schema additions:
 - `team_members`: team membership and roles
 - `connected_calendars`: calendar OAuth state
 - `audit_logs`: sensitive account/token/admin events
+
+## Update Log - 2026-06-30
+
+- No database schema changes in this pass.
+- Commitment detection behavior changed in application logic only; it still writes to the existing commitments table.

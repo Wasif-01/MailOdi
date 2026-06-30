@@ -186,3 +186,16 @@ Last updated: 2026-06-30
 7. Add admin roles.
 8. Start subscription schema and entitlement checks.
 
+
+## Update Log - 2026-06-30
+
+Completed in this pass:
+
+- Improved Commitment v0 phrase coverage for casual personal/student tasks such as returning books by a deadline.
+- Fixed dashboard action-block overflow for feedback, no-reply, and reply-draft controls.
+
+Still remaining:
+
+- Commitment v1 with editable commitments, completion detection, and stronger extraction.
+- Reliable background jobs/watch renewal.
+- Real AI model integration.
