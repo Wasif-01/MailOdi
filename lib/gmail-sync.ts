@@ -1,4 +1,5 @@
 ﻿import { decryptSecret, encryptSecret } from "./crypto";
+import { upsertCommitmentsFromMessages } from "./commitments";
 import { upsertGmailMessages, type GmailMessageInput } from "./gmail-messages";
 import {
   markInboxSynced,
@@ -252,6 +253,7 @@ export async function syncGmailConnection({
   });
 
   const savedMessages = await upsertGmailMessages(messageInputs);
+  await upsertCommitmentsFromMessages(savedMessages);
   const newArrivalMessages = savedMessages.filter((message) => {
     if (!message.was_new) {
       return false;
@@ -280,6 +282,9 @@ export async function syncGmailConnection({
     limitReached: false,
   };
 }
+
+
+
 
 
 

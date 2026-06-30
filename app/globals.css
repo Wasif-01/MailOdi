@@ -1,4 +1,4 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 :root {
   --ink: #0f0f0f;
@@ -4522,3 +4522,235 @@ h1,
   content: "\2713";
   margin-right: 5px;
 }
+/* Commitments v0 */
+.commitmentWidget {
+  margin-top: 16px;
+  border-top: 1px solid var(--rule);
+  padding-top: 16px;
+}
+
+.commitmentWidgetHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.commitmentWidgetHeader .dashboardEyebrow {
+  margin-bottom: 4px;
+}
+
+.commitmentWidgetHeader strong {
+  display: block;
+  font-family: var(--font-syne), Arial, Helvetica, sans-serif;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.commitmentWidgetHeader > span,
+.commitmentKind {
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #b45309;
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.7px;
+  padding: 6px 8px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.commitmentMiniList,
+.commitmentList {
+  display: grid;
+  gap: 10px;
+}
+
+.commitmentMiniItem {
+  display: grid;
+  gap: 3px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: #fff;
+  padding: 11px 12px;
+  text-decoration: none;
+}
+
+.commitmentMiniItem:hover {
+  border-color: rgba(37, 99, 235, 0.32);
+  background: #eff6ff;
+}
+
+.commitmentMiniItem span {
+  color: var(--accent);
+  font-family: var(--font-mono), monospace;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.commitmentMiniItem strong {
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.commitmentMiniItem small,
+.commitmentMeta span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.commitmentsPage .dashboardMain {
+  max-width: 1180px;
+}
+
+.commitmentsHero h1,
+.commitmentEmpty h2 {
+  max-width: 13ch;
+}
+
+.commitmentHeroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.commitmentHeroActions .connectButton {
+  width: auto;
+  min-width: 160px;
+  margin-top: 0;
+  text-decoration: none;
+}
+
+.commitmentMetrics {
+  margin-bottom: 18px;
+}
+
+.commitmentSections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px;
+}
+
+.commitmentSection {
+  align-self: start;
+}
+
+.commitmentCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px;
+  gap: 18px;
+  align-items: start;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: #fff;
+  padding: 16px;
+}
+
+.commitmentKind {
+  display: inline-flex;
+  width: fit-content;
+  margin-bottom: 10px;
+}
+
+.commitmentKind.waiting {
+  background: #dbeafe;
+  color: var(--signal);
+}
+
+.commitmentCard h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-syne), Arial, Helvetica, sans-serif;
+  font-size: 22px;
+  line-height: 1.08;
+}
+
+.commitmentCard p,
+.commitmentEmpty p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.commitmentMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.commitmentMeta span {
+  border-radius: 999px;
+  background: #f8fafc;
+  padding: 6px 8px;
+}
+
+.commitmentActions {
+  display: grid;
+  gap: 8px;
+}
+
+.commitmentActions button {
+  min-height: 38px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.commitmentActions button:first-of-type {
+  border-color: transparent;
+  background: #0f172a;
+  color: #fff;
+}
+
+.commitmentActions button:hover {
+  transform: translateY(-1px);
+}
+
+.commitmentEmpty {
+  max-width: 680px;
+}
+
+.commitmentEmpty .connectButton {
+  width: fit-content;
+  text-decoration: none;
+}
+
+@media (max-width: 980px) {
+  .commitmentSections {
+    grid-template-columns: 1fr;
+  }
+
+  .commitmentCard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .commitmentActions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .commitmentHeroActions .connectButton,
+  .commitmentActions {
+    width: 100%;
+  }
+
+  .commitmentActions {
+    grid-template-columns: 1fr;
+  }
+}
+

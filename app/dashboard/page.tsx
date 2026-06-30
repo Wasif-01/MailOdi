@@ -1,11 +1,19 @@
-import { UserButton } from "@clerk/nextjs";
+﻿import { UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 import { DashboardAutoRefresh } from "./auto-refresh";
 import { ReplyDraft, ReplyDraftBlockReason } from "./reply-draft";
+import { getCommitmentSummary, type CommitmentSummary } from "@/lib/commitments";
 import { createDailyDigest } from "@/lib/digest";
 import { countResolvedGmailMessages, getLatestGmailMessages, getRecentGmailMessages, type GmailMessage } from "@/lib/gmail-messages";
 import { getInboxConnection } from "@/lib/inboxes";
 import { getCurrentMailodiUser, getPlanLabel, getSyncAllowance } from "@/lib/users";
+
+const emptyCommitmentSummary: CommitmentSummary = {
+  myCommitments: [],
+  waitingOnOthers: [],
+  openCount: 0,
+  dueSoonCount: 0,
+};
 
 type SearchParams = Promise<{
   gmail?: string;
@@ -281,14 +289,15 @@ export default async function DashboardPage({
   const user = await getCurrentMailodiUser();
   const showResolved = params.view === "resolved";
   const messageVisibility = showResolved ? "resolved" : "active";
-  const [inboxConnection, syncedMessages, latestMessages, resolvedCount] = user
+  const [inboxConnection, syncedMessages, latestMessages, resolvedCount, commitmentSummary] = user
     ? await Promise.all([
         getInboxConnection(user.id),
         getRecentGmailMessages(user.id, 10, messageVisibility),
         getLatestGmailMessages(user.id, 5, messageVisibility),
         countResolvedGmailMessages(user.id),
+        getCommitmentSummary(user.id),
       ])
-    : [null, [], [], 0];
+    : [null, [], [], 0, emptyCommitmentSummary];
   const dailyDigest = createDailyDigest(syncedMessages);
   const syncAllowance = user ? getSyncAllowance(user) : null;
   const planLabel = syncAllowance ? getPlanLabel(syncAllowance.plan) : "Free";
@@ -344,6 +353,7 @@ export default async function DashboardPage({
         <nav className="dashboardNav" aria-label="Dashboard navigation">
           <a href="#priorities" className="active">Priorities</a>
           <a href="#followups">Follow-ups</a>
+          <Link href="/commitments">Commitments</Link>
           <a href="#digest">Daily Digest</a>
           <Link href="/profile">Profile</Link>
           <Link href="/settings">Settings</Link>
@@ -360,6 +370,7 @@ export default async function DashboardPage({
           <nav aria-label="Mobile dashboard navigation">
             <a href="#priorities">Priorities</a>
             <a href="#followups">Follow-ups</a>
+            <Link href="/commitments">Commitments</Link>
             <a href="#digest">Daily Digest</a>
             <Link href="/profile">Profile</Link>
             <Link href="/settings">Settings</Link>
@@ -537,6 +548,29 @@ export default async function DashboardPage({
               <a className="connectButton" href="/api/gmail/connect">Connect Gmail</a>
             )}
             <p className="setupNote">{gmailSetupNote}</p>
+            <div className="commitmentWidget">
+              <div className="commitmentWidgetHeader">
+                <div>
+                  <p className="dashboardEyebrow">Commitments</p>
+                  <strong>{commitmentSummary.openCount > 0 ? `${commitmentSummary.openCount} active` : "No open items"}</strong>
+                </div>
+                <span>{commitmentSummary.dueSoonCount} due soon</span>
+              </div>
+              {commitmentSummary.openCount > 0 ? (
+                <div className="commitmentMiniList">
+                  {[...commitmentSummary.myCommitments, ...commitmentSummary.waitingOnOthers].slice(0, 4).map((commitment) => (
+                    <Link className="commitmentMiniItem" href="/commitments" key={commitment.id}>
+                      <span>{commitment.kind === "waiting_on_other" ? "Waiting" : "You owe"}</span>
+                      <strong>{commitment.title}</strong>
+                      <small>{commitment.counterparty ?? "Unknown sender"}</small>
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <p className="setupNote">New requests like "send proposal by Friday" will appear here after Gmail sync.</p>
+              )}
+              <Link className="connectButton subtle" href="/commitments">Open commitments</Link>
+            </div>
           </aside>
 
           {latestMessages.length > 0 ? (
@@ -650,3 +684,9 @@ export default async function DashboardPage({
     </main>
   );
 }
+
+
+
+
+
+
