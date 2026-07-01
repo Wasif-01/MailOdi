@@ -416,3 +416,7 @@ not_important from "Not important" to "Ignore" so the button and saved-feedback 
 - Gmail backend sync now prefers Gmail history deltas when a `gmail_history_id` cursor exists, so Pub/Sub/cron/user-triggered syncs fetch only newly added inbox messages before saving them to Neon.
 - `/api/gmail/push` remains the server-side Pub/Sub entrypoint and continues processing outside the dashboard request path.
 - Applied command-center visual polish inspired by the provided HTML reference: wider desktop sidebar, warmer SaaS surface, stronger priority panel, and live Neon status pill.
+
+## Update Log - 2026-07-01 Dashboard Reference Redesign
+- Reworked the dashboard loading skeleton to mirror the provided command-center HTML reference: sidebar, header badges, stats strip, safety banners, priority inbox column, and right rail.
+- Added a final dashboard visual layer inspired by the reference HTML with warm background, wider sidebar, stats-strip usage card, main AI Priority Inbox, and secondary digest/latest/follow-up/commitment rail.
