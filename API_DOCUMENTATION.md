@@ -330,3 +330,9 @@ not_important feedback value remains unchanged internally; only the user-facing 
 
 ## Update Log - 2026-06-30 Dashboard Spacious Grid
 - No API changes. Dashboard data sources and route contracts are unchanged.
+
+## Update Log - 2026-06-30 Attention-First Dashboard Layout
+- No API changes. Dashboard cards continue using the same existing server-side data sources.
+
+## Update Log - 2026-07-01 Dashboard Performance Guardrails
+- No API contract changes. Dashboard auto-refresh no longer calls `/api/gmail/live`; explicit Gmail sync routes remain available for user-triggered or background sync flows.

@@ -264,3 +264,9 @@ Suggested future schema additions:
 
 ## Update Log - 2026-06-30 Dashboard Spacious Grid
 - No database schema changes. This update only changed dashboard layout structure and CSS.
+
+## Update Log - 2026-06-30 Attention-First Dashboard Layout
+- No schema changes. This update changed dashboard layout/order and UI presentation only.
+
+## Update Log - 2026-07-01 Dashboard Performance Guardrails
+- No schema changes. Added read-only cached helper functions that query existing tables without running setup DDL during dashboard load.

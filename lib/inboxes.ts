@@ -371,3 +371,15 @@ export async function disconnectInboxConnection(userId: number, provider = "gmai
 
   return connection ?? null;
 }
+export async function getCachedInboxConnection(userId: number, provider = "gmail") {
+  const sql = getSql();
+
+  const [connection] = (await sql`
+    SELECT id, user_id, provider, provider_account_email, status, scopes, access_token_encrypted, refresh_token_encrypted, token_expires_at, last_sync_at, gmail_history_id, gmail_watch_expires_at, created_at, updated_at
+    FROM inbox_connections
+    WHERE user_id = ${userId} AND provider = ${provider}
+    LIMIT 1
+  `) as InboxConnection[];
+
+  return connection ?? null;
+}

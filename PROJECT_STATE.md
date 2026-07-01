@@ -397,3 +397,14 @@ not_important from "Not important" to "Ignore" so the button and saved-feedback 
 - Top dashboard row now places Daily Digest and Commitments side by side at 6 columns each.
 - Second row now places Latest Arrivals across 8 columns and a right-side stack for Production path, Follow-up Radar, and Usage across 4 columns.
 - AI Priority Inbox remains full-width below the dashboard overview so business logic and message actions are unchanged.
+
+## Update Log - 2026-06-30 Attention-First Dashboard Layout
+- Reordered dashboard cards around the user's decision flow: Usage Today, AI Priority Inbox, Latest Arrivals, Commitments, Follow-Up Radar, Relationships at Risk, and Daily Digest.
+- Added a separate Relationships at Risk card using existing follow-up data, while keeping Gmail sync, scoring, feedback, reviewed/removed state, and message actions unchanged.
+- Added final 12-column placement rules: Usage 4 + Priority 8, Latest 7 + Commitments 5, Follow-Up 6 + Relationships 6, Daily Digest full width.
+
+## Update Log - 2026-07-01 Dashboard Performance Guardrails
+- Dashboard now uses read-only cached database helpers for initial load instead of table-setup helpers, Gmail sync, or AI rescoring.
+- Each dashboard data source is wrapped with a fallback so one failing card can degrade without crashing the whole dashboard.
+- Dashboard auto-refresh now performs a lightweight route refresh instead of calling the live Gmail sync route during normal viewing.
+- Added dashboard skeleton loading UI and a route error boundary.

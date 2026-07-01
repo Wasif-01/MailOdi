@@ -2,10 +2,10 @@
 import Link from "next/link";
 import { DashboardAutoRefresh } from "./auto-refresh";
 import { ReplyDraft, ReplyDraftBlockReason } from "./reply-draft";
-import { getCommitmentSummary, type CommitmentSummary } from "@/lib/commitments";
+import { getCachedCommitmentSummary, type CommitmentSummary } from "@/lib/commitments";
 import { createDailyDigest } from "@/lib/digest";
-import { countResolvedGmailMessages, getLatestGmailMessages, getRecentGmailMessages, type GmailMessage } from "@/lib/gmail-messages";
-import { getInboxConnection } from "@/lib/inboxes";
+import { countCachedResolvedGmailMessages, getCachedLatestGmailMessages, getCachedRecentGmailMessages, type GmailMessage } from "@/lib/gmail-messages";
+import { getCachedInboxConnection } from "@/lib/inboxes";
 import { getCurrentMailodiUser, getPlanLabel, getSyncAllowance } from "@/lib/users";
 
 const emptyCommitmentSummary: CommitmentSummary = {
@@ -26,6 +26,20 @@ type SearchParams = Promise<{
   feedbackId?: string;
 }>;
 
+type DashboardRead<T> = {
+  value: T;
+  failed: boolean;
+  label: string;
+};
+
+async function readDashboardValue<T>(label: string, load: () => Promise<T>, fallback: T): Promise<DashboardRead<T>> {
+  try {
+    return { value: await load(), failed: false, label };
+  } catch (error) {
+    console.warn(`Mailodi dashboard cached read failed: ${label}`, error);
+    return { value: fallback, failed: true, label };
+  }
+}
 function getGmailNotice(gmail?: string, detail?: string, newCount?: string) {
   if (gmail === "missing-google-client-id") {
     return "Gmail setup route is ready. Add GOOGLE_CLIENT_ID before real OAuth starts.";
@@ -289,15 +303,29 @@ export default async function DashboardPage({
   const user = await getCurrentMailodiUser();
   const showResolved = params.view === "resolved";
   const messageVisibility = showResolved ? "resolved" : "active";
-  const [inboxConnection, syncedMessages, latestMessages, resolvedCount, commitmentSummary] = user
+  const [inboxConnectionRead, syncedMessagesRead, latestMessagesRead, resolvedCountRead, commitmentSummaryRead] = user
     ? await Promise.all([
-        getInboxConnection(user.id),
-        getRecentGmailMessages(user.id, 10, messageVisibility),
-        getLatestGmailMessages(user.id, 5, messageVisibility),
-        countResolvedGmailMessages(user.id),
-        getCommitmentSummary(user.id),
+        readDashboardValue("Gmail connection", () => getCachedInboxConnection(user.id), null),
+        readDashboardValue("Priority inbox", () => getCachedRecentGmailMessages(user.id, 10, messageVisibility), [] as GmailMessage[]),
+        readDashboardValue("Latest arrivals", () => getCachedLatestGmailMessages(user.id, 5, messageVisibility), [] as GmailMessage[]),
+        readDashboardValue("Removed email count", () => countCachedResolvedGmailMessages(user.id), 0),
+        readDashboardValue("Commitments", () => getCachedCommitmentSummary(user.id), emptyCommitmentSummary),
       ])
-    : [null, [], [], 0, emptyCommitmentSummary];
+    : [
+        { value: null, failed: false, label: "Gmail connection" },
+        { value: [] as GmailMessage[], failed: false, label: "Priority inbox" },
+        { value: [] as GmailMessage[], failed: false, label: "Latest arrivals" },
+        { value: 0, failed: false, label: "Removed email count" },
+        { value: emptyCommitmentSummary, failed: false, label: "Commitments" },
+      ];
+  const dashboardReadErrors = [inboxConnectionRead, syncedMessagesRead, latestMessagesRead, resolvedCountRead, commitmentSummaryRead]
+    .filter((read) => read.failed)
+    .map((read) => read.label);
+  const inboxConnection = inboxConnectionRead.value;
+  const syncedMessages = syncedMessagesRead.value;
+  const latestMessages = latestMessagesRead.value;
+  const resolvedCount = resolvedCountRead.value;
+  const commitmentSummary = commitmentSummaryRead.value;
   const dailyDigest = createDailyDigest(syncedMessages);
   const syncAllowance = user ? getSyncAllowance(user) : null;
   const planLabel = syncAllowance ? getPlanLabel(syncAllowance.plan) : "Free";
@@ -395,6 +423,11 @@ export default async function DashboardPage({
         </header>
 
         {gmailNotice || stateNotice ? <div className="dashboardNotice">{gmailNotice ?? stateNotice}</div> : null}
+        {dashboardReadErrors.length > 0 ? (
+          <div className="dashboardNotice warning">
+            Some dashboard cards could not load cached data yet: {dashboardReadErrors.join(", ")}. Other cards are still available.
+          </div>
+        ) : null}
 
         {!hasInboxHistory ? (
           <section className="onboardingPanel" aria-label="Mailodi onboarding checklist">
@@ -431,6 +464,35 @@ export default async function DashboardPage({
         </section>
 
         <div className="dashboardGrid">
+          <section className="dashboardPanel usagePanel">
+            <div className="panelHeader compact">
+              <div>
+                <p className="dashboardEyebrow">Usage</p>
+                <h2>Today</h2>
+              </div>
+              <span className={`gmailStatus ${gmailStatus}`}>{gmailStatus.replace("_", " ")}</span>
+            </div>
+            <div className="dashboardMetrics">
+              <div><span>Priority actions</span><strong>{headlinePriorityCount}</strong></div>
+              <div><span>New today</span><strong>{syncAllowance ? `${syncAllowance.dailySyncUsed}/${syncAllowance.dailySyncLimit}` : syncedMessages.length}</strong></div>
+              <div><span>Ignored noise</span><strong>{dailyDigest.ignoredCount}</strong></div>
+              <div><span>Time saved</span><strong>{hasSyncedMessages ? "2.5h" : "0h"}</strong></div>
+            </div>
+            <div className="usageActions">
+              {gmailStatus === "connected" ? (
+                <>
+                  <a className="connectButton" href="/api/gmail/sync">Check new Gmail</a>
+                  <a className="connectButton secondary" href="/api/gmail/watch">
+                    {watchActive ? "Renew background watch" : "Start background watch"}
+                  </a>
+                </>
+              ) : (
+                <a className="connectButton" href="/api/gmail/connect">Connect Gmail</a>
+              )}
+            </div>
+            <p className="setupNote">{gmailSetupNote}</p>
+          </section>
+
           <section id="priorities" className={`dashboardPanel priorityPanel ${hasSyncedMessages ? "" : "isEmpty"}`}>
             <div className="panelHeader">
               <div>
@@ -513,32 +575,6 @@ export default async function DashboardPage({
             )}
           </section>
 
-          <aside className="dashboardPanel commitmentPanel">
-            <div className="commitmentWidget">
-              <div className="commitmentWidgetHeader">
-                <div>
-                  <p className="dashboardEyebrow">Commitments</p>
-                  <strong>{commitmentSummary.openCount > 0 ? `${commitmentSummary.openCount} active` : "No open items"}</strong>
-                </div>
-                <span>{commitmentSummary.dueSoonCount} due soon</span>
-              </div>
-              {commitmentSummary.openCount > 0 ? (
-                <div className="commitmentMiniList">
-                  {[...commitmentSummary.myCommitments, ...commitmentSummary.waitingOnOthers].slice(0, 4).map((commitment) => (
-                    <Link className="commitmentMiniItem" href="/commitments" key={commitment.id}>
-                      <span>{commitment.kind === "waiting_on_other" ? "Waiting" : "You owe"}</span>
-                      <strong>{commitment.title}</strong>
-                      <small>{commitment.counterparty ?? "Unknown sender"}</small>
-                    </Link>
-                  ))}
-                </div>
-              ) : (
-                <p className="setupNote">New requests like "send proposal by Friday" will appear here after Gmail sync.</p>
-              )}
-              <Link className="connectButton subtle" href="/commitments">Open commitments</Link>
-            </div>
-          </aside>
-
           {latestMessages.length > 0 ? (
             <section className="dashboardPanel latestPanel">
               <div className="panelHeader compact">
@@ -573,40 +609,50 @@ export default async function DashboardPage({
             </section>
           ) : null}
 
-          <aside className="dashboardSideStack">
-          <aside id="settings" className="dashboardPanel setupPanel">
-            <div className="panelHeader compact">
-              <div>
-                <p className="dashboardEyebrow">Setup</p>
-                <h2>Production path</h2>
-              </div>
-              <span className={`gmailStatus ${gmailStatus}`}>{gmailStatus.replace("_", " ")}</span>
-            </div>
-            <div className="setupList">
-              {setupSteps.map(([label, status]) => (
-                <div key={label}>
-                  <span>{label}</span>
-                  <strong>{status}</strong>
+          <aside className="dashboardPanel commitmentPanel">
+            <div className="commitmentWidget">
+              <div className="commitmentWidgetHeader">
+                <div>
+                  <p className="dashboardEyebrow">Commitments</p>
+                  <strong>{commitmentSummary.openCount > 0 ? `${commitmentSummary.openCount} active` : "No open items"}</strong>
                 </div>
-              ))}
+                <span>{commitmentSummary.dueSoonCount} due soon</span>
+              </div>
+              {commitmentSummary.openCount > 0 ? (
+                <div className="commitmentMiniList">
+                  {[...commitmentSummary.myCommitments, ...commitmentSummary.waitingOnOthers].slice(0, 4).map((commitment) => (
+                    <Link className="commitmentMiniItem" href="/commitments" key={commitment.id}>
+                      <span>{commitment.kind === "waiting_on_other" ? "Waiting" : "You owe"}</span>
+                      <strong>{commitment.title}</strong>
+                      <small>{commitment.counterparty ?? "Unknown sender"}</small>
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <p className="setupNote">New requests like "send proposal by Friday" will appear here after Gmail sync.</p>
+              )}
+              <Link className="connectButton subtle" href="/commitments">Open commitments</Link>
             </div>
-            {gmailStatus === "connected" ? (
-              <>
-                <a className="connectButton" href="/api/gmail/sync">Check new Gmail</a>
-                <a className="connectButton secondary" href="/api/gmail/watch">
-                  {watchActive ? "Renew background watch" : "Start background watch"}
-                </a>
-                <a className="connectButton subtle" href="/api/gmail/rescore">Rescore inbox</a>
-              </>
-            ) : (
-              <a className="connectButton" href="/api/gmail/connect">Connect Gmail</a>
-            )}
-            <p className="setupNote">{gmailSetupNote}</p>
           </aside>
 
           <section id="followups" className="dashboardPanel followupPanel">
             <p className="dashboardEyebrow">Follow-up Radar</p>
-            <h2>{hasSyncedMessages ? "Relationships at risk" : "How Mailodi works"}</h2>
+            <h2>{dailyDigest.followUpCount > 0 ? `${dailyDigest.followUpCount} follow-ups detected` : "No follow-ups due"}</h2>
+            <p>{dailyDigest.followUpCount > 0 ? "Mailodi found relationship threads that may need a response or a nudge." : "No relationship follow-up risk was found in the latest sync."}</p>
+            <div className="digestSummaryGrid">
+              <div><span>Follow-ups</span><strong>{dailyDigest.followUpCount}</strong></div>
+              <div><span>Urgent</span><strong>{dailyDigest.urgentCount}</strong></div>
+              <div><span>Ignored</span><strong>{dailyDigest.ignoredCount}</strong></div>
+            </div>
+            <div className="digestActionBox">
+              <span>Next best action</span>
+              <strong>{dailyDigest.nextAction}</strong>
+            </div>
+          </section>
+
+          <section className="dashboardPanel relationshipPanel">
+            <p className="dashboardEyebrow">Relationships at Risk</p>
+            <h2>{hasSyncedMessages ? "People to check" : "How Mailodi works"}</h2>
             {hasSyncedMessages ? (
               <div className="followupRows">
                 {dailyDigest.followUps.length > 0 ? dailyDigest.followUps.map((item, index) => (
@@ -622,7 +668,7 @@ export default async function DashboardPage({
                   <div className="followupRow emptyFollowupRow">
                     <span className="followupIndex">OK</span>
                     <div>
-                      <strong>No follow-ups due</strong>
+                      <strong>No relationships at risk</strong>
                       <small>Mailodi did not find relationship risk in the latest sync.</small>
                     </div>
                     <b>Clear</b>
@@ -638,22 +684,6 @@ export default async function DashboardPage({
             )}
           </section>
 
-          <section className="dashboardPanel usagePanel">
-            <div className="panelHeader compact">
-              <div>
-                <p className="dashboardEyebrow">Usage</p>
-                <h2>Today</h2>
-              </div>
-            </div>
-            <div className="dashboardMetrics">
-              <div><span>Priority actions</span><strong>{headlinePriorityCount}</strong></div>
-              <div><span>New today</span><strong>{syncAllowance ? `${syncAllowance.dailySyncUsed}/${syncAllowance.dailySyncLimit}` : syncedMessages.length}</strong></div>
-              <div><span>Ignored noise</span><strong>{dailyDigest.ignoredCount}</strong></div>
-              <div><span>Time saved</span><strong>{hasSyncedMessages ? "2.5h" : "0h"}</strong></div>
-        </div>
-
-          </section>
-          </aside>
           <section id="digest" className="dashboardPanel digestPanel">
             <p className="dashboardEyebrow">Daily Digest</p>
             <h2>{dailyDigest.headline}</h2>
@@ -697,6 +727,10 @@ export default async function DashboardPage({
     </main>
   );
 }
+
+
+
+
 
 
 

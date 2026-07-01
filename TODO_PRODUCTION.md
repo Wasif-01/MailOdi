@@ -222,3 +222,11 @@ not_important feedback option to "Ignore" for better fit and familiarity.
 ## Update Log - 2026-06-30 Dashboard Spacious Grid
 - Completed: switched dashboard to a spacious 12-column SaaS layout with Daily Digest, Commitments, Latest Arrivals, Production path, Follow-up Radar, and Usage placed in balanced sections.
 - Remaining: live visual QA after Vercel deployment, then continue production work on real AI, notifications, billing, OAuth verification, monitoring, security hardening, and durable background jobs.
+
+## Update Log - 2026-06-30 Attention-First Dashboard Layout
+- Completed: reorganized the dashboard around immediate user attention with a 12-column desktop layout and mobile priority order.
+- Remaining: live deployment QA, real AI model integration, commitment intelligence v1, notifications, billing, OAuth verification, monitoring, security hardening, and durable background jobs.
+
+## Update Log - 2026-07-01 Dashboard Performance Guardrails
+- Completed: cached dashboard reads, per-source fallbacks, skeleton loader, route error boundary, and lightweight dashboard refresh behavior.
+- Remaining: durable queue/background worker for Gmail push processing, real observability, cache invalidation strategy, and production monitoring.

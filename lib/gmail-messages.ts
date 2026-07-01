@@ -387,3 +387,95 @@ export async function rescoreStoredGmailMessages(user: MailodiUser, limit = 50) 
 
   return messages.length;
 }
+
+async function queryRecentGmailMessages(userId: number, limit = 10, visibility: GmailMessageVisibility = "active") {
+  const sql = getSql();
+
+  if (visibility === "resolved") {
+    return (await sql`
+      SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+      FROM gmail_messages
+      WHERE user_id = ${userId}
+        AND resolved_at IS NOT NULL
+      ORDER BY resolved_at DESC, COALESCE(priority_score, 0) DESC, COALESCE(received_at, internal_date, created_at) DESC
+      LIMIT ${limit}
+    `) as GmailMessage[];
+  }
+
+  if (visibility === "all") {
+    return (await sql`
+      SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+      FROM gmail_messages
+      WHERE user_id = ${userId}
+      ORDER BY COALESCE(priority_score, 0) DESC, COALESCE(received_at, internal_date, created_at) DESC
+      LIMIT ${limit}
+    `) as GmailMessage[];
+  }
+
+  return (await sql`
+    SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+    FROM gmail_messages
+    WHERE user_id = ${userId}
+      AND resolved_at IS NULL
+    ORDER BY COALESCE(priority_score, 0) DESC, COALESCE(received_at, internal_date, created_at) DESC
+    LIMIT ${limit}
+  `) as GmailMessage[];
+}
+
+async function queryLatestGmailMessages(userId: number, limit = 5, visibility: GmailMessageVisibility = "active") {
+  const sql = getSql();
+
+  if (visibility === "resolved") {
+    return (await sql`
+      SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+      FROM gmail_messages
+      WHERE user_id = ${userId}
+        AND resolved_at IS NOT NULL
+      ORDER BY resolved_at DESC, COALESCE(received_at, internal_date, created_at) DESC, id DESC
+      LIMIT ${limit}
+    `) as GmailMessage[];
+  }
+
+  if (visibility === "all") {
+    return (await sql`
+      SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+      FROM gmail_messages
+      WHERE user_id = ${userId}
+      ORDER BY COALESCE(received_at, internal_date, created_at) DESC, id DESC
+      LIMIT ${limit}
+    `) as GmailMessage[];
+  }
+
+  return (await sql`
+    SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+    FROM gmail_messages
+    WHERE user_id = ${userId}
+      AND resolved_at IS NULL
+    ORDER BY COALESCE(received_at, internal_date, created_at) DESC, id DESC
+    LIMIT ${limit}
+  `) as GmailMessage[];
+}
+
+async function queryResolvedGmailMessageCount(userId: number) {
+  const sql = getSql();
+  const [row] = (await sql`
+    SELECT COUNT(*)::INTEGER AS count
+    FROM gmail_messages
+    WHERE user_id = ${userId}
+      AND resolved_at IS NOT NULL
+  `) as Array<{ count: number }>;
+
+  return row?.count ?? 0;
+}
+
+export async function getCachedRecentGmailMessages(userId: number, limit = 10, visibility: GmailMessageVisibility = "active") {
+  return queryRecentGmailMessages(userId, limit, visibility);
+}
+
+export async function getCachedLatestGmailMessages(userId: number, limit = 5, visibility: GmailMessageVisibility = "active") {
+  return queryLatestGmailMessages(userId, limit, visibility);
+}
+
+export async function countCachedResolvedGmailMessages(userId: number) {
+  return queryResolvedGmailMessageCount(userId);
+}

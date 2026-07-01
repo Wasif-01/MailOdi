@@ -387,3 +387,33 @@ export async function updateCommitmentStatus(userId: number, commitmentId: numbe
 
 
 
+
+export async function getCachedCommitmentSummary(userId: number): Promise<CommitmentSummary> {
+  const sql = getSql();
+
+  const rows = (await sql`
+    SELECT id, user_id, gmail_message_id, kind, title, counterparty, due_date, status, confidence, source_subject, source_snippet, completed_at, created_at, updated_at
+    FROM commitments
+    WHERE user_id = ${userId}
+      AND status IN ('open', 'waiting')
+    ORDER BY due_date NULLS LAST, confidence DESC, created_at DESC
+    LIMIT 20
+  `) as Commitment[];
+
+  const myCommitments = rows.filter((commitment) => commitment.kind === "user_owes");
+  const waitingOnOthers = rows.filter((commitment) => commitment.kind === "waiting_on_other");
+  const now = new Date();
+  const nextTwoDays = addDays(now, 2).getTime();
+  const dueSoonCount = rows.filter((commitment) => {
+    if (!commitment.due_date) return false;
+    const due = new Date(commitment.due_date).getTime();
+    return due <= nextTwoDays;
+  }).length;
+
+  return {
+    myCommitments,
+    waitingOnOthers,
+    openCount: rows.length,
+    dueSoonCount,
+  };
+}
