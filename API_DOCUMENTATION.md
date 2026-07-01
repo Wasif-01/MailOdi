@@ -336,3 +336,21 @@ not_important feedback value remains unchanged internally; only the user-facing 
 
 ## Update Log - 2026-07-01 Dashboard Performance Guardrails
 - No API contract changes. Dashboard auto-refresh no longer calls `/api/gmail/live`; explicit Gmail sync routes remain available for user-triggered or background sync flows.
+
+## `GET /api/dashboard/updates`
+
+Auth: signed-in user required.
+
+Status: implemented.
+
+Purpose: lightweight dashboard polling endpoint. Reads cached MailOdi database rows only. Does not call Gmail API, run full sync, or rescore AI.
+
+Response body:
+- `ok`: boolean
+- `lastUpdated`: ISO timestamp based on cached message rows
+- `failedCards`: card labels that failed cached reads
+- `usage`: plan/activity summary
+- `priorityInbox`: cached Gmail priority rows
+- `latestArrivals`: cached Gmail latest rows
+- `commitments`: cached commitment summary
+- `digest`: derived digest from cached priority rows

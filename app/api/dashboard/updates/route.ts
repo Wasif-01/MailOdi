@@ -1,0 +1,92 @@
+﻿import { createDailyDigest } from "@/lib/digest";
+import { getCachedCommitmentSummary } from "@/lib/commitments";
+import { countCachedResolvedGmailMessages, getCachedLatestGmailMessages, getCachedRecentGmailMessages, type GmailMessage } from "@/lib/gmail-messages";
+import { getCachedInboxConnection } from "@/lib/inboxes";
+import { getCurrentMailodiUser, getPlanLabel, getSyncAllowance } from "@/lib/users";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+type DashboardRead<T> = {
+  value: T;
+  failed: boolean;
+  label: string;
+};
+
+async function readDashboardValue<T>(label: string, load: () => Promise<T>, fallback: T): Promise<DashboardRead<T>> {
+  try {
+    return { value: await load(), failed: false, label };
+  } catch (error) {
+    console.warn(`Mailodi dashboard update read failed: ${label}`, error);
+    return { value: fallback, failed: true, label };
+  }
+}
+
+function getLastUpdated(messages: Array<{ updated_at?: string | null; received_at?: string | null; created_at?: string | null }>) {
+  const timestamps = messages
+    .flatMap((message) => [message.updated_at, message.received_at, message.created_at])
+    .filter((value): value is string => Boolean(value))
+    .map((value) => new Date(value).getTime())
+    .filter((value) => Number.isFinite(value));
+
+  if (timestamps.length === 0) {
+    return new Date().toISOString();
+  }
+
+  return new Date(Math.max(...timestamps)).toISOString();
+}
+
+export async function GET() {
+  const user = await getCurrentMailodiUser();
+
+  if (!user) {
+    return Response.json({ ok: false, reason: "not-authenticated" }, { status: 401 });
+  }
+
+  const [connectionRead, priorityRead, latestRead, resolvedRead, commitmentRead] = await Promise.all([
+    readDashboardValue("Gmail connection", () => getCachedInboxConnection(user.id), null),
+    readDashboardValue("Priority inbox", () => getCachedRecentGmailMessages(user.id, 10, "active"), [] as GmailMessage[]),
+    readDashboardValue("Latest arrivals", () => getCachedLatestGmailMessages(user.id, 5, "active"), [] as GmailMessage[]),
+    readDashboardValue("Removed email count", () => countCachedResolvedGmailMessages(user.id), 0),
+    readDashboardValue("Commitments", () => getCachedCommitmentSummary(user.id), {
+      myCommitments: [],
+      waitingOnOthers: [],
+      openCount: 0,
+      dueSoonCount: 0,
+    }),
+  ]);
+
+  const priorityInbox = priorityRead.value;
+  const latestArrivals = latestRead.value;
+  const digest = createDailyDigest(priorityInbox);
+  const syncAllowance = getSyncAllowance(user);
+  const connection = connectionRead.value;
+  const failedCards = [connectionRead, priorityRead, latestRead, resolvedRead, commitmentRead]
+    .filter((read) => read.failed)
+    .map((read) => read.label);
+  const lastUpdated = getLastUpdated([...priorityInbox, ...latestArrivals]);
+
+  return Response.json({
+    ok: true,
+    lastUpdated,
+    failedCards,
+    usage: {
+      plan: syncAllowance.plan,
+      planLabel: getPlanLabel(syncAllowance.plan),
+      dailySyncLimit: syncAllowance.dailySyncLimit,
+      dailySyncUsed: syncAllowance.dailySyncUsed,
+      priorityActions: priorityInbox.filter((message) => (message.priority_score ?? 0) >= 55).length,
+      ignoredNoise: digest.ignoredCount,
+      resolvedCount: resolvedRead.value,
+      gmailStatus: connection?.status ?? "not_connected",
+      gmailAccount: connection?.provider_account_email ?? null,
+      watchActive: connection?.gmail_watch_expires_at
+        ? new Date(connection.gmail_watch_expires_at).getTime() > Date.now()
+        : false,
+    },
+    priorityInbox,
+    latestArrivals,
+    commitments: commitmentRead.value,
+    digest,
+  });
+}

@@ -3,6 +3,7 @@ import { upsertCommitmentsFromMessages } from "./commitments";
 import { upsertGmailMessages, type GmailMessageInput } from "./gmail-messages";
 import {
   markInboxSynced,
+  updateInboxHistoryId,
   updateInboxAccessToken,
   type InboxConnection,
 } from "./inboxes";
@@ -12,6 +13,18 @@ import { getSyncAllowance, recordSyncUsage, type MailodiUser } from "./users";
 
 type GmailListResponse = {
   messages?: Array<{ id: string; threadId: string }>;
+  resultSizeEstimate?: number;
+};
+
+type GmailHistoryResponse = {
+  history?: Array<{
+    id?: string;
+    messagesAdded?: Array<{
+      message?: { id?: string; threadId?: string; labelIds?: string[] };
+    }>;
+  }>;
+  historyId?: string;
+  nextPageToken?: string;
 };
 
 type GmailMessageResponse = {
@@ -189,6 +202,102 @@ async function fetchLatestGmailMessages(accessToken: string, maxResults: number)
   return messages.filter((message): message is GmailMessageResponse => Boolean(message));
 }
 
+async function fetchGmailMessagesByRefs(
+  accessToken: string,
+  messageRefs: Array<{ id: string; threadId?: string | null }>,
+) {
+  const messages = await Promise.all(
+    messageRefs.map(async (messageRef) => {
+      const messageUrl = new URL(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${messageRef.id}`);
+      messageUrl.searchParams.set("format", "metadata");
+      messageUrl.searchParams.append("metadataHeaders", "Subject");
+      messageUrl.searchParams.append("metadataHeaders", "From");
+      messageUrl.searchParams.append("metadataHeaders", "Date");
+      messageUrl.searchParams.append("metadataHeaders", "Reply-To");
+
+      const messageResponse = await fetch(messageUrl, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+
+      if (!messageResponse.ok) {
+        console.error("Could not fetch Gmail message", messageRef.id, await messageResponse.text());
+        return null;
+      }
+
+      return (await messageResponse.json()) as GmailMessageResponse;
+    }),
+  );
+
+  return messages.filter((message): message is GmailMessageResponse => Boolean(message));
+}
+
+async function fetchGmailHistoryMessages(accessToken: string, startHistoryId: string, maxResults: number) {
+  const uniqueRefs = new Map<string, { id: string; threadId?: string | null }>();
+  let nextPageToken: string | undefined;
+  let latestHistoryId: string | undefined;
+
+  do {
+    const historyUrl = new URL("https://gmail.googleapis.com/gmail/v1/users/me/history");
+    historyUrl.searchParams.set("startHistoryId", startHistoryId);
+    historyUrl.searchParams.set("historyTypes", "messageAdded");
+    historyUrl.searchParams.set("labelId", "INBOX");
+    historyUrl.searchParams.set("maxResults", "100");
+
+    if (nextPageToken) {
+      historyUrl.searchParams.set("pageToken", nextPageToken);
+    }
+
+    const historyResponse = await fetch(historyUrl, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+
+    if (!historyResponse.ok) {
+      const errorText = await historyResponse.text();
+      throw new Error(`Could not read Gmail history (${historyResponse.status}): ${errorText}`);
+    }
+
+    const historyData = (await historyResponse.json()) as GmailHistoryResponse;
+    latestHistoryId = historyData.historyId ?? latestHistoryId;
+
+    for (const event of historyData.history ?? []) {
+      for (const added of event.messagesAdded ?? []) {
+        const message = added.message;
+
+        if (!message?.id) {
+          continue;
+        }
+
+        if (message.labelIds && !message.labelIds.includes("INBOX")) {
+          continue;
+        }
+
+        uniqueRefs.set(message.id, {
+          id: message.id,
+          threadId: message.threadId ?? null,
+        });
+
+        if (uniqueRefs.size >= maxResults) {
+          nextPageToken = undefined;
+          break;
+        }
+      }
+
+      if (uniqueRefs.size >= maxResults) {
+        break;
+      }
+    }
+
+    nextPageToken = uniqueRefs.size >= maxResults ? undefined : historyData.nextPageToken;
+  } while (nextPageToken);
+
+  const messageRefs = Array.from(uniqueRefs.values()).slice(0, maxResults);
+
+  return {
+    messages: await fetchGmailMessagesByRefs(accessToken, messageRefs),
+    historyId: latestHistoryId,
+  };
+}
+
 export async function syncGmailConnection({
   user,
   connection,
@@ -210,7 +319,22 @@ export async function syncGmailConnection({
   const accessToken = await getUsableAccessToken(connection);
   const syncStartedAt = new Date();
   const cursorDate = connection.last_sync_at ? new Date(connection.last_sync_at) : new Date(connection.created_at);
-  const gmailMessages = await fetchLatestGmailMessages(accessToken, Math.min(20, allowance.remainingSyncs));
+  const maxMessages = Math.min(20, allowance.remainingSyncs);
+  let nextHistoryId: string | undefined;
+  let gmailMessages: GmailMessageResponse[];
+
+  if (connection.gmail_history_id) {
+    try {
+      const historyResult = await fetchGmailHistoryMessages(accessToken, connection.gmail_history_id, maxMessages);
+      gmailMessages = historyResult.messages;
+      nextHistoryId = historyResult.historyId;
+    } catch (error) {
+      console.warn("Gmail history sync failed; falling back to latest inbox window.", error);
+      gmailMessages = await fetchLatestGmailMessages(accessToken, maxMessages);
+    }
+  } else {
+    gmailMessages = await fetchLatestGmailMessages(accessToken, maxMessages);
+  }
   const messageInputs: GmailMessageInput[] = gmailMessages.map((message) => {
     const subject = parseHeader(message, "Subject");
     const { fromName, fromEmail } = parseFrom(parseHeader(message, "From"));
@@ -272,6 +396,9 @@ export async function syncGmailConnection({
   const notificationCount = 0;
 
   await recordSyncUsage(user.id, newMessageCount);
+  if (nextHistoryId) {
+    await updateInboxHistoryId(connection.id, nextHistoryId);
+  }
   await markInboxSynced(connection.id, syncStartedAt);
 
   return {

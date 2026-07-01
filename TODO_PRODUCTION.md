@@ -230,3 +230,8 @@ not_important feedback option to "Ignore" for better fit and familiarity.
 ## Update Log - 2026-07-01 Dashboard Performance Guardrails
 - Completed: cached dashboard reads, per-source fallbacks, skeleton loader, route error boundary, and lightweight dashboard refresh behavior.
 - Remaining: durable queue/background worker for Gmail push processing, real observability, cache invalidation strategy, and production monitoring.
+
+## Update Log - 2026-07-01 DB-Only Live Dashboard Updates
+- Completed: DB-only dashboard polling endpoint and client poller.
+- Completed: Gmail sync now prefers Gmail history deltas from the stored watch cursor before falling back to a small latest-inbox window.
+- Remaining: replace route refresh with fully client-rendered card patching if we want zero server component refresh, move fallback cron sync into a durable queue/worker, and configure a reliable production scheduler for `/api/cron/gmail-sync`.

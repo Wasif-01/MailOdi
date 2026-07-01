@@ -278,6 +278,19 @@ function shouldBlockReply(message: GmailMessage) {
   return false;
 }
 
+function getDashboardLastUpdated(messages: GmailMessage[]) {
+  const timestamps = messages
+    .flatMap((message) => [message.updated_at, message.received_at, message.created_at])
+    .filter((value): value is string => Boolean(value))
+    .map((value) => new Date(value).getTime())
+    .filter((value) => Number.isFinite(value));
+
+  if (timestamps.length === 0) {
+    return undefined;
+  }
+
+  return new Date(Math.max(...timestamps)).toISOString();
+}
 function getMessageAction(message: GmailMessage) {
   if (shouldBlockReply(message)) {
     return "No reply needed";
@@ -327,6 +340,7 @@ export default async function DashboardPage({
   const resolvedCount = resolvedCountRead.value;
   const commitmentSummary = commitmentSummaryRead.value;
   const dailyDigest = createDailyDigest(syncedMessages);
+  const dashboardLastUpdated = getDashboardLastUpdated([...syncedMessages, ...latestMessages]);
   const syncAllowance = user ? getSyncAllowance(user) : null;
   const planLabel = syncAllowance ? getPlanLabel(syncAllowance.plan) : "Free";
   const firstName = user?.first_name ?? "Founder";
@@ -373,7 +387,7 @@ export default async function DashboardPage({
 
   return (
     <main className="dashboardPage">
-      <DashboardAutoRefresh enabled={gmailStatus === "connected"} />
+      <DashboardAutoRefresh enabled={gmailStatus === "connected"} lastUpdated={dashboardLastUpdated} />
       <aside className="dashboardSidebar">
         <Link href="/" className="dashboardLogo" aria-label="Mailodi home">
           <img src="/mailodi-logo.png" alt="Mailodi" />
@@ -727,6 +741,7 @@ export default async function DashboardPage({
     </main>
   );
 }
+
 
 
 

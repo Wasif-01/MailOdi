@@ -1,39 +1,92 @@
 ﻿"use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 
-export function DashboardAutoRefresh({ enabled }: { enabled: boolean }) {
+type DashboardUpdatesResponse = {
+  ok: boolean;
+  lastUpdated?: string;
+  failedCards?: string[];
+};
+
+export function DashboardAutoRefresh({ enabled, lastUpdated }: { enabled: boolean; lastUpdated?: string }) {
   const router = useRouter();
+  const lastSeenRef = useRef(lastUpdated ?? "");
+  const isPollingRef = useRef(false);
+  const [status, setStatus] = useState<"idle" | "checking" | "updated" | "error">("idle");
+
+  useEffect(() => {
+    lastSeenRef.current = lastUpdated ?? lastSeenRef.current;
+  }, [lastUpdated]);
 
   useEffect(() => {
     if (!enabled) {
       return;
     }
 
-    function refreshCachedDashboard() {
-      if (document.visibilityState !== "hidden") {
-        router.refresh();
+    async function pollDashboardCache() {
+      if (document.visibilityState === "hidden" || isPollingRef.current) {
+        return;
+      }
+
+      isPollingRef.current = true;
+      setStatus("checking");
+
+      try {
+        const response = await fetch("/api/dashboard/updates", {
+          cache: "no-store",
+          headers: { Accept: "application/json" },
+        });
+
+        if (!response.ok) {
+          setStatus("error");
+          return;
+        }
+
+        const data = (await response.json()) as DashboardUpdatesResponse;
+        const nextUpdated = data.lastUpdated ?? "";
+
+        if (data.ok && nextUpdated && nextUpdated !== lastSeenRef.current) {
+          lastSeenRef.current = nextUpdated;
+          setStatus("updated");
+          router.refresh();
+          return;
+        }
+
+        setStatus("idle");
+      } catch (error) {
+        console.warn("Mailodi dashboard DB poll skipped", error);
+        setStatus("error");
+      } finally {
+        isPollingRef.current = false;
       }
     }
 
-    const refreshIntervalId = window.setInterval(refreshCachedDashboard, 60_000);
-    const warmupId = window.setTimeout(refreshCachedDashboard, 10_000);
+    const intervalId = window.setInterval(pollDashboardCache, 25_000);
+    const warmupId = window.setTimeout(pollDashboardCache, 12_000);
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === "visible") {
-        refreshCachedDashboard();
+        void pollDashboardCache();
       }
     };
 
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
-      window.clearInterval(refreshIntervalId);
+      window.clearInterval(intervalId);
       window.clearTimeout(warmupId);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, [enabled, router]);
 
-  return null;
+  if (!enabled) {
+    return null;
+  }
+
+  return (
+    <span className={`dashboardLiveStatus ${status}`} aria-live="polite">
+      {status === "checking" ? "Checking Mailodi DB" : status === "updated" ? "Dashboard updated" : status === "error" ? "Live check delayed" : "Live from Neon"}
+    </span>
+  );
 }

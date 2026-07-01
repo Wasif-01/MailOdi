@@ -408,3 +408,11 @@ not_important from "Not important" to "Ignore" so the button and saved-feedback 
 - Each dashboard data source is wrapped with a fallback so one failing card can degrade without crashing the whole dashboard.
 - Dashboard auto-refresh now performs a lightweight route refresh instead of calling the live Gmail sync route during normal viewing.
 - Added dashboard skeleton loading UI and a route error boundary.
+
+## Update Log - 2026-07-01 DB-Only Live Dashboard Updates
+- Added `/api/dashboard/updates`, a lightweight authenticated endpoint that returns cached Neon data only: latest arrivals, priority inbox, commitments, usage, digest, and `lastUpdated`.
+- Dashboard client polling now checks `/api/dashboard/updates` every 25 seconds and triggers a React route data refresh only when cached DB data changed.
+- Dashboard polling does not call Gmail API, full Gmail sync, or AI scoring.
+- Gmail backend sync now prefers Gmail history deltas when a `gmail_history_id` cursor exists, so Pub/Sub/cron/user-triggered syncs fetch only newly added inbox messages before saving them to Neon.
+- `/api/gmail/push` remains the server-side Pub/Sub entrypoint and continues processing outside the dashboard request path.
+- Applied command-center visual polish inspired by the provided HTML reference: wider desktop sidebar, warmer SaaS surface, stronger priority panel, and live Neon status pill.
