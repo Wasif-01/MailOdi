@@ -600,23 +600,32 @@ export default async function DashboardPage({
               </div>
               <div className="latestList">
                 {latestMessages.map((message) => (
-                  <article className="latestCard" key={message.id}>
-                    <div>
-                      <strong>{message.subject ?? "No subject"}</strong>
-                      <p>{message.snippet ?? "No snippet available."}</p>
-                      <small>{message.from_name ?? message.from_email ?? "Unknown sender"}</small>
-                      {message.sender_trust_reason ? (
-                        <small className="senderTrustLine">Trust: {message.sender_trust_reason}.</small>
-                      ) : null}
-                      <ReplyDraftBlockReason message={getReplyDraftMessage(message)} />
-                      {getVisibleFeedback(message, feedbackMessageId, params.feedback) ? (
-                        <small className="messageStatePill feedback">Thanks, saved: {getFeedbackLabel(getVisibleFeedback(message, feedbackMessageId, params.feedback) ?? undefined)}</small>
-                      ) : null}
-                    </div>
-                    <div className="latestMeta">
-                      <span>{getPriorityBadge(message)}</span>
-                      {shouldBlockReply(message) ? null : <ReplyDraft message={getReplyDraftMessage(message)} />}
-                    </div>
+                  <article className="latestCard latestDisclosureCard" key={message.id}>
+                    <details>
+                      <summary>
+                        <span className="latestSummaryText">
+                          <strong>{message.subject ?? "No subject"}</strong>
+                          <small>{message.from_name ?? message.from_email ?? "Unknown sender"}</small>
+                        </span>
+                        <span className="latestSummaryMeta">
+                          <b>{getPriorityBadge(message)}</b>
+                          <em>Open</em>
+                        </span>
+                      </summary>
+                      <div className="latestDetails">
+                        <p>{message.snippet ?? "No snippet available."}</p>
+                        {message.sender_trust_reason ? (
+                          <small className="senderTrustLine">Trust: {message.sender_trust_reason}.</small>
+                        ) : null}
+                        <ReplyDraftBlockReason message={getReplyDraftMessage(message)} />
+                        {getVisibleFeedback(message, feedbackMessageId, params.feedback) ? (
+                          <small className="messageStatePill feedback">Thanks, saved: {getFeedbackLabel(getVisibleFeedback(message, feedbackMessageId, params.feedback) ?? undefined)}</small>
+                        ) : null}
+                        <div className="latestMeta">
+                          {shouldBlockReply(message) ? null : <ReplyDraft message={getReplyDraftMessage(message)} />}
+                        </div>
+                      </div>
+                    </details>
                   </article>
                 ))}
               </div>

@@ -420,3 +420,7 @@ not_important from "Not important" to "Ignore" so the button and saved-feedback 
 ## Update Log - 2026-07-01 Dashboard Reference Redesign
 - Reworked the dashboard loading skeleton to mirror the provided command-center HTML reference: sidebar, header badges, stats strip, safety banners, priority inbox column, and right rail.
 - Added a final dashboard visual layer inspired by the reference HTML with warm background, wider sidebar, stats-strip usage card, main AI Priority Inbox, and secondary digest/latest/follow-up/commitment rail.
+
+## Update Log - 2026-07-01 Latest Arrivals Accordion
+- Changed Latest Arrivals into click-to-expand rows so the default view shows only subject, sender, and AI score; details open on demand.
+- Cleaned up Daily Digest styling so summary stats, next action, and mini items render as compact readable cards instead of stretched blocks.
