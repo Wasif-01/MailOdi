@@ -7917,3 +7917,866 @@ h1,
     grid-template-columns: 1fr;
   }
 }
+
+/* Exact reference dashboard shell */
+.referenceDashboard {
+  --ref-bg: #f2f0eb;
+  --ref-card: #fff;
+  --ref-ink: #1a1a1a;
+  --ref-muted: #666;
+  --ref-rule: #e5e3de;
+  --ref-blue: #3b7bf6;
+  --ref-orange: #e8522a;
+  --ref-green: #16a34a;
+  --ref-dark: #13132b;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--ref-bg);
+  color: var(--ref-ink);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.referenceDashboard .dashboardSidebar {
+  position: sticky;
+  top: 0;
+  width: 240px;
+  min-width: 240px;
+  height: 100vh;
+  border-right: 1px solid var(--ref-rule);
+  background: var(--ref-card);
+  padding: 24px 16px;
+}
+
+.referenceDashboard .dashboardLogo {
+  min-height: 74px;
+  margin: 0 0 24px;
+  border-bottom: 1px solid var(--ref-rule);
+  padding: 0 8px 24px;
+}
+
+.referenceDashboard .dashboardLogo img {
+  width: 170px;
+  max-width: 100%;
+}
+
+.referenceDashboard .dashboardNav {
+  display: grid;
+  gap: 4px;
+}
+
+.referenceDashboard .dashboardNav a {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  border-radius: 8px;
+  color: #555;
+  font-size: 15px;
+  font-weight: 650;
+  padding: 12px 14px;
+  text-decoration: none;
+}
+
+.referenceDashboard .dashboardNav a:hover,
+.referenceDashboard .dashboardNav a.active {
+  background: var(--ref-bg);
+  color: var(--ref-ink);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.referenceDashboard .dashboardMain {
+  min-width: 0;
+  padding: 0;
+}
+
+.referenceDashboard .dashboardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  border: 0;
+  background: var(--ref-bg);
+  padding: 24px 32px 0;
+}
+
+.referenceDashboard .dashboardEyebrow {
+  color: var(--ref-orange);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.125em;
+  text-transform: uppercase;
+}
+
+.referenceDashboard .dashboardHeader h1 {
+  color: var(--ref-ink);
+  font-size: 32px;
+  font-weight: 850;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  margin: 6px 0;
+}
+
+.referenceDashboard .dashboardHeader p:not(.dashboardEyebrow) {
+  max-width: 720px;
+  color: var(--ref-muted);
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0 0 16px;
+}
+
+.referenceDashboard .userSyncPill,
+.referenceDashboard .planSnapshot {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 750;
+  margin: 0 8px 24px 0;
+  padding: 6px 12px;
+}
+
+.referenceDashboard .userSyncPill {
+  border: 1px solid #a5d6a7;
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.referenceDashboard .planSnapshot {
+  border: 1px solid #f5c07a;
+  background: #fdecd5;
+  color: #b45309;
+}
+
+.referenceDashboard .dashboardNotice {
+  margin: 16px 32px 0;
+  border-radius: 10px;
+}
+
+.referenceDashboard .onboardingPanel {
+  margin: 16px 32px;
+}
+
+.referenceDashboard .safetyStrip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  border-top: 1px solid var(--ref-rule);
+  border-bottom: 1px solid var(--ref-rule);
+  background: var(--ref-bg);
+  padding: 16px 32px;
+}
+
+.referenceDashboard .safetyStrip div {
+  min-height: 92px;
+  border: 0;
+  border-radius: 10px;
+  background: #ebf1ff;
+  padding: 14px 18px;
+}
+
+.referenceDashboard .safetyStrip strong {
+  display: block;
+  color: var(--ref-blue);
+  font-size: 14px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.referenceDashboard .safetyStrip span {
+  color: #555;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.referenceDashboard .dashboardGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  align-items: start;
+  gap: 0;
+  width: 100%;
+  padding: 0;
+}
+
+.referenceDashboard .dashboardPanel {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.referenceDashboard .usagePanel {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  overflow: hidden;
+  border-top: 1px solid var(--ref-rule);
+  border-bottom: 1px solid var(--ref-rule);
+  background: var(--ref-card);
+  padding: 0;
+}
+
+.referenceDashboard .usagePanel .panelHeader,
+.referenceDashboard .usageActions,
+.referenceDashboard .usagePanel .setupNote {
+  display: none;
+}
+
+.referenceDashboard .usagePanel .dashboardMetrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  border: 0;
+}
+
+.referenceDashboard .usagePanel .dashboardMetrics div {
+  min-height: 116px;
+  border: 0;
+  border-right: 1px solid var(--ref-rule);
+  border-radius: 0;
+  background: var(--ref-card);
+  padding: 20px 32px;
+}
+
+.referenceDashboard .usagePanel .dashboardMetrics div:last-child {
+  border-right: 0;
+}
+
+.referenceDashboard .usagePanel .dashboardMetrics span {
+  display: block;
+  color: #777;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+
+.referenceDashboard .usagePanel .dashboardMetrics strong {
+  color: var(--ref-ink);
+  font-size: 32px;
+  font-weight: 850;
+  letter-spacing: -0.04em;
+}
+
+.referenceDashboard .usagePanel .dashboardMetrics div:first-child strong {
+  color: var(--ref-orange);
+}
+
+.referenceDashboard .usagePanel .dashboardMetrics div:last-child strong {
+  color: var(--ref-green);
+}
+
+.referenceDashboard .priorityPanel {
+  grid-column: 1;
+  grid-row: 2 / span 5;
+  min-height: calc(100vh - 116px);
+  border-right: 1px solid var(--ref-rule);
+  background: var(--ref-bg);
+  padding: 24px 32px;
+}
+
+.referenceDashboard .priorityPanel .panelHeader {
+  align-items: center;
+  border: 0;
+  margin: 0 0 20px;
+  padding: 0;
+}
+
+.referenceDashboard .priorityPanel .panelHeader h2 {
+  color: #777;
+  font-family: var(--font-mono), monospace;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.referenceDashboard .panelHeaderActions {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
+
+.referenceDashboard .resolvedToggle,
+.referenceDashboard .liveStatus {
+  min-height: 32px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 750;
+  padding: 6px 14px;
+}
+
+.referenceDashboard .liveStatus {
+  border: 1px solid #a5d6a7;
+  background: #e8f5e9;
+  color: var(--ref-green);
+}
+
+.referenceDashboard .priorityList {
+  display: grid;
+  gap: 12px;
+}
+
+.referenceDashboard .priorityCard {
+  display: block;
+  border: 1px solid var(--ref-rule);
+  border-radius: 12px;
+  background: var(--ref-card);
+  overflow: hidden;
+  padding: 0;
+}
+
+.referenceDashboard .priorityCard > div:first-child {
+  min-width: 0;
+  padding: 20px 20px 10px 44px;
+  position: relative;
+}
+
+.referenceDashboard .urgencyDot {
+  left: 20px;
+  top: 27px;
+  width: 10px;
+  height: 10px;
+}
+
+.referenceDashboard .priorityCard strong {
+  color: var(--ref-ink);
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.35;
+  margin-bottom: 6px;
+}
+
+.referenceDashboard .priorityCard p {
+  color: #555;
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0 0 8px;
+}
+
+.referenceDashboard .priorityCard small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.45;
+  margin-top: 6px;
+}
+
+.referenceDashboard .priorityReason {
+  color: var(--ref-blue) !important;
+  font-weight: 750;
+}
+
+.referenceDashboard .senderTrustLine {
+  color: var(--ref-orange) !important;
+  font-weight: 750;
+}
+
+.referenceDashboard .blockedReplyNotice {
+  max-width: none;
+  border: 1px solid #f5c07a;
+  border-radius: 8px;
+  background: #fff8e8;
+  color: #92400e;
+  margin-top: 12px;
+  padding: 10px 14px;
+}
+
+.referenceDashboard .priorityActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-top: 1px solid #f2f0eb;
+  background: #fafaf8;
+  padding: 14px 20px;
+}
+
+.referenceDashboard .priorityActions > span:first-child,
+.referenceDashboard .trustBadge {
+  min-height: 30px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 850;
+  padding: 7px 12px;
+}
+
+.referenceDashboard .priorityActions > button,
+.referenceDashboard .messageStateActions button,
+.referenceDashboard .replyDraftToggle {
+  min-height: 38px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 750;
+  padding: 8px 14px;
+}
+
+.referenceDashboard .priorityActions > button {
+  background: var(--ref-ink);
+  color: #fff;
+}
+
+.referenceDashboard .messageStateActions,
+.referenceDashboard .messageFeedbackActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: auto;
+  border: 0;
+  padding: 0;
+}
+
+.referenceDashboard .messageFeedbackActions {
+  margin-left: auto;
+}
+
+.referenceDashboard .messageFeedbackActions span {
+  align-self: center;
+  color: #777;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.referenceDashboard .messageFeedbackActions button {
+  min-height: 34px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 750;
+  padding: 6px 12px;
+}
+
+.referenceDashboard .replyDraft,
+.referenceDashboard .replyDraftBlocked {
+  flex: 1 1 100%;
+}
+
+.referenceDashboard .replyDraftBox,
+.referenceDashboard .priorityActions .replyDraftBox {
+  width: 100%;
+  max-width: 100%;
+}
+
+.referenceDashboard .digestPanel,
+.referenceDashboard .latestPanel,
+.referenceDashboard .followupPanel,
+.referenceDashboard .relationshipPanel,
+.referenceDashboard .commitmentPanel {
+  grid-column: 2;
+  border-left: 0;
+  border-bottom: 1px solid var(--ref-rule);
+  background: var(--ref-card);
+  padding: 24px;
+}
+
+.referenceDashboard .digestPanel {
+  grid-row: 2;
+  border: 0;
+  background: var(--ref-dark);
+  color: #fff;
+  padding: 28px 24px;
+}
+
+.referenceDashboard .latestPanel {
+  grid-row: 3;
+}
+
+.referenceDashboard .followupPanel {
+  grid-row: 4;
+}
+
+.referenceDashboard .relationshipPanel {
+  grid-row: 5;
+}
+
+.referenceDashboard .commitmentPanel {
+  grid-row: 6;
+}
+
+.referenceDashboard .latestPanel .panelHeader,
+.referenceDashboard .commitmentWidgetHeader {
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.referenceDashboard .latestPanel h2,
+.referenceDashboard .followupPanel h2,
+.referenceDashboard .relationshipPanel h2,
+.referenceDashboard .commitmentWidgetHeader strong {
+  color: var(--ref-ink);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.referenceDashboard .latestList {
+  display: grid;
+  gap: 0;
+}
+
+.referenceDashboard .latestDisclosureCard {
+  border: 0;
+  border-bottom: 1px solid #f2f0eb;
+  border-radius: 0;
+  padding: 0;
+}
+
+.referenceDashboard .latestDisclosureCard:last-child {
+  border-bottom: 0;
+}
+
+.referenceDashboard .latestDisclosureCard summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: center;
+  min-height: 58px;
+  cursor: pointer;
+  list-style: none;
+  padding: 12px 0;
+}
+
+.referenceDashboard .latestDisclosureCard summary::-webkit-details-marker {
+  display: none;
+}
+
+.referenceDashboard .latestDisclosureCard summary::after {
+  content: "+";
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--ref-rule);
+  border-radius: 50%;
+  color: #777;
+  font-weight: 900;
+}
+
+.referenceDashboard .latestDisclosureCard details[open] summary::after {
+  content: "-";
+}
+
+.referenceDashboard .latestSummaryText {
+  min-width: 0;
+}
+
+.referenceDashboard .latestSummaryText strong {
+  display: block;
+  overflow: hidden;
+  color: var(--ref-ink);
+  font-size: 14px;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.referenceDashboard .latestSummaryText small {
+  color: var(--ref-blue);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.referenceDashboard .latestSummaryMeta {
+  display: grid;
+  gap: 4px;
+  justify-items: end;
+}
+
+.referenceDashboard .latestSummaryMeta b {
+  border-radius: 6px;
+  background: var(--ref-bg);
+  color: #777;
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 900;
+  padding: 4px 8px;
+}
+
+.referenceDashboard .latestSummaryMeta em {
+  color: #b45309;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 850;
+  text-transform: uppercase;
+}
+
+.referenceDashboard .latestDetails {
+  display: grid;
+  gap: 10px;
+  border: 1px solid var(--ref-rule);
+  border-radius: 8px;
+  background: #fafaf8;
+  margin-bottom: 12px;
+  padding: 12px;
+}
+
+.referenceDashboard .latestDetails p {
+  color: #555;
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.referenceDashboard .digestPanel .dashboardEyebrow {
+  color: var(--ref-orange);
+}
+
+.referenceDashboard .digestPanel h2 {
+  max-width: none;
+  color: #fff;
+  font-size: 26px;
+  font-weight: 850;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  margin: 12px 0;
+}
+
+.referenceDashboard .digestPanel > p {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.referenceDashboard .digestPanel .digestSummaryGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.referenceDashboard .digestPanel .digestSummaryGrid div,
+.referenceDashboard .digestPanel .digestActionBox,
+.referenceDashboard .digestPanel .digestItem {
+  border: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.referenceDashboard .digestPanel .digestSummaryGrid div {
+  min-height: 86px;
+  padding: 14px;
+  text-align: center;
+}
+
+.referenceDashboard .digestPanel .digestSummaryGrid span,
+.referenceDashboard .digestPanel .digestActionBox span,
+.referenceDashboard .digestPanel .digestItem span {
+  display: block;
+  color: rgba(255, 255, 255, 0.6);
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.referenceDashboard .digestPanel .digestSummaryGrid strong {
+  color: #fff;
+  display: block;
+  font-size: 28px;
+  line-height: 1;
+  margin-top: 8px;
+}
+
+.referenceDashboard .digestPanel .digestActionBox {
+  margin-top: 12px;
+  padding: 14px 16px;
+}
+
+.referenceDashboard .digestPanel .digestActionBox strong {
+  color: #fff;
+  display: block;
+  font-size: 14px;
+  line-height: 1.45;
+  margin-top: 8px;
+}
+
+.referenceDashboard .digestPanel .digestItems {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.referenceDashboard .digestPanel .digestItem {
+  display: block;
+  min-height: 132px;
+  padding: 14px;
+}
+
+.referenceDashboard .digestPanel .digestItem span {
+  display: inline-block;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #bfdbfe;
+  padding: 6px 8px;
+}
+
+.referenceDashboard .digestPanel .digestItem strong {
+  color: rgba(255, 255, 255, 0.94);
+  display: block;
+  font-size: 13px;
+  line-height: 1.4;
+  margin: 10px 0 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.referenceDashboard .digestPanel .digestItem small {
+  color: rgba(255, 255, 255, 0.58);
+  display: block;
+  font-size: 12px;
+}
+
+.referenceDashboard .digestPanel .digestItem b {
+  display: inline-block;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 12px;
+  margin-top: 10px;
+  padding: 6px 10px;
+}
+
+.referenceDashboard .followupRows,
+.referenceDashboard .commitmentMiniList {
+  display: grid;
+  gap: 0;
+}
+
+.referenceDashboard .followupRow,
+.referenceDashboard .commitmentMiniItem {
+  border: 0;
+  border-bottom: 1px solid #f2f0eb;
+  border-radius: 0;
+  background: transparent;
+  padding: 12px 0;
+}
+
+.referenceDashboard .followupRow:last-child,
+.referenceDashboard .commitmentMiniItem:last-child {
+  border-bottom: 0;
+}
+
+.referenceDashboard .dashboardMobileMenu {
+  display: none;
+}
+
+@media (max-width: 1180px) {
+  .referenceDashboard {
+    display: block;
+  }
+
+  .referenceDashboard .dashboardSidebar {
+    position: sticky;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 72px;
+    padding: 10px 18px;
+  }
+
+  .referenceDashboard .dashboardLogo {
+    min-height: 0;
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .referenceDashboard .dashboardLogo img {
+    width: 126px;
+  }
+
+  .referenceDashboard .dashboardNav {
+    display: none;
+  }
+
+  .referenceDashboard .dashboardMobileMenu {
+    display: block;
+  }
+
+  .referenceDashboard .dashboardHeader {
+    padding: 22px 20px 0;
+  }
+
+  .referenceDashboard .dashboardNotice,
+  .referenceDashboard .onboardingPanel {
+    margin-left: 20px;
+    margin-right: 20px;
+  }
+
+  .referenceDashboard .safetyStrip {
+    grid-template-columns: 1fr;
+    padding: 16px 20px;
+  }
+
+  .referenceDashboard .dashboardGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .referenceDashboard .usagePanel,
+  .referenceDashboard .priorityPanel,
+  .referenceDashboard .digestPanel,
+  .referenceDashboard .latestPanel,
+  .referenceDashboard .followupPanel,
+  .referenceDashboard .relationshipPanel,
+  .referenceDashboard .commitmentPanel {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .referenceDashboard .priorityPanel {
+    min-height: 0;
+    border-right: 0;
+    padding: 20px;
+  }
+}
+
+@media (max-width: 720px) {
+  .referenceDashboard .dashboardHeader h1 {
+    font-size: 30px;
+  }
+
+  .referenceDashboard .usagePanel .dashboardMetrics {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .referenceDashboard .usagePanel .dashboardMetrics div {
+    min-height: 96px;
+    padding: 18px 20px;
+  }
+
+  .referenceDashboard .usagePanel .dashboardMetrics div:nth-child(2) {
+    border-right: 0;
+  }
+
+  .referenceDashboard .priorityActions,
+  .referenceDashboard .messageStateActions,
+  .referenceDashboard .messageFeedbackActions {
+    display: grid;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .referenceDashboard .digestPanel .digestSummaryGrid,
+  .referenceDashboard .digestPanel .digestItems {
+    grid-template-columns: 1fr;
+  }
+
+  .referenceDashboard .latestDisclosureCard summary {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .referenceDashboard .latestSummaryMeta {
+    grid-column: 1;
+    justify-items: start;
+  }
+}

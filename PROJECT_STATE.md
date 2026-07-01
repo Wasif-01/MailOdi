@@ -424,3 +424,7 @@ not_important from "Not important" to "Ignore" so the button and saved-feedback 
 ## Update Log - 2026-07-01 Latest Arrivals Accordion
 - Changed Latest Arrivals into click-to-expand rows so the default view shows only subject, sender, and AI score; details open on demand.
 - Cleaned up Daily Digest styling so summary stats, next action, and mini items render as compact readable cards instead of stretched blocks.
+
+## Update Log - 2026-07-01 Reference Dashboard Shell
+- Added a scoped `referenceDashboard` design layer that maps the live dashboard to the provided HTML reference: fixed 240px sidebar, header badges, stat strip, safety banners, left priority inbox, and right digest/latest/follow-up/commitment rail.
+- Preserved existing Gmail sync, DB polling, priority scoring, feedback, reviewed/removed state, reply drafts, and commitments logic.

@@ -386,7 +386,7 @@ export default async function DashboardPage({
     : { href: "/api/gmail/connect", label: "Connect Gmail" };
 
   return (
-    <main className="dashboardPage">
+    <main className="dashboardPage referenceDashboard">
       <DashboardAutoRefresh enabled={gmailStatus === "connected"} lastUpdated={dashboardLastUpdated} />
       <aside className="dashboardSidebar">
         <Link href="/" className="dashboardLogo" aria-label="Mailodi home">
