@@ -700,19 +700,24 @@ export default async function DashboardPage({
                 <span>{commitmentSummary.dueSoonCount} due soon</span>
               </div>
               {commitmentSummary.openCount > 0 ? (
-                <div className="commitmentMiniList">
-                  {[...commitmentSummary.myCommitments, ...commitmentSummary.waitingOnOthers].slice(0, 4).map((commitment) => (
-                    <Link className="commitmentMiniItem" href="/commitments" key={commitment.id}>
-                      <span>{commitment.kind === "waiting_on_other" ? "Waiting" : "You owe"}</span>
-                      <strong>{commitment.title}</strong>
-                      <small>{commitment.counterparty ?? "Unknown sender"}</small>
-                    </Link>
-                  ))}
-                </div>
+                <>
+                  <div className="commitmentMiniList">
+                    {[...commitmentSummary.myCommitments, ...commitmentSummary.waitingOnOthers].slice(0, 4).map((commitment) => (
+                      <Link className="commitmentMiniItem" href="/commitments" key={commitment.id}>
+                        <span>{commitment.kind === "waiting_on_other" ? "Waiting" : "You owe"}</span>
+                        <strong>{commitment.title}</strong>
+                        <small>{commitment.counterparty ?? "Unknown sender"}</small>
+                      </Link>
+                    ))}
+                  </div>
+                  <Link className="connectButton subtle" href="/commitments">Open commitments</Link>
+                </>
               ) : (
-                <p className="setupNote">New requests like "send proposal by Friday" will appear here after Gmail sync.</p>
+                <div className="commitmentEmptyPanel" aria-label="No commitments yet">
+                  <span aria-hidden="true">PIN</span>
+                  <p>New requests like "send proposal by Friday" will appear here.</p>
+                </div>
               )}
-              <Link className="connectButton subtle" href="/commitments">Open commitments</Link>
             </div>
           </section>
 

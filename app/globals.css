@@ -9418,6 +9418,57 @@ h1,
   margin-top: 16px;
 }
 
+.referenceDashboard .commitmentPanel {
+  min-height: 220px;
+}
+
+.referenceDashboard .commitmentWidget {
+  display: grid;
+  min-height: 172px;
+}
+
+.referenceDashboard .commitmentEmptyPanel {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 142px;
+  padding: 18px 4px 10px;
+  text-align: center;
+}
+
+.referenceDashboard .commitmentEmptyPanel span {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fb7185, #f59e0b);
+  color: #fff;
+  font-size: 0;
+  transform: rotate(-14deg);
+  box-shadow: 0 10px 24px rgba(251, 113, 133, 0.22);
+}
+
+.referenceDashboard .commitmentEmptyPanel span::before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  background:
+    linear-gradient(#fff, #fff) center 10px / 20px 3px no-repeat,
+    linear-gradient(#fff, #fff) center / 3px 20px no-repeat;
+  transform: rotate(45deg);
+  opacity: 0.95;
+}
+
+.referenceDashboard .commitmentEmptyPanel p {
+  max-width: 280px;
+  color: #68758f;
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0;
+}
+
 @media (min-width: 1181px) {
   .referenceDashboard .dashboardHeader,
   .referenceDashboard .dashboardNotice,

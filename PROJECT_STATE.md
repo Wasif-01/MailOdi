@@ -439,3 +439,7 @@ not_important from "Not important" to "Ignore" so the button and saved-feedback 
 - Matched the provided screenshot direction more closely: Daily Digest now leads the right command panel, followed by Latest Arrivals, Follow-Up Radar, Commitments, and Relationships.
 - Adjusted AI Priority Inbox cards into Gmail-like full-width rows with the AI score in the message header and action/feedback controls in a bottom command row.
 - Latest Arrivals now shows compact today's-email rows with `More (remaining)` instead of expanding every email into card blocks.
+
+## Update Log - 2026-07-01 Commitments Empty State
+- Restyled the dashboard Commitments empty state to match the command-panel screenshot: top label and due-soon pill, centered pin-style marker, and concise helper text.
+- The Open commitments link now appears only when there are real commitment rows to inspect.
