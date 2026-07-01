@@ -354,3 +354,9 @@ Response body:
 - `latestArrivals`: cached Gmail latest rows
 - `commitments`: cached commitment summary
 - `digest`: derived digest from cached priority rows
+
+## Update Log - 2026-07-01 Command Center Shell V2
+
+- No API contract changes.
+- Dashboard still uses cached database reads and `/api/dashboard/updates` for lightweight polling.
+- Latest Arrivals is now filtered/presented in the dashboard UI as today-only rows with local client-side More/detail behavior; it does not call Gmail API directly.

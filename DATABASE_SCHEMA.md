@@ -270,3 +270,7 @@ Suggested future schema additions:
 
 ## Update Log - 2026-07-01 Dashboard Performance Guardrails
 - No schema changes. Added read-only cached helper functions that query existing tables without running setup DDL during dashboard load.
+
+## Update Log - 2026-07-01 Command Center Shell V2
+- No database schema changes.
+- Latest Arrivals now uses existing `gmail_messages` timestamps (`received_at`, `internal_date`, `created_at`) to present today-only dashboard rows.

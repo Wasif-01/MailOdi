@@ -1,6 +1,7 @@
 ﻿import { UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 import { DashboardAutoRefresh } from "./auto-refresh";
+import { LatestArrivals, type LatestArrivalItem } from "./latest-arrivals";
 import { ReplyDraft, ReplyDraftBlockReason } from "./reply-draft";
 import { getCachedCommitmentSummary, type CommitmentSummary } from "@/lib/commitments";
 import { createDailyDigest } from "@/lib/digest";
@@ -291,6 +292,49 @@ function getDashboardLastUpdated(messages: GmailMessage[]) {
 
   return new Date(Math.max(...timestamps)).toISOString();
 }
+
+function getDateKey(value?: string | null, timeZone = "Asia/Kolkata") {
+  if (!value) {
+    return null;
+  }
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return null;
+  }
+
+  return new Intl.DateTimeFormat("en-CA", {
+    day: "2-digit",
+    month: "2-digit",
+    timeZone,
+    year: "numeric",
+  }).format(date);
+}
+
+function getMessageTimestamp(message: GmailMessage) {
+  return message.received_at ?? message.internal_date ?? message.created_at;
+}
+
+function getTodayLatestMessages(messages: GmailMessage[]) {
+  const todayKey = getDateKey(new Date().toISOString());
+
+  return messages.filter((message) => getDateKey(getMessageTimestamp(message)) === todayKey);
+}
+
+function toLatestArrivalItem(message: GmailMessage): LatestArrivalItem {
+  return {
+    id: message.id,
+    priorityReason: message.priority_reason,
+    receivedAt: getMessageTimestamp(message),
+    score: message.priority_score,
+    sender: message.from_name ?? message.from_email ?? "Unknown sender",
+    snippet: message.snippet ?? "",
+    subject: message.subject ?? "No subject",
+    suggestedAction: message.suggested_action,
+    trustReason: message.sender_trust_reason,
+  };
+}
 function getMessageAction(message: GmailMessage) {
   if (shouldBlockReply(message)) {
     return "No reply needed";
@@ -320,7 +364,7 @@ export default async function DashboardPage({
     ? await Promise.all([
         readDashboardValue("Gmail connection", () => getCachedInboxConnection(user.id), null),
         readDashboardValue("Priority inbox", () => getCachedRecentGmailMessages(user.id, 10, messageVisibility), [] as GmailMessage[]),
-        readDashboardValue("Latest arrivals", () => getCachedLatestGmailMessages(user.id, 5, messageVisibility), [] as GmailMessage[]),
+        readDashboardValue("Latest arrivals", () => getCachedLatestGmailMessages(user.id, 30, messageVisibility), [] as GmailMessage[]),
         readDashboardValue("Removed email count", () => countCachedResolvedGmailMessages(user.id), 0),
         readDashboardValue("Commitments", () => getCachedCommitmentSummary(user.id), emptyCommitmentSummary),
       ])
@@ -337,6 +381,7 @@ export default async function DashboardPage({
   const inboxConnection = inboxConnectionRead.value;
   const syncedMessages = syncedMessagesRead.value;
   const latestMessages = latestMessagesRead.value;
+  const todayLatestMessages = getTodayLatestMessages(latestMessages);
   const resolvedCount = resolvedCountRead.value;
   const commitmentSummary = commitmentSummaryRead.value;
   const dailyDigest = createDailyDigest(syncedMessages);
@@ -589,48 +634,8 @@ export default async function DashboardPage({
             )}
           </section>
 
-          {latestMessages.length > 0 ? (
-            <section className="dashboardPanel latestPanel">
-              <div className="panelHeader compact">
-                <div>
-                  <p className="dashboardEyebrow">Newest</p>
-                  <h2>Latest arrivals</h2>
-                </div>
-                <span className="liveStatus">Auto refresh</span>
-              </div>
-              <div className="latestList">
-                {latestMessages.map((message) => (
-                  <article className="latestCard latestDisclosureCard" key={message.id}>
-                    <details>
-                      <summary>
-                        <span className="latestSummaryText">
-                          <strong>{message.subject ?? "No subject"}</strong>
-                          <small>{message.from_name ?? message.from_email ?? "Unknown sender"}</small>
-                        </span>
-                        <span className="latestSummaryMeta">
-                          <b>{getPriorityBadge(message)}</b>
-                          <em>Open</em>
-                        </span>
-                      </summary>
-                      <div className="latestDetails">
-                        <p>{message.snippet ?? "No snippet available."}</p>
-                        {message.sender_trust_reason ? (
-                          <small className="senderTrustLine">Trust: {message.sender_trust_reason}.</small>
-                        ) : null}
-                        <ReplyDraftBlockReason message={getReplyDraftMessage(message)} />
-                        {getVisibleFeedback(message, feedbackMessageId, params.feedback) ? (
-                          <small className="messageStatePill feedback">Thanks, saved: {getFeedbackLabel(getVisibleFeedback(message, feedbackMessageId, params.feedback) ?? undefined)}</small>
-                        ) : null}
-                        <div className="latestMeta">
-                          {shouldBlockReply(message) ? null : <ReplyDraft message={getReplyDraftMessage(message)} />}
-                        </div>
-                      </div>
-                    </details>
-                  </article>
-                ))}
-              </div>
-            </section>
-          ) : null}
+          <aside className="dashboardRightRail">
+            <LatestArrivals messages={todayLatestMessages.map(toLatestArrivalItem)} />
 
           <aside className="dashboardPanel commitmentPanel">
             <div className="commitmentWidget">
@@ -745,6 +750,7 @@ export default async function DashboardPage({
               </div>
             ) : null}
           </section>
+          </aside>
         </div>
       </section>
     </main>

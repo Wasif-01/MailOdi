@@ -8780,3 +8780,406 @@ h1,
     justify-items: start;
   }
 }
+
+/* Command-center shell: fixed frame with independently scrolling work areas. */
+.referenceDashboard {
+  height: 100vh;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+.referenceDashboard .dashboardSidebar {
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.referenceDashboard .dashboardMain {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.referenceDashboard .dashboardHeader,
+.referenceDashboard .dashboardNotice,
+.referenceDashboard .onboardingPanel,
+.referenceDashboard .safetyStrip {
+  flex: 0 0 auto;
+}
+
+.referenceDashboard .dashboardGrid {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+}
+
+.referenceDashboard .usagePanel {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  border-radius: 0;
+  border-left: 0;
+  border-right: 0;
+  padding: 0;
+}
+
+.referenceDashboard .usagePanel .panelHeader,
+.referenceDashboard .usagePanel .usageActions,
+.referenceDashboard .usagePanel .setupNote {
+  display: none;
+}
+
+.referenceDashboard .usagePanel .dashboardMetrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  border-top: 1px solid #e5e3de;
+  border-bottom: 1px solid #e5e3de;
+  background: #fff;
+}
+
+.referenceDashboard .usagePanel .dashboardMetrics div {
+  min-height: 104px;
+  border: 0;
+  border-right: 1px solid #e5e3de;
+  border-radius: 0;
+  background: transparent;
+  padding: 20px 32px;
+}
+
+.referenceDashboard .usagePanel .dashboardMetrics div:last-child {
+  border-right: 0;
+}
+
+.referenceDashboard .usagePanel .dashboardMetrics span {
+  color: #777;
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.referenceDashboard .usagePanel .dashboardMetrics strong {
+  color: #1a1a1a;
+  font-size: 32px;
+  line-height: 1;
+  margin-top: 8px;
+}
+
+.referenceDashboard .priorityPanel {
+  grid-column: 1;
+  grid-row: 2;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  border: 0;
+  border-right: 1px solid #e5e3de;
+  border-radius: 0;
+  padding: 24px 32px;
+}
+
+.referenceDashboard .dashboardRightRail {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  background: #f2f0eb;
+  border-left: 1px solid #e5e3de;
+}
+
+.referenceDashboard .priorityPanel::-webkit-scrollbar,
+.referenceDashboard .dashboardRightRail::-webkit-scrollbar,
+.referenceDashboard .dashboardSidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.referenceDashboard .priorityPanel::-webkit-scrollbar-thumb,
+.referenceDashboard .dashboardRightRail::-webkit-scrollbar-thumb,
+.referenceDashboard .dashboardSidebar::-webkit-scrollbar-thumb {
+  background: #d0cec9;
+  border-radius: 999px;
+}
+
+.referenceDashboard .dashboardRightRail > .dashboardPanel {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid #e5e3de;
+  border-radius: 0;
+  box-shadow: none;
+  margin: 0;
+}
+
+.referenceDashboard .dashboardRightRail > .dashboardPanel:not(.digestPanel) {
+  background: #fff;
+  padding: 24px;
+}
+
+.referenceDashboard .dashboardRightRail > .digestPanel {
+  padding: 28px 24px;
+}
+
+.referenceDashboard .latestPanel {
+  background: #fff;
+}
+
+.referenceDashboard .latestArrivalRows {
+  display: grid;
+  gap: 0;
+}
+
+.referenceDashboard .latestArrivalRow {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid #f2f0eb;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  padding: 12px 0;
+  text-align: left;
+}
+
+.referenceDashboard .latestArrivalRow:hover .latestArrivalMain strong {
+  color: #e8522a;
+}
+
+.referenceDashboard .latestArrivalIndex {
+  color: #999;
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  font-weight: 850;
+  padding-top: 3px;
+}
+
+.referenceDashboard .latestArrivalMain {
+  display: grid;
+  min-width: 0;
+}
+
+.referenceDashboard .latestArrivalMain strong {
+  color: #1a1a1a;
+  font-size: 14px;
+  font-weight: 750;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.15s ease;
+  white-space: nowrap;
+}
+
+.referenceDashboard .latestArrivalMain small {
+  color: #3b7bf6;
+  font-size: 13px;
+  font-weight: 650;
+  margin-top: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.referenceDashboard .latestArrivalMain em {
+  color: #68758f;
+  font-size: 12px;
+  font-style: normal;
+  margin-top: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.referenceDashboard .latestArrivalMeta {
+  display: grid;
+  justify-items: end;
+  gap: 7px;
+}
+
+.referenceDashboard .latestArrivalMeta b {
+  border-radius: 6px;
+  background: #f2f0eb;
+  color: #68758f;
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+
+.referenceDashboard .latestArrivalMeta small,
+.referenceDashboard .latestMoreButton {
+  border-radius: 7px;
+  background: #ebf1ff;
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 6px 10px;
+}
+
+.referenceDashboard .latestMoreButton {
+  width: 100%;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+  margin-top: 14px;
+}
+
+.referenceDashboard .latestArrivalEmpty {
+  border: 1px dashed #d9d6ce;
+  border-radius: 10px;
+  color: #68758f;
+  padding: 18px;
+}
+
+.referenceDashboard .latestArrivalEmpty strong {
+  color: #1a1a1a;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.referenceDashboard .latestDrawerOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(15, 15, 20, 0.38);
+}
+
+.referenceDashboard .latestDrawer {
+  width: min(480px, 100%);
+  height: 100%;
+  overflow-y: auto;
+  background: #fff;
+  border-left: 1px solid #e5e3de;
+  box-shadow: -20px 0 50px rgba(0, 0, 0, 0.12);
+  padding: 28px;
+}
+
+.referenceDashboard .latestDrawerHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  border-bottom: 1px solid #f2f0eb;
+  padding-bottom: 18px;
+}
+
+.referenceDashboard .latestDrawerHeader h3 {
+  font-size: 22px;
+  line-height: 1.2;
+  margin: 0 0 8px;
+}
+
+.referenceDashboard .latestDrawerHeader span {
+  color: #3b7bf6;
+  font-weight: 700;
+}
+
+.referenceDashboard .latestDrawerHeader button {
+  align-self: start;
+  border: 1px solid #d0cec9;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  font-weight: 800;
+  padding: 8px 12px;
+}
+
+.referenceDashboard .latestDrawerSnippet {
+  color: #555;
+  font-size: 15px;
+  line-height: 1.65;
+  margin: 22px 0;
+}
+
+.referenceDashboard .latestDrawerMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.referenceDashboard .latestDrawerMeta span {
+  border-radius: 999px;
+  background: #fff8e8;
+  color: #b45309;
+  font-size: 12px;
+  font-weight: 850;
+  padding: 7px 11px;
+}
+
+@media (max-width: 1180px) {
+  .referenceDashboard {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+
+  .referenceDashboard .dashboardMain,
+  .referenceDashboard .dashboardSidebar {
+    height: auto;
+    overflow: visible;
+  }
+
+  .referenceDashboard .dashboardGrid {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    overflow: visible;
+  }
+
+  .referenceDashboard .usagePanel,
+  .referenceDashboard .priorityPanel,
+  .referenceDashboard .dashboardRightRail {
+    grid-column: 1;
+    grid-row: auto;
+    height: auto;
+    overflow: visible;
+  }
+
+  .referenceDashboard .dashboardRightRail {
+    border-left: 0;
+  }
+
+  .referenceDashboard .priorityPanel {
+    border-right: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .referenceDashboard .usagePanel .dashboardMetrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .referenceDashboard .usagePanel .dashboardMetrics div {
+    min-height: 92px;
+    padding: 16px 18px;
+  }
+
+  .referenceDashboard .usagePanel .dashboardMetrics div:nth-child(2) {
+    border-right: 0;
+  }
+
+  .referenceDashboard .priorityPanel {
+    padding: 20px;
+  }
+
+  .referenceDashboard .latestArrivalRow {
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+
+  .referenceDashboard .latestArrivalMeta {
+    grid-column: 2;
+    justify-items: start;
+  }
+}

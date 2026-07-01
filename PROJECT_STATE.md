@@ -428,3 +428,9 @@ not_important from "Not important" to "Ignore" so the button and saved-feedback 
 ## Update Log - 2026-07-01 Reference Dashboard Shell
 - Added a scoped `referenceDashboard` design layer that maps the live dashboard to the provided HTML reference: fixed 240px sidebar, header badges, stat strip, safety banners, left priority inbox, and right digest/latest/follow-up/commitment rail.
 - Preserved existing Gmail sync, DB polling, priority scoring, feedback, reviewed/removed state, reply drafts, and commitments logic.
+
+## Update Log - 2026-07-01 Command Center Shell V2
+- Reworked the dashboard into a fixed 100vh command-center frame: sidebar and header stay visible, the AI Priority Inbox scrolls independently, and the secondary right rail scrolls separately.
+- Wrapped Latest Arrivals, Commitments, Follow-Up Radar, Relationships at Risk, and Daily Digest into a right-side rail inspired by the supplied HTML reference.
+- Replaced the old Latest Arrivals accordion with a client-side row list that shows today's latest Gmail arrivals only, displays five rows by default, supports a More button, and opens a detail drawer on row click.
+- Kept Gmail sync, DB polling, AI scoring, feedback, reviewed/removed state, reply drafts, and commitment logic unchanged.

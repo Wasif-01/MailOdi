@@ -235,3 +235,7 @@ not_important feedback option to "Ignore" for better fit and familiarity.
 - Completed: DB-only dashboard polling endpoint and client poller.
 - Completed: Gmail sync now prefers Gmail history deltas from the stored watch cursor before falling back to a small latest-inbox window.
 - Remaining: replace route refresh with fully client-rendered card patching if we want zero server component refresh, move fallback cron sync into a durable queue/worker, and configure a reliable production scheduler for `/api/cron/gmail-sync`.
+
+## Update Log - 2026-07-01 Command Center Shell V2
+- Completed: dashboard command-center shell based on the supplied HTML reference, with fixed desktop frame, independently scrolling priority inbox and right rail, and today-only latest-arrival list rows.
+- Remaining: visual QA on live Vercel, then continue durable background jobs, real AI model integration, production notifications, billing, OAuth verification, monitoring, security hardening, and data export/deletion automation.
