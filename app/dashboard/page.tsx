@@ -572,6 +572,7 @@ export default async function DashboardPage({
                   <article id={`message-${message.id}`} className={`priorityCard ${message.reviewed_at ? "isReviewed" : ""} ${message.resolved_at ? "isResolved" : ""} ${getVisibleFeedback(message, feedbackMessageId, params.feedback) ? "hasFeedback" : ""}`} key={message.id}>
                     <div>
                       <span className={`urgencyDot ${getPriorityDotClass(message)}`}></span>
+                      <span className="priorityScorePill">{getPriorityBadge(message)}</span>
                       <strong>{message.subject ?? "No subject"}</strong>
                       <p>{message.snippet ?? "No snippet available."}</p>
                       <small>{message.from_name ?? message.from_email ?? "Unknown sender"}</small>
@@ -592,8 +593,6 @@ export default async function DashboardPage({
                       ) : null}
                     </div>
                     <div className="priorityActions">
-                      <span>{getPriorityBadge(message)}</span>
-                      <span className={`trustBadge ${getSenderTrustClass(message)}`}>{getSenderTrustBadge(message)}</span>
                       <button type="button">{getMessageAction(message)}</button>
                       <form className="messageStateActions" action={`/api/gmail/messages/${message.id}/state`} method="post">
                         <input type="hidden" name="redirectTo" value={showResolved ? "/dashboard?view=resolved#priorities" : "/dashboard#priorities"} />
@@ -635,83 +634,6 @@ export default async function DashboardPage({
           </section>
 
           <aside className="dashboardRightRail">
-            <LatestArrivals messages={todayLatestMessages.map(toLatestArrivalItem)} />
-
-          <aside className="dashboardPanel commitmentPanel">
-            <div className="commitmentWidget">
-              <div className="commitmentWidgetHeader">
-                <div>
-                  <p className="dashboardEyebrow">Commitments</p>
-                  <strong>{commitmentSummary.openCount > 0 ? `${commitmentSummary.openCount} active` : "No open items"}</strong>
-                </div>
-                <span>{commitmentSummary.dueSoonCount} due soon</span>
-              </div>
-              {commitmentSummary.openCount > 0 ? (
-                <div className="commitmentMiniList">
-                  {[...commitmentSummary.myCommitments, ...commitmentSummary.waitingOnOthers].slice(0, 4).map((commitment) => (
-                    <Link className="commitmentMiniItem" href="/commitments" key={commitment.id}>
-                      <span>{commitment.kind === "waiting_on_other" ? "Waiting" : "You owe"}</span>
-                      <strong>{commitment.title}</strong>
-                      <small>{commitment.counterparty ?? "Unknown sender"}</small>
-                    </Link>
-                  ))}
-                </div>
-              ) : (
-                <p className="setupNote">New requests like "send proposal by Friday" will appear here after Gmail sync.</p>
-              )}
-              <Link className="connectButton subtle" href="/commitments">Open commitments</Link>
-            </div>
-          </aside>
-
-          <section id="followups" className="dashboardPanel followupPanel">
-            <p className="dashboardEyebrow">Follow-up Radar</p>
-            <h2>{dailyDigest.followUpCount > 0 ? `${dailyDigest.followUpCount} follow-ups detected` : "No follow-ups due"}</h2>
-            <p>{dailyDigest.followUpCount > 0 ? "Mailodi found relationship threads that may need a response or a nudge." : "No relationship follow-up risk was found in the latest sync."}</p>
-            <div className="digestSummaryGrid">
-              <div><span>Follow-ups</span><strong>{dailyDigest.followUpCount}</strong></div>
-              <div><span>Urgent</span><strong>{dailyDigest.urgentCount}</strong></div>
-              <div><span>Ignored</span><strong>{dailyDigest.ignoredCount}</strong></div>
-            </div>
-            <div className="digestActionBox">
-              <span>Next best action</span>
-              <strong>{dailyDigest.nextAction}</strong>
-            </div>
-          </section>
-
-          <section className="dashboardPanel relationshipPanel">
-            <p className="dashboardEyebrow">Relationships at Risk</p>
-            <h2>{hasSyncedMessages ? "People to check" : "How Mailodi works"}</h2>
-            {hasSyncedMessages ? (
-              <div className="followupRows">
-                {dailyDigest.followUps.length > 0 ? dailyDigest.followUps.map((item, index) => (
-                  <div className="followupRow" key={`${item.subject}-${item.sender}`}>
-                    <span className="followupIndex">{String(index + 1).padStart(2, "0")}</span>
-                    <div>
-                      <strong>{item.subject}</strong>
-                      <small>{item.sender}</small>
-                    </div>
-                    <b>{item.action}</b>
-                  </div>
-                )) : (
-                  <div className="followupRow emptyFollowupRow">
-                    <span className="followupIndex">OK</span>
-                    <div>
-                      <strong>No relationships at risk</strong>
-                      <small>Mailodi did not find relationship risk in the latest sync.</small>
-                    </div>
-                    <b>Clear</b>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="howItWorksGrid">
-                <div><span>1</span><strong>Connect Gmail</strong><p>Approve read-only access with the same Gmail used to sign in.</p></div>
-                <div><span>2</span><strong>Automatic scan</strong><p>Mailodi ranks urgent, risky, useful, and noisy emails immediately.</p></div>
-                <div><span>3</span><strong>Watch mode</strong><p>New important arrivals appear automatically in the dashboard.</p></div>
-              </div>
-            )}
-          </section>
-
           <section id="digest" className="dashboardPanel digestPanel">
             <p className="dashboardEyebrow">Daily Digest</p>
             <h2>{dailyDigest.headline}</h2>
@@ -750,6 +672,84 @@ export default async function DashboardPage({
               </div>
             ) : null}
           </section>
+
+            <LatestArrivals messages={todayLatestMessages.map(toLatestArrivalItem)} />
+
+          <section id="followups" className="dashboardPanel followupPanel">
+            <p className="dashboardEyebrow">Follow-up Radar</p>
+            <h2>{dailyDigest.followUpCount > 0 ? `${dailyDigest.followUpCount} follow-ups detected` : "No follow-ups due"}</h2>
+            <p>{dailyDigest.followUpCount > 0 ? "Mailodi found relationship threads that may need a response or a nudge." : "No relationship follow-up risk was found in the latest sync."}</p>
+            <div className="digestSummaryGrid">
+              <div><span>Follow-ups</span><strong>{dailyDigest.followUpCount}</strong></div>
+              <div><span>Urgent</span><strong>{dailyDigest.urgentCount}</strong></div>
+              <div><span>Ignored</span><strong>{dailyDigest.ignoredCount}</strong></div>
+            </div>
+            <div className="digestActionBox">
+              <span>Next best action</span>
+              <strong>{dailyDigest.nextAction}</strong>
+            </div>
+          </section>
+
+          <section className="dashboardPanel commitmentPanel">
+            <div className="commitmentWidget">
+              <div className="commitmentWidgetHeader">
+                <div>
+                  <p className="dashboardEyebrow">Commitments</p>
+                  <strong>{commitmentSummary.openCount > 0 ? `${commitmentSummary.openCount} active` : "No open items"}</strong>
+                </div>
+                <span>{commitmentSummary.dueSoonCount} due soon</span>
+              </div>
+              {commitmentSummary.openCount > 0 ? (
+                <div className="commitmentMiniList">
+                  {[...commitmentSummary.myCommitments, ...commitmentSummary.waitingOnOthers].slice(0, 4).map((commitment) => (
+                    <Link className="commitmentMiniItem" href="/commitments" key={commitment.id}>
+                      <span>{commitment.kind === "waiting_on_other" ? "Waiting" : "You owe"}</span>
+                      <strong>{commitment.title}</strong>
+                      <small>{commitment.counterparty ?? "Unknown sender"}</small>
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <p className="setupNote">New requests like "send proposal by Friday" will appear here after Gmail sync.</p>
+              )}
+              <Link className="connectButton subtle" href="/commitments">Open commitments</Link>
+            </div>
+          </section>
+
+          <section className="dashboardPanel relationshipPanel">
+            <p className="dashboardEyebrow">Relationships at Risk</p>
+            <h2>{hasSyncedMessages ? "People to check" : "How Mailodi works"}</h2>
+            {hasSyncedMessages ? (
+              <div className="followupRows">
+                {dailyDigest.followUps.length > 0 ? dailyDigest.followUps.map((item, index) => (
+                  <div className="followupRow" key={`${item.subject}-${item.sender}`}>
+                    <span className="followupIndex">{String(index + 1).padStart(2, "0")}</span>
+                    <div>
+                      <strong>{item.subject}</strong>
+                      <small>{item.sender}</small>
+                    </div>
+                    <b>{item.action}</b>
+                  </div>
+                )) : (
+                  <div className="followupRow emptyFollowupRow">
+                    <span className="followupIndex">OK</span>
+                    <div>
+                      <strong>No relationships at risk</strong>
+                      <small>Mailodi did not find relationship risk in the latest sync.</small>
+                    </div>
+                    <b>Clear</b>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="howItWorksGrid">
+                <div><span>1</span><strong>Connect Gmail</strong><p>Approve read-only access with the same Gmail used to sign in.</p></div>
+                <div><span>2</span><strong>Automatic scan</strong><p>Mailodi ranks urgent, risky, useful, and noisy emails immediately.</p></div>
+                <div><span>3</span><strong>Watch mode</strong><p>New important arrivals appear automatically in the dashboard.</p></div>
+              </div>
+            )}
+          </section>
+
           </aside>
         </div>
       </section>

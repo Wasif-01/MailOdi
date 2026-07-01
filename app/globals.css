@@ -9183,3 +9183,282 @@ h1,
     justify-items: start;
   }
 }
+
+/* Command-center exactness pass: terminal layout, Gmail-like inbox cards. */
+.referenceDashboard .dashboardHeader {
+  border-bottom: 0;
+  padding: 24px 32px 22px;
+}
+
+.referenceDashboard .dashboardHeader h1 {
+  font-size: 32px;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+}
+
+.referenceDashboard .dashboardHeader > div:first-child {
+  max-width: none;
+}
+
+.referenceDashboard .dashboardHeader .userSyncPill,
+.referenceDashboard .dashboardHeader .planSnapshot {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.referenceDashboard .dashboardHeader .planSnapshot {
+  margin-left: 10px;
+}
+
+.referenceDashboard .dashboardGrid {
+  grid-template-columns: minmax(0, 1fr) 380px;
+}
+
+.referenceDashboard .panelHeader {
+  border-bottom: 1px solid #e5e3de;
+  margin: 0 0 20px;
+  padding-bottom: 16px;
+}
+
+.referenceDashboard .panelHeader h2 {
+  font-size: 13px;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #777;
+}
+
+.referenceDashboard .priorityPanel .panelHeader {
+  align-items: center;
+}
+
+.referenceDashboard .priorityPanel .panelHeaderActions {
+  margin-left: auto;
+}
+
+.referenceDashboard .priorityList {
+  gap: 12px;
+}
+
+.referenceDashboard .priorityCard {
+  display: block;
+  border: 1px solid #e5e3de;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.referenceDashboard .priorityCard > div:first-child {
+  min-height: 182px;
+  padding: 20px 70px 14px 48px;
+}
+
+.referenceDashboard .priorityCard > div:first-child > strong {
+  max-width: 720px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.referenceDashboard .priorityCard > div:first-child > p {
+  max-width: 860px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.referenceDashboard .priorityScorePill {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  min-height: 30px;
+  border-radius: 7px;
+  background: #f2f0eb;
+  color: #8b94a5;
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono), monospace;
+  font-size: 13px;
+  font-weight: 850;
+  padding: 5px 9px;
+}
+
+.referenceDashboard .priorityActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid #f2f0eb;
+  background: #fafaf8;
+  padding: 14px 20px;
+}
+
+.referenceDashboard .priorityActions > button,
+.referenceDashboard .messageStateActions button {
+  min-width: 116px;
+}
+
+.referenceDashboard .messageStateActions {
+  display: flex;
+  gap: 10px;
+}
+
+.referenceDashboard .messageStateActions button[value="resolved"] {
+  border-color: #fca5a5;
+  background: #fff;
+  color: #dc2626;
+}
+
+.referenceDashboard .messageFeedbackActions {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.referenceDashboard .messageFeedbackActions button {
+  min-width: 82px;
+}
+
+.referenceDashboard .messageFeedbackActions button[value="risky_sender"] {
+  display: none;
+}
+
+.referenceDashboard .priorityActions .replyDraft {
+  flex: 0 0 100%;
+  order: 10;
+  margin-top: 10px;
+}
+
+.referenceDashboard .priorityActions .replyDraftToggle {
+  justify-content: flex-start;
+  width: auto;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: #555;
+  padding-left: 0;
+}
+
+.referenceDashboard .priorityActions .replyDraftBox {
+  margin-top: 12px;
+}
+
+.referenceDashboard .dashboardRightRail {
+  background: #f2f0eb;
+}
+
+.referenceDashboard .dashboardRightRail > .dashboardPanel {
+  flex: 0 0 auto;
+}
+
+.referenceDashboard .dashboardRightRail > .digestPanel {
+  order: 1;
+  background: #13132b;
+  padding: 28px 24px;
+}
+
+.referenceDashboard .dashboardRightRail > .latestPanel {
+  order: 2;
+}
+
+.referenceDashboard .dashboardRightRail > .followupPanel {
+  order: 3;
+}
+
+.referenceDashboard .dashboardRightRail > .commitmentPanel {
+  order: 4;
+}
+
+.referenceDashboard .dashboardRightRail > .relationshipPanel {
+  order: 5;
+}
+
+.referenceDashboard .latestPanel .panelHeader,
+.referenceDashboard .followupPanel .panelHeader,
+.referenceDashboard .commitmentPanel .panelHeader {
+  border-bottom: 0;
+  margin-bottom: 16px;
+  padding-bottom: 0;
+}
+
+.referenceDashboard .latestArrivalRow {
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  min-height: 64px;
+}
+
+.referenceDashboard .latestArrivalMain strong {
+  color: #1a1a1a;
+}
+
+.referenceDashboard .latestArrivalMain em {
+  color: #e8522a;
+  font-weight: 650;
+}
+
+.referenceDashboard .latestArrivalMeta small {
+  background: #ebf1ff;
+  color: #2563eb;
+}
+
+.referenceDashboard .latestMoreButton {
+  border: 1px solid #f5c07a;
+  background: #fff8e8;
+  color: #b45309;
+}
+
+.referenceDashboard .followupPanel .digestSummaryGrid,
+.referenceDashboard .followupPanel .digestActionBox {
+  display: none;
+}
+
+.referenceDashboard .commitmentPanel .connectButton {
+  width: 100%;
+  margin-top: 16px;
+}
+
+@media (min-width: 1181px) {
+  .referenceDashboard .dashboardHeader,
+  .referenceDashboard .dashboardNotice,
+  .referenceDashboard .onboardingPanel,
+  .referenceDashboard .safetyStrip,
+  .referenceDashboard .usagePanel {
+    position: relative;
+    z-index: 2;
+  }
+}
+
+@media (max-width: 1180px) {
+  .referenceDashboard .dashboardHeader .planSnapshot {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .referenceDashboard .priorityCard > div:first-child {
+    min-height: 0;
+    padding: 18px 18px 14px 42px;
+  }
+
+  .referenceDashboard .priorityScorePill {
+    position: static;
+    margin: 0 0 10px;
+  }
+
+  .referenceDashboard .priorityActions,
+  .referenceDashboard .messageStateActions,
+  .referenceDashboard .messageFeedbackActions {
+    display: grid;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .referenceDashboard .messageFeedbackActions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .referenceDashboard .messageFeedbackActions span {
+    grid-column: 1 / -1;
+  }
+}

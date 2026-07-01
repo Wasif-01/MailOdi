@@ -239,3 +239,7 @@ not_important feedback option to "Ignore" for better fit and familiarity.
 ## Update Log - 2026-07-01 Command Center Shell V2
 - Completed: dashboard command-center shell based on the supplied HTML reference, with fixed desktop frame, independently scrolling priority inbox and right rail, and today-only latest-arrival list rows.
 - Remaining: visual QA on live Vercel, then continue durable background jobs, real AI model integration, production notifications, billing, OAuth verification, monitoring, security hardening, and data export/deletion automation.
+
+## Update Log - 2026-07-01 Command Center Shell V3
+- Completed: refined command-center ordering and card presentation to match the screenshots more closely, including Daily Digest first in the right rail and Gmail-like priority email rows.
+- Remaining: live deployment QA, then continue durable background jobs, real AI model integration, notification system, billing/subscription, Google OAuth verification, monitoring, and security hardening.

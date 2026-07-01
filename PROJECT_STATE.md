@@ -434,3 +434,8 @@ not_important from "Not important" to "Ignore" so the button and saved-feedback 
 - Wrapped Latest Arrivals, Commitments, Follow-Up Radar, Relationships at Risk, and Daily Digest into a right-side rail inspired by the supplied HTML reference.
 - Replaced the old Latest Arrivals accordion with a client-side row list that shows today's latest Gmail arrivals only, displays five rows by default, supports a More button, and opens a detail drawer on row click.
 - Kept Gmail sync, DB polling, AI scoring, feedback, reviewed/removed state, reply drafts, and commitment logic unchanged.
+
+## Update Log - 2026-07-01 Command Center Shell V3
+- Matched the provided screenshot direction more closely: Daily Digest now leads the right command panel, followed by Latest Arrivals, Follow-Up Radar, Commitments, and Relationships.
+- Adjusted AI Priority Inbox cards into Gmail-like full-width rows with the AI score in the message header and action/feedback controls in a bottom command row.
+- Latest Arrivals now shows compact today's-email rows with `More (remaining)` instead of expanding every email into card blocks.

@@ -30,7 +30,8 @@ export function LatestArrivals({ messages }: LatestArrivalsProps) {
   const [visibleCount, setVisibleCount] = useState(5);
   const [selected, setSelected] = useState<LatestArrivalItem | null>(null);
   const visibleMessages = messages.slice(0, visibleCount);
-  const hasMore = visibleCount < messages.length;
+  const remainingCount = Math.max(messages.length - visibleCount, 0);
+  const hasMore = remainingCount > 0;
 
   return (
     <section className="dashboardPanel latestPanel">
@@ -63,7 +64,7 @@ export function LatestArrivals({ messages }: LatestArrivalsProps) {
 
           {hasMore ? (
             <button className="latestMoreButton" type="button" onClick={() => setVisibleCount((count) => count + 5)}>
-              More
+              More ({remainingCount})
             </button>
           ) : null}
         </>
