@@ -8061,34 +8061,34 @@ h1,
 .referenceDashboard .safetyStrip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: 14px;
   margin: 0;
   border-top: 1px solid var(--ref-rule);
   border-bottom: 1px solid var(--ref-rule);
   background: var(--ref-bg);
-  padding: 16px 32px;
+  padding: 10px 30px;
 }
 
 .referenceDashboard .safetyStrip div {
-  min-height: 92px;
+  min-height: 58px;
   border: 0;
   border-radius: 10px;
   background: #ebf1ff;
-  padding: 14px 18px;
+  padding: 10px 16px;
 }
 
 .referenceDashboard .safetyStrip strong {
   display: block;
   color: var(--ref-blue);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 800;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 .referenceDashboard .safetyStrip span {
   color: #555;
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 12px;
+  line-height: 1.35;
 }
 
 .referenceDashboard .dashboardGrid {
@@ -8845,12 +8845,12 @@ h1,
 }
 
 .referenceDashboard .usagePanel .dashboardMetrics div {
-  min-height: 104px;
+  min-height: 76px;
   border: 0;
   border-right: 1px solid #e5e3de;
   border-radius: 0;
   background: transparent;
-  padding: 20px 32px;
+  padding: 12px 30px;
 }
 
 .referenceDashboard .usagePanel .dashboardMetrics div:last-child {
@@ -8860,7 +8860,7 @@ h1,
 .referenceDashboard .usagePanel .dashboardMetrics span {
   color: #777;
   font-family: var(--font-mono), monospace;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 850;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -8868,9 +8868,9 @@ h1,
 
 .referenceDashboard .usagePanel .dashboardMetrics strong {
   color: #1a1a1a;
-  font-size: 32px;
+  font-size: 28px;
   line-height: 1;
-  margin-top: 8px;
+  margin-top: 5px;
 }
 
 .referenceDashboard .priorityPanel {
@@ -8882,7 +8882,7 @@ h1,
   border: 0;
   border-right: 1px solid #e5e3de;
   border-radius: 0;
-  padding: 24px 32px;
+  padding: 20px 30px;
 }
 
 .referenceDashboard .dashboardRightRail {
@@ -8921,11 +8921,11 @@ h1,
 
 .referenceDashboard .dashboardRightRail > .dashboardPanel:not(.digestPanel) {
   background: #fff;
-  padding: 24px;
+  padding: 20px 22px;
 }
 
 .referenceDashboard .dashboardRightRail > .digestPanel {
-  padding: 28px 24px;
+  padding: 22px;
 }
 
 .referenceDashboard .latestPanel {
@@ -9187,13 +9187,25 @@ h1,
 /* Command-center exactness pass: terminal layout, Gmail-like inbox cards. */
 .referenceDashboard .dashboardHeader {
   border-bottom: 0;
-  padding: 24px 32px 22px;
+  padding: 12px 30px 10px;
 }
 
 .referenceDashboard .dashboardHeader h1 {
-  font-size: 32px;
+  font-size: 28px;
   font-weight: 850;
   letter-spacing: -0.02em;
+  line-height: 1.08;
+  margin: 4px 0 6px;
+}
+
+.referenceDashboard .dashboardHeader .dashboardEyebrow {
+  margin-bottom: 2px;
+}
+
+.referenceDashboard .dashboardHeader p:not(.dashboardEyebrow) {
+  font-size: 14px;
+  line-height: 1.35;
+  margin: 0 0 9px;
 }
 
 .referenceDashboard .dashboardHeader > div:first-child {
@@ -9210,14 +9222,20 @@ h1,
   margin-left: 10px;
 }
 
+.referenceDashboard .dashboardHeader .userSyncPill,
+.referenceDashboard .dashboardHeader .planSnapshot {
+  min-height: 32px;
+  padding: 6px 12px;
+}
+
 .referenceDashboard .dashboardGrid {
   grid-template-columns: minmax(0, 1fr) 380px;
 }
 
 .referenceDashboard .panelHeader {
   border-bottom: 1px solid #e5e3de;
-  margin: 0 0 20px;
-  padding-bottom: 16px;
+  margin: 0 0 16px;
+  padding-bottom: 12px;
 }
 
 .referenceDashboard .panelHeader h2 {

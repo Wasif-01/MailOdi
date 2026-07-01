@@ -443,3 +443,7 @@ not_important from "Not important" to "Ignore" so the button and saved-feedback 
 ## Update Log - 2026-07-01 Commitments Empty State
 - Restyled the dashboard Commitments empty state to match the command-panel screenshot: top label and due-soon pill, centered pin-style marker, and concise helper text.
 - The Open commitments link now appears only when there are real commitment rows to inspect.
+
+## Update Log - 2026-07-02 Dashboard Header Height
+- Reduced dashboard header, usage strip, safety info-card, and panel-header vertical spacing so AI Priority Inbox and the right command rail get more visible working height.
+- Live homepage responded with 200, but `/dashboard` returned a production 404 during the check; local production build still includes `/dashboard`, so Vercel deployment/domain state needs confirmation after push.
