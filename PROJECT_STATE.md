@@ -96,8 +96,9 @@ Current background mechanisms:
 - Cron-style endpoint exists at `/api/cron/gmail-sync`, enqueues connected inbox sync jobs, and processes a small batch when called with `Authorization: Bearer CRON_SECRET`.
 - Protected worker endpoint exists at `/api/jobs/run`, draining queued jobs when called with `Authorization: Bearer JOB_RUN_SECRET` or `CRON_SECRET`.
 - `vercel.json` configures one daily Hobby-safe Vercel Cron run for `/api/cron/gmail-sync` at `30 2 * * *` UTC, which is 8:00 AM India time.
+- `.github/workflows/mailodi-cron.yml` configures a 15-minute GitHub Actions fallback scheduler that calls `/api/cron/gmail-sync` with `secrets.CRON_SECRET`.
 
-Limitation: the production scheduler is currently a daily recovery job because Vercel Hobby cron is limited to daily frequency. More frequent draining needs Vercel Pro, an external scheduler, or another queue runner.
+Limitation: the high-frequency fallback depends on GitHub Actions schedule reliability and a GitHub repository secret named `CRON_SECRET`. Vercel-native high-frequency cron still needs Vercel Pro.
 
 ### Gmail Integration
 
@@ -147,7 +148,7 @@ Implemented:
 ### Partially Implemented
 
 - Gmail Pub/Sub push: route/watch foundation exists; reliability depends on Pub/Sub setup, renewal, and monitoring.
-- Scheduled sync: API route and daily Vercel Cron recovery schedule exist.
+- Scheduled sync: API route, daily Vercel Cron recovery, and 15-minute GitHub Actions fallback schedule exist.
 - Notifications: outside-app notification work is paused/removed.
 - Commitments: rule-based only; no LLM extraction or completion detection from sent replies.
 - Preferences: stored but not deeply applied to scoring.
@@ -314,7 +315,7 @@ Critical:
 
 - Google OAuth production verification
 - Automatic Gmail watch renewal
-- Higher-frequency scheduled invocation for the durable job worker
+- Vercel-native high-frequency scheduled invocation for the durable job worker
 - Error monitoring and alerting
 - Role-based admin auth
 - Production Clerk environment
@@ -348,7 +349,7 @@ Nice to have:
 - Runtime schema creation instead of formal migrations
 - Rule logic split across multiple files without one intelligence interface
 - Query-secret admin pages
-- Durable DB-backed queue currently has daily recovery only, not high-frequency draining
+- High-frequency draining currently uses GitHub Actions, not Vercel-native cron
 - Gmail push syncs latest inbox instead of true history delta
 - Usage counting and fetched-message behavior are not perfectly aligned
 - Dashboard page is large and mixes UI/business logic
@@ -360,7 +361,7 @@ Nice to have:
 ## 10. Recommended Next Tasks
 
 1. Add `/commitments` to `proxy.ts` protected matcher. Complexity: low.
-2. Upgrade scheduler frequency through Vercel Pro or an external scheduler if near-real-time recovery is needed. Complexity: medium.
+2. Confirm GitHub Actions `CRON_SECRET` is configured and observe 15-minute scheduler runs. Complexity: low.
 3. Add automatic Gmail watch renewal through the queue. Complexity: medium.
 4. Add formal SQL migrations. Complexity: medium.
 5. Improve commitment detection and completion state. Complexity: medium.
@@ -462,6 +463,11 @@ not_important from "Not important" to "Ignore" so the button and saved-feedback 
 - Added `vercel.json` with one daily cron for `/api/cron/gmail-sync` at `30 2 * * *` UTC / 8:00 AM IST.
 - Added scheduler secrets to `.env.example`: `CRON_SECRET` and optional `JOB_RUN_SECRET`.
 - Current scheduler is intentionally Hobby-safe daily recovery; Pub/Sub remains the near-real-time path.
+
+## Update Log - 2026-07-02 GitHub Actions 15-Minute Scheduler
+- Added `.github/workflows/mailodi-cron.yml` to call `/api/cron/gmail-sync` every 15 minutes.
+- This keeps Vercel Hobby deployment safe while giving MailOdi a much better fallback if Pub/Sub misses a notification.
+- Requires GitHub repository secret `CRON_SECRET` matching the Vercel `CRON_SECRET`.
 
 ## Update Log - 2026-07-02 Dashboard Header Height
 - Reduced dashboard header, usage strip, safety info-card, and panel-header vertical spacing so AI Priority Inbox and the right command rail get more visible working height.

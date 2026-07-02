@@ -310,8 +310,9 @@ Behavior:
 Schedule:
 
 - Configured in `vercel.json` as `30 2 * * *`, a daily Hobby-safe recovery run at 8:00 AM India time.
+- Also triggered by `.github/workflows/mailodi-cron.yml` every 15 minutes through GitHub Actions.
 
-Status: implemented endpoint with daily Vercel Cron schedule.
+Status: implemented endpoint with daily Vercel Cron schedule and 15-minute GitHub Actions fallback.
 
 ## GET /api/jobs/run
 
@@ -430,3 +431,8 @@ Response body:
 
 - Added `vercel.json` daily cron for `/api/cron/gmail-sync` using schedule `30 2 * * *`.
 - The cron endpoint still requires `CRON_SECRET` in Vercel environment variables.
+
+## Update Log - 2026-07-02 GitHub Actions 15-Minute Scheduler
+
+- Added `.github/workflows/mailodi-cron.yml`, which calls `/api/cron/gmail-sync` every 15 minutes.
+- The GitHub workflow requires a repository secret named `CRON_SECRET`.

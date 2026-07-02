@@ -16,11 +16,11 @@ Last updated: 2026-07-02
 - Dependencies: Gmail Pub/Sub topic, Pub/Sub permissions, scheduler
 - Why: Gmail watch expires; production cannot rely on users clicking renew.
 
-### Configure higher-frequency scheduled invocation
+### Verify 15-minute GitHub scheduler
 
-- Complexity: Medium
-- Dependencies: `CRON_SECRET`, optional `JOB_RUN_SECRET`, Vercel Cron or external scheduler
-- Why: Durable queue foundation and daily Vercel Cron recovery exist, but near-real-time recovery needs Vercel Pro or an external scheduler because Hobby cron is daily only.
+- Complexity: Low
+- Dependencies: GitHub repository secret `CRON_SECRET`
+- Why: GitHub Actions now calls `/api/cron/gmail-sync` every 15 minutes, but the secret must be present and first runs should be checked.
 
 ### Google OAuth production verification
 
@@ -179,7 +179,7 @@ Last updated: 2026-07-02
 
 1. Protect `/commitments` in middleware.
 2. Add SQL migration docs or migration script.
-3. Configure higher-frequency scheduled invocation if/when Vercel Pro or an external scheduler is available.
+3. Add GitHub repository secret `CRON_SECRET` and verify the 15-minute workflow runs.
 4. Add tests for scoring/trust/commitments.
 5. Improve commitment UI with edit/create/manual complete.
 6. Apply settings preferences to scoring.
@@ -272,3 +272,16 @@ Still remaining:
 - Confirm `CRON_SECRET` exists in Vercel Production environment variables.
 - Watch the next Vercel deployment to verify the cron config is accepted.
 - Add automatic Gmail watch renewal as a queue job.
+
+## Update Log - 2026-07-02 GitHub Actions 15-Minute Scheduler
+
+Completed:
+
+- Added `.github/workflows/mailodi-cron.yml` to trigger `/api/cron/gmail-sync` every 15 minutes.
+- Kept the Vercel daily cron as a Hobby-safe backup.
+
+Still remaining:
+
+- Add GitHub repository secret `CRON_SECRET` with the same value used in Vercel.
+- Verify the first scheduled/manual GitHub Actions run succeeds.
+- Upgrade to Vercel Pro later if we want Vercel-native 15-minute or 1-minute cron.
