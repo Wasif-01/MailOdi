@@ -1,6 +1,6 @@
 ﻿# Mailodi API Documentation
 
-Last updated: 2026-06-30
+Last updated: 2026-07-02
 
 ## Conventions
 
@@ -169,7 +169,7 @@ Decoded message data:
 Success response:
 
 ```json
-{ "received": true }
+{ "received": true, "queued": true, "jobId": 123 }
 ```
 
 Errors:
@@ -178,7 +178,14 @@ Errors:
 - 401 bad secret
 - 400 invalid payload/data
 
-Status: implemented foundation.
+Behavior:
+
+- Validates `PUBSUB_PUSH_SECRET`.
+- Decodes the Gmail notification.
+- Enqueues a durable `gmail_sync` job in `background_jobs`.
+- Attempts a small best-effort queue drain with `after()`, but the queued row remains the durable source of truth if processing fails.
+
+Status: implemented with durable queue foundation.
 
 ## GET /api/gmail/rescore
 
@@ -276,7 +283,7 @@ Status: implemented storage; partial product effect.
 
 ## GET /api/cron/gmail-sync
 
-Purpose: scheduled sync endpoint for connected inboxes.
+Purpose: scheduled fallback sync endpoint for connected inboxes.
 
 Auth: `Authorization: Bearer CRON_SECRET`.
 
@@ -287,13 +294,61 @@ Success response:
 ```json
 {
   "ok": true,
+  "enqueued": 1,
   "processed": 1,
   "newMessages": 1,
   "results": []
 }
 ```
 
-Status: implemented endpoint; scheduler not configured.
+Behavior:
+
+- Lists up to 25 connected inboxes.
+- Enqueues one durable `gmail_sync` job per connection using a 10-minute dedupe bucket.
+- Processes a small ready-job batch immediately.
+
+Status: implemented endpoint; production scheduler not configured.
+
+## GET /api/jobs/run
+
+Purpose: protected durable queue worker endpoint.
+
+Auth: `Authorization: Bearer JOB_RUN_SECRET`. If `JOB_RUN_SECRET` is not set, falls back to `CRON_SECRET`.
+
+Query params:
+
+- `limit`: optional number from 1 to 25. Defaults to 10.
+
+Success response:
+
+```json
+{
+  "ok": true,
+  "processed": 2,
+  "results": [
+    {
+      "id": 123,
+      "jobType": "gmail_sync",
+      "status": "completed",
+      "attempts": 1,
+      "result": {
+        "connectionId": 1,
+        "userId": 1,
+        "checkedCount": 3,
+        "savedCount": 3,
+        "newMessageCount": 1,
+        "limitReached": false
+      }
+    }
+  ]
+}
+```
+
+Errors:
+
+- 401 missing/bad bearer token
+
+Status: implemented.
 
 ## Non-API Admin Routes
 
@@ -360,3 +415,9 @@ Response body:
 - No API contract changes.
 - Dashboard still uses cached database reads and `/api/dashboard/updates` for lightweight polling.
 - Latest Arrivals is now filtered/presented in the dashboard UI as today-only rows with local client-side More/detail behavior; it does not call Gmail API directly.
+
+## Update Log - 2026-07-02 Durable Background Queue
+
+- `/api/gmail/push` now returns `{ received, queued, jobId }` after writing a durable `gmail_sync` job.
+- `/api/cron/gmail-sync` now enqueues connected inbox jobs before processing a small batch.
+- Added `/api/jobs/run` as the protected worker endpoint for draining queued jobs.

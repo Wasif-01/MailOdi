@@ -6,7 +6,7 @@ Last updated: 2026-06-30
 
 Mailodi is a Next.js 16 App Router app deployed on Vercel. It uses Clerk for authentication, Neon Postgres for persistence, Google OAuth/Gmail APIs for inbox access, and rule-based intelligence for priority scoring, sender trust, reply drafting, daily digest, feedback, and commitment detection.
 
-The product is a functional v0. It can onboard users, connect Gmail with read-only OAuth, sync new Gmail messages, score and display priorities, flag risky senders, generate editable reply draft templates, collect feedback, track reviewed/removed state, disconnect Gmail, and detect basic commitments. It is not production-complete yet for paid subscriptions, robust background scheduling, true LLM intelligence, notifications, enterprise controls, or full Google OAuth verification.
+The product is a functional v0. It can onboard users, connect Gmail with read-only OAuth, sync new Gmail messages, score and display priorities, flag risky senders, generate editable reply draft templates, collect feedback, track reviewed/removed state, disconnect Gmail, detect basic commitments, and enqueue durable Gmail background sync jobs. It is not production-complete yet for paid subscriptions, real scheduler configuration, true LLM intelligence, notifications, enterprise controls, or full Google OAuth verification.
 
 ## 1. Current Architecture
 
@@ -63,6 +63,7 @@ API routes live in `app/api`. Core server logic lives in `lib`:
 - `message-feedback.ts` feedback persistence
 - `preferences.ts` user preferences
 - `commitments.ts` commitment schema/detection/state
+- `jobs.ts` durable background job table, enqueueing, claiming, retrying, and Gmail sync processing
 - `crypto.ts` AES-256-GCM token encryption
 
 ### APIs
@@ -83,6 +84,7 @@ Implemented route handlers:
 - `POST /api/commitments/[id]/state`
 - `POST /api/preferences`
 - `GET /api/cron/gmail-sync`
+- `GET /api/jobs/run`
 
 ### Background Jobs
 
@@ -90,10 +92,11 @@ Current background mechanisms:
 
 - Dashboard polling calls `/api/gmail/live` every 30 seconds when visible.
 - Dashboard refreshes server-rendered data every 60 seconds when visible.
-- Gmail Pub/Sub push endpoint exists at `/api/gmail/push` and processes notifications with `after()`.
-- Cron-style endpoint exists at `/api/cron/gmail-sync` and syncs up to 25 connected inboxes when called with `Authorization: Bearer CRON_SECRET`.
+- Gmail Pub/Sub push endpoint exists at `/api/gmail/push`, validates `PUBSUB_PUSH_SECRET`, stores a `gmail_sync` job in `background_jobs`, and then attempts a small best-effort queue drain with `after()`.
+- Cron-style endpoint exists at `/api/cron/gmail-sync`, enqueues connected inbox sync jobs, and processes a small batch when called with `Authorization: Bearer CRON_SECRET`.
+- Protected worker endpoint exists at `/api/jobs/run`, draining queued jobs when called with `Authorization: Bearer JOB_RUN_SECRET` or `CRON_SECRET`.
 
-Limitation: no active `vercel.json` cron schedule is present. Scheduling must be configured later.
+Limitation: the durable DB-backed queue exists, but no active `vercel.json` cron schedule or external scheduler is present. Scheduling must be configured later.
 
 ### Gmail Integration
 
@@ -176,6 +179,7 @@ Current tables:
 - `gmail_message_feedback`
 - `user_preferences`
 - `commitments`
+- `background_jobs`
 
 See `DATABASE_SCHEMA.md` for detailed columns, constraints, relationships, and indexes.
 
@@ -211,6 +215,7 @@ Required Gmail push/watch:
 Optional/conditional:
 
 - `CRON_SECRET`
+- `JOB_RUN_SECRET` (optional; falls back to `CRON_SECRET` for `/api/jobs/run`)
 
 Paused/unused:
 
@@ -258,8 +263,9 @@ Paused/unused:
 2. Google Pub/Sub sends push POST to `/api/gmail/push?secret=...`.
 3. App validates secret.
 4. App decodes base64 Gmail notification.
-5. App finds inbox by email and runs sync.
-6. App updates `gmail_history_id`.
+5. App writes a durable `gmail_sync` job to `background_jobs`.
+6. App returns success to Pub/Sub quickly and optionally drains a small queue batch with `after()`.
+7. The job processor finds the inbox by email or connection id, runs Gmail sync, and updates `gmail_history_id` after successful processing.
 
 ### Watch Renewal
 
@@ -307,7 +313,7 @@ Critical:
 
 - Google OAuth production verification
 - Automatic Gmail watch renewal
-- Real scheduled background jobs
+- Real scheduled invocation for the durable job worker
 - Error monitoring and alerting
 - Role-based admin auth
 - Production Clerk environment
@@ -341,7 +347,7 @@ Nice to have:
 - Runtime schema creation instead of formal migrations
 - Rule logic split across multiple files without one intelligence interface
 - Query-secret admin pages
-- Cron endpoint without cron config
+- Durable DB-backed queue without active production scheduler config
 - Gmail push syncs latest inbox instead of true history delta
 - Usage counting and fetched-message behavior are not perfectly aligned
 - Dashboard page is large and mixes UI/business logic
@@ -353,8 +359,8 @@ Nice to have:
 ## 10. Recommended Next Tasks
 
 1. Add `/commitments` to `proxy.ts` protected matcher. Complexity: low.
-2. Add automatic Gmail watch renewal. Complexity: medium.
-3. Add real cron/workflow scheduling. Complexity: medium.
+2. Configure Vercel Cron or an external scheduler for `/api/cron/gmail-sync` and `/api/jobs/run`. Complexity: medium.
+3. Add automatic Gmail watch renewal through the queue. Complexity: medium.
 4. Add formal SQL migrations. Complexity: medium.
 5. Improve commitment detection and completion state. Complexity: medium.
 6. Apply user preferences to scoring. Complexity: medium.
@@ -443,6 +449,13 @@ not_important from "Not important" to "Ignore" so the button and saved-feedback 
 ## Update Log - 2026-07-01 Commitments Empty State
 - Restyled the dashboard Commitments empty state to match the command-panel screenshot: top label and due-soon pill, centered pin-style marker, and concise helper text.
 - The Open commitments link now appears only when there are real commitment rows to inspect.
+
+## Update Log - 2026-07-02 Durable Background Queue
+- Added `lib/jobs.ts` with a DB-backed `background_jobs` queue, worker claiming, retry/backoff, completion, and failure handling.
+- Changed `/api/gmail/push` to enqueue durable Gmail sync jobs before acknowledging Pub/Sub, then optionally drain a small batch with `after()`.
+- Changed `/api/cron/gmail-sync` to enqueue connected inbox sync jobs and process a small ready-job batch.
+- Added `/api/jobs/run` as a protected worker endpoint using `JOB_RUN_SECRET` or `CRON_SECRET`.
+- Production build passed after the queue changes.
 
 ## Update Log - 2026-07-02 Dashboard Header Height
 - Reduced dashboard header, usage strip, safety info-card, and panel-header vertical spacing so AI Priority Inbox and the right command rail get more visible working height.

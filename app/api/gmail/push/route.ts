@@ -1,5 +1,4 @@
-﻿import { syncGmailConnection } from "@/lib/gmail-sync";
-import { findConnectedInboxConnectionByEmail, updateInboxHistoryId } from "@/lib/inboxes";
+import { enqueueBackgroundJob, processQueuedJobs } from "@/lib/jobs";
 import { after } from "next/server";
 
 export const runtime = "nodejs";
@@ -21,33 +20,6 @@ type GmailPushNotification = {
 function decodePubSubData(data: string) {
   const decoded = Buffer.from(data, "base64").toString("utf8");
   return JSON.parse(decoded) as GmailPushNotification;
-}
-
-async function handleGmailPush(notification: GmailPushNotification) {
-  if (!notification.emailAddress) {
-    console.warn("Gmail push skipped: missing emailAddress.");
-    return;
-  }
-
-  const connection = await findConnectedInboxConnectionByEmail(notification.emailAddress);
-
-  if (!connection) {
-    console.warn(`Gmail push skipped: no connected inbox for ${notification.emailAddress}.`);
-    return;
-  }
-
-  const result = await syncGmailConnection({ user: connection.user, connection });
-
-  if (notification.historyId) {
-    await updateInboxHistoryId(connection.id, notification.historyId);
-  }
-
-  console.log("Gmail push processed", {
-    emailAddress: notification.emailAddress,
-    checkedCount: result.checkedCount,
-    newMessageCount: result.newMessageCount,
-    limitReached: result.limitReached,
-  });
 }
 
 export async function POST(request: Request) {
@@ -85,13 +57,30 @@ export async function POST(request: Request) {
     return Response.json({ error: "Could not decode Gmail push notification." }, { status: 400 });
   }
 
+  if (!notification.emailAddress) {
+    return Response.json({ error: "Gmail push notification is missing emailAddress." }, { status: 400 });
+  }
+
+  const job = await enqueueBackgroundJob({
+    jobType: "gmail_sync",
+    payload: {
+      emailAddress: notification.emailAddress,
+      historyId: notification.historyId,
+      reason: "pubsub",
+      pubSubMessageId: payload.message?.messageId,
+    },
+    dedupeKey: payload.message?.messageId
+      ? `gmail-push:${payload.message.messageId}`
+      : `gmail-push:${notification.emailAddress}:${notification.historyId ?? Date.now()}`,
+  });
+
   after(async () => {
     try {
-      await handleGmailPush(notification);
+      await processQueuedJobs({ limit: 3, workerId: "gmail-push-after" });
     } catch (error) {
-      console.error("Gmail push processing failed", error);
+      console.error("Queued Gmail push processing failed", error);
     }
   });
 
-  return Response.json({ received: true });
+  return Response.json({ received: true, queued: true, jobId: job.id });
 }

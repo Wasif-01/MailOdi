@@ -1,6 +1,6 @@
 ﻿# Mailodi Production TODO
 
-Last updated: 2026-06-30
+Last updated: 2026-07-02
 
 ## P0 Critical
 
@@ -16,11 +16,11 @@ Last updated: 2026-06-30
 - Dependencies: Gmail Pub/Sub topic, Pub/Sub permissions, scheduler
 - Why: Gmail watch expires; production cannot rely on users clicking renew.
 
-### Configure real scheduled jobs
+### Configure real scheduled invocation
 
 - Complexity: Medium
-- Dependencies: `CRON_SECRET`, Vercel Cron or workflow
-- Why: Needed for sync fallback and watch renewal.
+- Dependencies: `CRON_SECRET`, optional `JOB_RUN_SECRET`, Vercel Cron or external scheduler
+- Why: Durable queue foundation exists, but production still needs a reliable scheduler to call `/api/cron/gmail-sync` and/or `/api/jobs/run`.
 
 ### Google OAuth production verification
 
@@ -60,11 +60,11 @@ Last updated: 2026-06-30
 
 ## P1 Important
 
-### Gmail History API incremental sync
+### Harden Gmail History API incremental sync
 
-- Complexity: High
-- Dependencies: stored `gmail_history_id`
-- Why: Current push route syncs latest inbox instead of true delta history.
+- Complexity: Medium-High
+- Dependencies: stored `gmail_history_id`, background job observability
+- Why: Sync now prefers Gmail history deltas, but production needs monitoring for expired/invalid history cursors and fallback behavior.
 
 ### Apply settings preferences to scoring
 
@@ -179,7 +179,7 @@ Last updated: 2026-06-30
 
 1. Protect `/commitments` in middleware.
 2. Add SQL migration docs or migration script.
-3. Configure scheduled watch renewal.
+3. Configure scheduled invocation for `/api/cron/gmail-sync` and `/api/jobs/run`.
 4. Add tests for scoring/trust/commitments.
 5. Improve commitment UI with edit/create/manual complete.
 6. Apply settings preferences to scoring.
@@ -243,3 +243,19 @@ not_important feedback option to "Ignore" for better fit and familiarity.
 ## Update Log - 2026-07-01 Command Center Shell V3
 - Completed: refined command-center ordering and card presentation to match the screenshots more closely, including Daily Digest first in the right rail and Gmail-like priority email rows.
 - Remaining: live deployment QA, then continue durable background jobs, real AI model integration, notification system, billing/subscription, Google OAuth verification, monitoring, and security hardening.
+
+## Update Log - 2026-07-02 Durable Background Queue
+
+Completed:
+
+- Added DB-backed `background_jobs` queue with durable enqueueing, worker claiming, retries, backoff, completion, and failure state.
+- Changed Gmail Pub/Sub push from direct inline sync to durable `gmail_sync` enqueueing.
+- Changed scheduled Gmail sync endpoint to enqueue connected inbox jobs and process a small batch.
+- Added protected `/api/jobs/run` worker endpoint.
+
+Still remaining:
+
+- Configure a real production scheduler.
+- Add automatic Gmail watch renewal as a queued job.
+- Add admin/monitoring UI for failed jobs.
+- Move runtime schema creation into formal migrations.

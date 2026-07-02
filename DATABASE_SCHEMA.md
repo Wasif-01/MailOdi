@@ -230,6 +230,42 @@ Indexes/constraints:
 - Index `commitments_user_status_due_idx` on `(user_id, status, due_date)`
 - Index `commitments_user_kind_idx` on `(user_id, kind)`
 
+## Table: background_jobs
+
+Created in: `lib/jobs.ts`
+
+Purpose: durable DB-backed queue for backend work that should not depend on a dashboard request or a single serverless invocation. Current job type: `gmail_sync`.
+
+Columns:
+
+| Column | Type | Constraints | Notes |
+|---|---|---|---|
+| id | BIGSERIAL | PRIMARY KEY | Job id |
+| job_type | TEXT | NOT NULL | Current value: `gmail_sync` |
+| status | TEXT | NOT NULL DEFAULT `queued` | `queued`, `running`, `completed`, `failed` |
+| dedupe_key | TEXT | UNIQUE, nullable | Prevents duplicate Pub/Sub/cron jobs for the same event window |
+| payload | JSONB | NOT NULL DEFAULT `{}` | Job-specific input such as Gmail email, connection id, history id, reason |
+| attempts | INTEGER | NOT NULL DEFAULT 0 | Incremented when claimed |
+| max_attempts | INTEGER | NOT NULL DEFAULT 5 | Retry ceiling |
+| run_after | TIMESTAMPTZ | NOT NULL DEFAULT NOW() | Delayed retry scheduling |
+| locked_at | TIMESTAMPTZ | nullable | Worker claim timestamp |
+| locked_by | TEXT | nullable | Worker id |
+| last_error | TEXT | nullable | Last failure message |
+| completed_at | TIMESTAMPTZ | nullable | Completion timestamp |
+| created_at | TIMESTAMPTZ | NOT NULL DEFAULT NOW() | Created time |
+| updated_at | TIMESTAMPTZ | NOT NULL DEFAULT NOW() | Updated time |
+
+Relationships:
+
+- Current `gmail_sync` payload can reference `inbox_connections.id` through `payload.connectionId`, but this is intentionally not a foreign key because payload is JSONB and jobs may support other future work types.
+
+Indexes/constraints:
+
+- Primary key on `id`
+- Unique constraint on `dedupe_key`
+- Index `background_jobs_ready_idx` on `(status, run_after, created_at)`
+- Index `background_jobs_type_status_idx` on `(job_type, status)`
+
 ## Future Tables Planned
 
 Suggested future schema additions:
@@ -274,3 +310,8 @@ Suggested future schema additions:
 ## Update Log - 2026-07-01 Command Center Shell V2
 - No database schema changes.
 - Latest Arrivals now uses existing `gmail_messages` timestamps (`received_at`, `internal_date`, `created_at`) to present today-only dashboard rows.
+
+## Update Log - 2026-07-02 Durable Background Queue
+- Added `background_jobs` table for DB-backed durable jobs.
+- Added queue indexes for ready-job claiming and job-type/status filtering.
+- Current queued job type is `gmail_sync`; future job types can reuse the same table through `job_type` and JSONB `payload`.

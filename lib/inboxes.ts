@@ -286,6 +286,48 @@ export async function findConnectedInboxConnectionByEmail(emailAddress: string, 
   return row ? mapConnectedInboxConnection(row) : null;
 }
 
+export async function getConnectedInboxConnectionById(connectionId: number, provider = "gmail") {
+  await ensureInboxConnectionsTable();
+  const sql = getSql();
+
+  const [row] = (await sql`
+    SELECT
+      inbox_connections.id,
+      inbox_connections.user_id,
+      inbox_connections.provider,
+      inbox_connections.provider_account_email,
+      inbox_connections.status,
+      inbox_connections.scopes,
+      inbox_connections.access_token_encrypted,
+      inbox_connections.refresh_token_encrypted,
+      inbox_connections.token_expires_at,
+      inbox_connections.last_sync_at,
+      inbox_connections.gmail_history_id,
+      inbox_connections.gmail_watch_expires_at,
+      inbox_connections.created_at,
+      inbox_connections.updated_at,
+      users.clerk_user_id,
+      users.email,
+      users.first_name,
+      users.last_name,
+      users.image_url,
+      users.plan,
+      users.daily_sync_limit,
+      users.daily_sync_used,
+      users.sync_usage_date,
+      users.created_at AS user_created_at,
+      users.updated_at AS user_updated_at
+    FROM inbox_connections
+    INNER JOIN users ON users.id = inbox_connections.user_id
+    WHERE inbox_connections.id = ${connectionId}
+      AND inbox_connections.provider = ${provider}
+      AND inbox_connections.status = 'connected'
+    LIMIT 1
+  `) as Array<Parameters<typeof mapConnectedInboxConnection>[0]>;
+
+  return row ? mapConnectedInboxConnection(row) : null;
+}
+
 export async function updateInboxAccessToken({
   connectionId,
   accessTokenEncrypted,
