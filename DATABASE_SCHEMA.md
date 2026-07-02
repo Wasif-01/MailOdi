@@ -1,10 +1,27 @@
-﻿# Mailodi Database Schema
+# Mailodi Database Schema
 
 Last updated: 2026-06-30
 
 ## Notes
 
-Schemas are created lazily in application code with `CREATE TABLE IF NOT EXISTS` and incremental `ALTER TABLE ADD COLUMN IF NOT EXISTS`. This document reflects the current code-defined schema.
+Schemas now have a formal baseline migration in `migrations/0001_baseline.sql`, applied with `npm run db:migrate`. Some runtime helpers still keep defensive `CREATE TABLE IF NOT EXISTS` / `ALTER TABLE ADD COLUMN IF NOT EXISTS` guards for backwards compatibility, but migrations are now the source of truth for production schema setup.
+
+## Table: schema_migrations
+
+Created in: `migrations/0001_baseline.sql`
+
+Columns:
+
+| Column | Type | Constraints | Notes |
+|---|---|---|---|
+| version | TEXT | PRIMARY KEY | Migration version, for example `0001_baseline` |
+| applied_at | TIMESTAMPTZ | NOT NULL DEFAULT NOW() | Applied time |
+
+Relationships: none.
+
+Indexes/constraints:
+
+- Primary key on `version`
 
 ## Table: waitlist_subscribers
 
@@ -319,3 +336,9 @@ Suggested future schema additions:
 ## Update Log - 2026-07-02 Automatic Gmail Watch Renewal
 - No new table was needed.
 - Added `gmail_watch_renewal` as a second `background_jobs.job_type` value.
+
+
+## Update Log - 2026-07-02 Formal Baseline Migration
+- Added `migrations/0001_baseline.sql` covering the current Mailodi schema and indexes.
+- Added `schema_migrations` for applied migration tracking.
+- Added `npm run db:migrate`, which applied `0001_baseline` to the configured Neon database.

@@ -1,0 +1,71 @@
+import { describe, expect, it } from "vitest";
+import { detectCommitmentFromMessage } from "@/lib/commitments";
+import type { GmailMessage } from "@/lib/gmail-messages";
+
+function message(overrides: Partial<GmailMessage>): GmailMessage {
+  return {
+    id: 1,
+    user_id: 10,
+    inbox_connection_id: 20,
+    gmail_message_id: "gmail-1",
+    gmail_thread_id: null,
+    subject: null,
+    from_email: "rahul@example.com",
+    from_name: "Rahul",
+    snippet: null,
+    label_ids: [],
+    priority_score: null,
+    priority_label: null,
+    priority_reason: null,
+    suggested_action: null,
+    sender_trust_score: null,
+    sender_trust_label: null,
+    sender_trust_reason: null,
+    feedback_type: null,
+    feedback_at: null,
+    reviewed_at: null,
+    resolved_at: null,
+    internal_date: null,
+    received_at: null,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+    ...overrides,
+  };
+}
+
+describe("detectCommitmentFromMessage", () => {
+  it("detects casual return-book requests with a deadline", () => {
+    const result = detectCommitmentFromMessage(message({
+      subject: "Book return",
+      snippet: "Hey Wasif, you have to give my physics book by tomorrow.",
+    }));
+
+    expect(result).not.toBeNull();
+    expect(result?.kind).toBe("user_owes");
+    expect(result?.title).toBe("Return book");
+    expect(result?.confidence).toBeGreaterThanOrEqual(90);
+    expect(result?.dueDate).toBeInstanceOf(Date);
+  });
+
+  it("detects waiting-on-other promises", () => {
+    const result = detectCommitmentFromMessage(message({
+      subject: "Proposal update",
+      snippet: "I will send the proposal by Friday.",
+      from_name: "Client",
+    }));
+
+    expect(result).not.toBeNull();
+    expect(result?.kind).toBe("waiting_on_other");
+    expect(result?.title).toBe("Waiting for Client");
+  });
+
+  it("ignores no-reply and verification messages", () => {
+    const result = detectCommitmentFromMessage(message({
+      from_email: "no-reply@example.com",
+      subject: "Your verification code",
+      snippet: "Your one-time code is 123456.",
+    }));
+
+    expect(result).toBeNull();
+  });
+});

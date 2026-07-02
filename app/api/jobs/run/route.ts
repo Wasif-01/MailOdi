@@ -1,3 +1,4 @@
+import { getBoundedIntegerParam } from "@/lib/api-helpers";
 import { processQueuedJobs } from "@/lib/jobs";
 import { NextResponse } from "next/server";
 
@@ -5,13 +6,13 @@ export const runtime = "nodejs";
 
 function getRequestedLimit(request: Request) {
   const url = new URL(request.url);
-  const requestedLimit = Number(url.searchParams.get("limit") ?? 10);
 
-  if (!Number.isFinite(requestedLimit)) {
-    return 10;
-  }
-
-  return Math.max(1, Math.min(25, Math.floor(requestedLimit)));
+  return getBoundedIntegerParam({
+    value: url.searchParams.get("limit"),
+    defaultValue: 10,
+    min: 1,
+    max: 25,
+  });
 }
 
 export async function GET(request: Request) {

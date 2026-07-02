@@ -4,14 +4,6 @@ Last updated: 2026-07-02
 
 ## P0 Critical
 
-
-### Verify 15-minute GitHub scheduler
-
-- Complexity: Low
-- Dependencies: GitHub repository secret `CRON_SECRET`
-- Why: GitHub Actions now calls `/api/cron/gmail-sync` every 15 minutes, but the secret must be present and first runs should be checked.
-
-
 ### Google OAuth production verification
 
 - Complexity: High
@@ -23,12 +15,6 @@ Last updated: 2026-07-02
 - Complexity: Medium
 - Dependencies: Clerk roles/metadata
 - Why: Query-key admin links are not production-grade.
-
-### Formal database migrations
-
-- Complexity: Medium
-- Dependencies: choose migration approach
-- Why: Runtime schema creation is risky as product grows.
 
 ### Data deletion and export controls
 
@@ -49,6 +35,12 @@ Last updated: 2026-07-02
 - Why: Public API routes and sync endpoints need protection.
 
 ## P1 Important
+
+### Migration discipline
+
+- Complexity: Medium
+- Dependencies: baseline migration exists
+- Why: `0001_baseline` is applied, but future schema changes should move into migrations before runtime DDL guards are removed.
 
 ### Harden Gmail History API incremental sync
 
@@ -72,16 +64,20 @@ Last updated: 2026-07-02
   - Completion detection
   - Waiting-on-others follow-up timers
 
-### Add tests
+### Expand tests
 
 - Complexity: Medium
-- Dependencies: test runner decision
-- Coverage:
+- Dependencies: Vitest is installed
+- Current coverage:
   - priority scoring
   - sender trust
-  - reply category blocking
   - commitment detection
-  - API route helpers
+  - API parameter helper
+- Remaining coverage:
+  - reply category blocking
+  - database-backed API routes
+  - Gmail sync helper behavior
+  - background job retry/alert behavior
 
 ### Payment/subscription foundation
 
@@ -167,14 +163,13 @@ Last updated: 2026-07-02
 
 ## Suggested Next Sprint Order
 
-1. Add SQL migration docs or migration script.
-2. Verify the 15-minute workflow and job-alert failure path in GitHub Actions.
-3. Add tests for scoring/trust/commitments.
+1. Replace admin query-key access with Clerk roles.
+2. Add data export/deletion controls.
+3. Expand test coverage for database-backed API routes and integration flows.
 4. Improve commitment UI with edit/create/manual complete.
 5. Apply settings preferences to scoring.
-6. Add admin roles.
+6. Continue migration discipline and remove runtime schema guards later.
 7. Start subscription schema and entitlement checks.
-
 
 ## Update Log - 2026-06-30
 
@@ -188,20 +183,17 @@ Still remaining:
 - Commitment v1 with editable commitments, completion detection, and stronger extraction.
 - Real AI model integration.
 
-
 ## Update Log - 2026-06-30 UI Polish
 
 Completed in this pass:
 
-- Renamed the visible 
+- Renamed the visible
 not_important feedback option to "Ignore" for better fit and familiarity.
 - Separated Commitments into its own dashboard card, independent from Production path.
-
 
 ## Update Log - 2026-06-30 Dashboard Layout Repair
 - Completed: improved dashboard priority-card layout, commitments panel layout, and commitments empty-state presentation.
 - Remaining: real AI model integration, robust background queues, production notifications, billing, Google OAuth verification, and commitment intelligence v1.
-
 
 ## Update Log - 2026-06-30 Dashboard Compact V2
 - Completed: compact dashboard workspace layout for Production path, Commitments, Follow-ups, Daily Digest, and Latest arrivals.
@@ -299,7 +291,6 @@ Still remaining:
 - Verify GitHub notification delivery from the job-alert workflow step.
 - Replace query-key admin auth with Clerk role-based admin access.
 
-
 ## Update Log - 2026-07-02 Background Job Alerts
 
 Completed:
@@ -314,10 +305,24 @@ Still remaining:
 - Verify the first manual or scheduled GitHub Actions run succeeds with CRON_SECRET.
 - Replace query-key admin auth with Clerk role-based admin access.
 
-
 ## Update Log - 2026-07-02 Commitments Route Protection
 
 Completed:
 
-- Verified /commitments(.*) is already included in the Clerk proxy.ts protected route matcher.
+- Verified `/commitments(.*)` is already included in the Clerk `proxy.ts` protected route matcher.
 - Removed the completed P0 item from the active production TODO list.
+
+## Update Log - 2026-07-02 Migrations And Tests
+
+Completed:
+
+- Added formal baseline SQL migration in `migrations/0001_baseline.sql`.
+- Added `schema_migrations` tracking and `npm run db:migrate`.
+- Applied `0001_baseline` successfully to Neon.
+- Added Vitest and 12 passing tests for priority, sender trust, commitment detection, and API helper bounds.
+- Fixed the priority scorer so sender email domains do not accidentally trigger content keywords.
+
+Still remaining:
+
+- Add integration tests for DB-backed routes and background jobs.
+- Gradually remove runtime schema creation once migrations are the only deploy path.

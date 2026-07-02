@@ -18,6 +18,7 @@ The product is a functional v0. It can onboard users, connect Gmail with read-on
 - Auth: Clerk via `@clerk/nextjs`
 - Database: Neon Postgres via `@neondatabase/serverless`
 - Deployment: Vercel connected to GitHub `main`
+- Migrations: SQL files in `migrations/`, applied by `npm run db:migrate`
 - External APIs: Google OAuth 2.0, Gmail API, Google Pub/Sub push endpoint
 
 ### Frontend Structure
@@ -364,16 +365,14 @@ Nice to have:
 
 ## 10. Recommended Next Tasks
 
-1. Confirm GitHub Actions `CRON_SECRET` is configured and observe 15-minute scheduler runs. Complexity: low.
-2. Verify the GitHub Actions scheduler and job-alert failure notification path. Complexity: low.
-3. Add formal SQL migrations. Complexity: medium.
-4. Improve commitment detection and completion state. Complexity: medium.
-5. Apply user preferences to scoring. Complexity: medium.
-6. Replace admin query secret with Clerk roles. Complexity: medium.
-7. Add tests for priority, trust, commitments, and routes. Complexity: medium.
-8. Build subscription entitlements. Complexity: high.
-9. Add privacy/data deletion/export controls. Complexity: medium-high.
-10. Add LLM-backed intelligence engine. Complexity: high.
+1. Replace admin query secret with Clerk roles. Complexity: medium.
+2. Add data export/deletion controls. Complexity: medium-high.
+3. Improve commitment detection and completion state. Complexity: medium.
+4. Apply user preferences to scoring. Complexity: medium.
+5. Expand migration discipline by moving future schema changes out of runtime helpers. Complexity: medium.
+6. Expand tests beyond the first priority/trust/commitment/API-helper suite. Complexity: medium.
+7. Build subscription entitlements. Complexity: high.
+8. Add LLM-backed intelligence engine. Complexity: high.
 12. Revisit notifications after sync reliability is stable. Complexity: high.
 
 
@@ -386,7 +385,7 @@ Nice to have:
 
 ## Update Log - 2026-06-30 UI Polish
 
-- Changed the feedback label for 
+- Changed the feedback label for
 not_important from "Not important" to "Ignore" so the button and saved-feedback text fit cleanly in the action rail.
 - Split Commitments into its own dashboard panel instead of nesting it inside the Production path block.
 
@@ -488,11 +487,19 @@ not_important from "Not important" to "Ignore" so the button and saved-feedback 
 
 
 ## Update Log - 2026-07-02 Background Job Alerts
-- Added /api/cron/job-alerts to check ackground_jobs for failed and stale-running work using CRON_SECRET auth.
+- Added `/api/cron/job-alerts` to check `background_jobs` for failed and stale-running work using `CRON_SECRET` auth.
 - Updated GitHub Actions scheduler to fail when the alert endpoint reports unhealthy jobs, giving free external failure notifications through GitHub.
 - Added optional JOB_ALERT_WEBHOOK_URL for a future JSON webhook destination.
 
 
 ## Update Log - 2026-07-02 Commitments Route Protection
-- Verified proxy.ts already protects /commitments(.*) alongside dashboard, profile, and settings.
+- Verified `proxy.ts` already protects `/commitments(.*)` alongside dashboard, profile, and settings.
 - Updated production tracking docs so commitments route protection is no longer listed as unfinished.
+
+
+## Update Log - 2026-07-02 Migrations And Tests
+- Added `migrations/0001_baseline.sql` and `scripts/migrate.mjs`.
+- Added `db:migrate` and `test` npm scripts.
+- Applied `0001_baseline` successfully to the configured Neon database.
+- Added Vitest and 12 passing unit tests across priority scoring, sender trust, commitment detection, and API parameter bounds.
+- Fixed a priority scoring bug where sender email domains such as `example.com` could accidentally trigger academic keyword matches like `exam`.

@@ -1,4 +1,4 @@
-﻿export type PriorityResult = {
+export type PriorityResult = {
   priorityScore: number;
   priorityLabel: "urgent" | "follow_up" | "watch" | "low";
   priorityReason: string;
@@ -293,7 +293,7 @@ function actionForLabel({
 export function scoreEmailPriority(message: MessageForPriority): PriorityResult {
   const subject = message.subject ?? "";
   const snippet = message.snippet ?? "";
-  const sender = `${message.fromName ?? ""} ${message.fromEmail ?? ""}`;
+  const sender = message.fromName ?? "";
   const text = `${subject} ${snippet} ${sender}`.toLowerCase();
   let score = 35;
   let reason = "worth scanning, but not urgent yet";
