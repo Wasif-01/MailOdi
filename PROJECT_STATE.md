@@ -364,17 +364,16 @@ Nice to have:
 
 ## 10. Recommended Next Tasks
 
-1. Add `/commitments` to `proxy.ts` protected matcher. Complexity: low.
-2. Confirm GitHub Actions `CRON_SECRET` is configured and observe 15-minute scheduler runs. Complexity: low.
-3. Verify the GitHub Actions scheduler and job-alert failure notification path. Complexity: low.
-4. Add formal SQL migrations. Complexity: medium.
-5. Improve commitment detection and completion state. Complexity: medium.
-6. Apply user preferences to scoring. Complexity: medium.
-7. Replace admin query secret with Clerk roles. Complexity: medium.
-8. Add tests for priority, trust, commitments, and routes. Complexity: medium.
-9. Build subscription entitlements. Complexity: high.
-10. Add privacy/data deletion/export controls. Complexity: medium-high.
-11. Add LLM-backed intelligence engine. Complexity: high.
+1. Confirm GitHub Actions `CRON_SECRET` is configured and observe 15-minute scheduler runs. Complexity: low.
+2. Verify the GitHub Actions scheduler and job-alert failure notification path. Complexity: low.
+3. Add formal SQL migrations. Complexity: medium.
+4. Improve commitment detection and completion state. Complexity: medium.
+5. Apply user preferences to scoring. Complexity: medium.
+6. Replace admin query secret with Clerk roles. Complexity: medium.
+7. Add tests for priority, trust, commitments, and routes. Complexity: medium.
+8. Build subscription entitlements. Complexity: high.
+9. Add privacy/data deletion/export controls. Complexity: medium-high.
+10. Add LLM-backed intelligence engine. Complexity: high.
 12. Revisit notifications after sync reliability is stable. Complexity: high.
 
 
@@ -492,3 +491,8 @@ not_important from "Not important" to "Ignore" so the button and saved-feedback 
 - Added /api/cron/job-alerts to check ackground_jobs for failed and stale-running work using CRON_SECRET auth.
 - Updated GitHub Actions scheduler to fail when the alert endpoint reports unhealthy jobs, giving free external failure notifications through GitHub.
 - Added optional JOB_ALERT_WEBHOOK_URL for a future JSON webhook destination.
+
+
+## Update Log - 2026-07-02 Commitments Route Protection
+- Verified proxy.ts already protects /commitments(.*) alongside dashboard, profile, and settings.
+- Updated production tracking docs so commitments route protection is no longer listed as unfinished.

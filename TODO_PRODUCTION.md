@@ -4,11 +4,6 @@ Last updated: 2026-07-02
 
 ## P0 Critical
 
-### Protect `/commitments` in middleware
-
-- Complexity: Low
-- Dependencies: none
-- Why: Page uses server auth, but route should be middleware-protected like dashboard/profile/settings.
 
 ### Verify 15-minute GitHub scheduler
 
@@ -172,14 +167,13 @@ Last updated: 2026-07-02
 
 ## Suggested Next Sprint Order
 
-1. Protect `/commitments` in middleware.
-2. Add SQL migration docs or migration script.
-3. Verify the 15-minute workflow and job-alert failure path in GitHub Actions.
-4. Add tests for scoring/trust/commitments.
-5. Improve commitment UI with edit/create/manual complete.
-6. Apply settings preferences to scoring.
-7. Add admin roles.
-8. Start subscription schema and entitlement checks.
+1. Add SQL migration docs or migration script.
+2. Verify the 15-minute workflow and job-alert failure path in GitHub Actions.
+3. Add tests for scoring/trust/commitments.
+4. Improve commitment UI with edit/create/manual complete.
+5. Apply settings preferences to scoring.
+6. Add admin roles.
+7. Start subscription schema and entitlement checks.
 
 
 ## Update Log - 2026-06-30
@@ -319,3 +313,11 @@ Still remaining:
 
 - Verify the first manual or scheduled GitHub Actions run succeeds with CRON_SECRET.
 - Replace query-key admin auth with Clerk role-based admin access.
+
+
+## Update Log - 2026-07-02 Commitments Route Protection
+
+Completed:
+
+- Verified /commitments(.*) is already included in the Clerk proxy.ts protected route matcher.
+- Removed the completed P0 item from the active production TODO list.
