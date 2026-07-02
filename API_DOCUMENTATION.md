@@ -307,7 +307,11 @@ Behavior:
 - Enqueues one durable `gmail_sync` job per connection using a 10-minute dedupe bucket.
 - Processes a small ready-job batch immediately.
 
-Status: implemented endpoint; production scheduler not configured.
+Schedule:
+
+- Configured in `vercel.json` as `30 2 * * *`, a daily Hobby-safe recovery run at 8:00 AM India time.
+
+Status: implemented endpoint with daily Vercel Cron schedule.
 
 ## GET /api/jobs/run
 
@@ -421,3 +425,8 @@ Response body:
 - `/api/gmail/push` now returns `{ received, queued, jobId }` after writing a durable `gmail_sync` job.
 - `/api/cron/gmail-sync` now enqueues connected inbox jobs before processing a small batch.
 - Added `/api/jobs/run` as the protected worker endpoint for draining queued jobs.
+
+## Update Log - 2026-07-02 Vercel Cron Scheduler
+
+- Added `vercel.json` daily cron for `/api/cron/gmail-sync` using schedule `30 2 * * *`.
+- The cron endpoint still requires `CRON_SECRET` in Vercel environment variables.

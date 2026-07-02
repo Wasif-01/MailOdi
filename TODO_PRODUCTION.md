@@ -16,11 +16,11 @@ Last updated: 2026-07-02
 - Dependencies: Gmail Pub/Sub topic, Pub/Sub permissions, scheduler
 - Why: Gmail watch expires; production cannot rely on users clicking renew.
 
-### Configure real scheduled invocation
+### Configure higher-frequency scheduled invocation
 
 - Complexity: Medium
 - Dependencies: `CRON_SECRET`, optional `JOB_RUN_SECRET`, Vercel Cron or external scheduler
-- Why: Durable queue foundation exists, but production still needs a reliable scheduler to call `/api/cron/gmail-sync` and/or `/api/jobs/run`.
+- Why: Durable queue foundation and daily Vercel Cron recovery exist, but near-real-time recovery needs Vercel Pro or an external scheduler because Hobby cron is daily only.
 
 ### Google OAuth production verification
 
@@ -179,7 +179,7 @@ Last updated: 2026-07-02
 
 1. Protect `/commitments` in middleware.
 2. Add SQL migration docs or migration script.
-3. Configure scheduled invocation for `/api/cron/gmail-sync` and `/api/jobs/run`.
+3. Configure higher-frequency scheduled invocation if/when Vercel Pro or an external scheduler is available.
 4. Add tests for scoring/trust/commitments.
 5. Improve commitment UI with edit/create/manual complete.
 6. Apply settings preferences to scoring.
@@ -255,7 +255,20 @@ Completed:
 
 Still remaining:
 
-- Configure a real production scheduler.
+- Upgrade to a higher-frequency scheduler if daily recovery is not enough.
 - Add automatic Gmail watch renewal as a queued job.
 - Add admin/monitoring UI for failed jobs.
 - Move runtime schema creation into formal migrations.
+
+## Update Log - 2026-07-02 Vercel Cron Scheduler
+
+Completed:
+
+- Added `vercel.json` daily Vercel Cron for `/api/cron/gmail-sync` at 8:00 AM IST.
+- Added `CRON_SECRET` and optional `JOB_RUN_SECRET` to `.env.example`.
+
+Still remaining:
+
+- Confirm `CRON_SECRET` exists in Vercel Production environment variables.
+- Watch the next Vercel deployment to verify the cron config is accepted.
+- Add automatic Gmail watch renewal as a queue job.

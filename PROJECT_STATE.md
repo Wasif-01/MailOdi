@@ -95,8 +95,9 @@ Current background mechanisms:
 - Gmail Pub/Sub push endpoint exists at `/api/gmail/push`, validates `PUBSUB_PUSH_SECRET`, stores a `gmail_sync` job in `background_jobs`, and then attempts a small best-effort queue drain with `after()`.
 - Cron-style endpoint exists at `/api/cron/gmail-sync`, enqueues connected inbox sync jobs, and processes a small batch when called with `Authorization: Bearer CRON_SECRET`.
 - Protected worker endpoint exists at `/api/jobs/run`, draining queued jobs when called with `Authorization: Bearer JOB_RUN_SECRET` or `CRON_SECRET`.
+- `vercel.json` configures one daily Hobby-safe Vercel Cron run for `/api/cron/gmail-sync` at `30 2 * * *` UTC, which is 8:00 AM India time.
 
-Limitation: the durable DB-backed queue exists, but no active `vercel.json` cron schedule or external scheduler is present. Scheduling must be configured later.
+Limitation: the production scheduler is currently a daily recovery job because Vercel Hobby cron is limited to daily frequency. More frequent draining needs Vercel Pro, an external scheduler, or another queue runner.
 
 ### Gmail Integration
 
@@ -146,7 +147,7 @@ Implemented:
 ### Partially Implemented
 
 - Gmail Pub/Sub push: route/watch foundation exists; reliability depends on Pub/Sub setup, renewal, and monitoring.
-- Scheduled sync: API route exists; active scheduler is not configured.
+- Scheduled sync: API route and daily Vercel Cron recovery schedule exist.
 - Notifications: outside-app notification work is paused/removed.
 - Commitments: rule-based only; no LLM extraction or completion detection from sent replies.
 - Preferences: stored but not deeply applied to scoring.
@@ -313,7 +314,7 @@ Critical:
 
 - Google OAuth production verification
 - Automatic Gmail watch renewal
-- Real scheduled invocation for the durable job worker
+- Higher-frequency scheduled invocation for the durable job worker
 - Error monitoring and alerting
 - Role-based admin auth
 - Production Clerk environment
@@ -347,7 +348,7 @@ Nice to have:
 - Runtime schema creation instead of formal migrations
 - Rule logic split across multiple files without one intelligence interface
 - Query-secret admin pages
-- Durable DB-backed queue without active production scheduler config
+- Durable DB-backed queue currently has daily recovery only, not high-frequency draining
 - Gmail push syncs latest inbox instead of true history delta
 - Usage counting and fetched-message behavior are not perfectly aligned
 - Dashboard page is large and mixes UI/business logic
@@ -359,7 +360,7 @@ Nice to have:
 ## 10. Recommended Next Tasks
 
 1. Add `/commitments` to `proxy.ts` protected matcher. Complexity: low.
-2. Configure Vercel Cron or an external scheduler for `/api/cron/gmail-sync` and `/api/jobs/run`. Complexity: medium.
+2. Upgrade scheduler frequency through Vercel Pro or an external scheduler if near-real-time recovery is needed. Complexity: medium.
 3. Add automatic Gmail watch renewal through the queue. Complexity: medium.
 4. Add formal SQL migrations. Complexity: medium.
 5. Improve commitment detection and completion state. Complexity: medium.
@@ -456,6 +457,11 @@ not_important from "Not important" to "Ignore" so the button and saved-feedback 
 - Changed `/api/cron/gmail-sync` to enqueue connected inbox sync jobs and process a small ready-job batch.
 - Added `/api/jobs/run` as a protected worker endpoint using `JOB_RUN_SECRET` or `CRON_SECRET`.
 - Production build passed after the queue changes.
+
+## Update Log - 2026-07-02 Vercel Cron Scheduler
+- Added `vercel.json` with one daily cron for `/api/cron/gmail-sync` at `30 2 * * *` UTC / 8:00 AM IST.
+- Added scheduler secrets to `.env.example`: `CRON_SECRET` and optional `JOB_RUN_SECRET`.
+- Current scheduler is intentionally Hobby-safe daily recovery; Pub/Sub remains the near-real-time path.
 
 ## Update Log - 2026-07-02 Dashboard Header Height
 - Reduced dashboard header, usage strip, safety info-card, and panel-header vertical spacing so AI Priority Inbox and the right command rail get more visible working height.
