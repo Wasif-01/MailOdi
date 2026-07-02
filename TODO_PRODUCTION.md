@@ -1,4 +1,4 @@
-﻿# Mailodi Production TODO
+# Mailodi Production TODO
 
 Last updated: 2026-07-02
 
@@ -16,11 +16,11 @@ Last updated: 2026-07-02
 - Dependencies: GitHub repository secret `CRON_SECRET`
 - Why: GitHub Actions now calls `/api/cron/gmail-sync` every 15 minutes, but the secret must be present and first runs should be checked.
 
-### Background job monitoring
+### Background job alerting
 
 - Complexity: Medium
 - Dependencies: `background_jobs`
-- Why: Gmail sync/watch jobs now retry and fail durably, but admins need a way to see failed jobs before users report issues.
+- Why: Gmail sync/watch jobs now have an admin monitor, but repeated failures should send alerts without manually checking the admin page.
 
 ### Google OAuth production verification
 
@@ -197,7 +197,7 @@ Completed in this pass:
 Still remaining:
 
 - Commitment v1 with editable commitments, completion detection, and stronger extraction.
-- Background job monitoring and alerting.
+- Background job alerting.
 - Real AI model integration.
 
 
@@ -256,8 +256,8 @@ Completed:
 Still remaining:
 
 - Upgrade to a higher-frequency scheduler if daily recovery is not enough.
-- Add admin/monitoring UI for failed jobs.
-- Add admin/monitoring UI for failed jobs.
+- Add alerting for failed jobs.
+- Add external alerting for failed or stale jobs.
 - Move runtime schema creation into formal migrations.
 
 ## Update Log - 2026-07-02 Vercel Cron Scheduler
@@ -271,7 +271,7 @@ Still remaining:
 
 - Confirm `CRON_SECRET` exists in Vercel Production environment variables.
 - Watch the next Vercel deployment to verify the cron config is accepted.
-- Add admin/monitoring UI for failed jobs.
+- Add external alerting for failed or stale jobs.
 
 ## Update Log - 2026-07-02 GitHub Actions 15-Minute Scheduler
 
@@ -296,5 +296,18 @@ Completed:
 
 Still remaining:
 
-- Add admin visibility for failed queue jobs.
-- Add alerting/monitoring if watch renewal repeatedly fails.
+- Use the new jobs admin page during live QA.
+- Add external alerting if watch renewal repeatedly fails.
+
+## Update Log - 2026-07-02 Background Jobs Admin Monitor
+
+Completed:
+
+- Added `/admin/jobs?key=ADMIN_SECRET`.
+- Added queue health cards for total, queued, running, retrying, failed, and stale running jobs.
+- Added recent jobs table with payload and last error visibility.
+
+Still remaining:
+
+- Add external alerting when failures or stale jobs appear.
+- Replace query-key admin auth with Clerk role-based admin access.

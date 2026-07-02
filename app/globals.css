@@ -2035,6 +2035,67 @@ h1,
   white-space: nowrap;
 }
 
+.adminJobsTable {
+  min-width: 1180px;
+}
+
+.adminJobsTable td:first-child small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 3px;
+}
+
+.adminJobsTable td:nth-child(7) code,
+.adminJobsTable td:nth-child(8) code {
+  max-width: 300px;
+}
+
+.adminJobStatus {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--muted);
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  padding: 5px 9px;
+  text-transform: uppercase;
+}
+
+.adminJobStatus-completed {
+  border-color: #bbf7d0;
+  background: #dcfce7;
+  color: #166534;
+}
+
+.adminJobStatus-queued {
+  border-color: #bfdbfe;
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.adminJobStatus-running {
+  border-color: #fde68a;
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.adminJobStatus-retrying {
+  border-color: #fed7aa;
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.adminJobStatus-failed {
+  border-color: #fecaca;
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
 @media (max-width: 980px) {
   .adminStatsGridFour {
     grid-template-columns: 1fr;

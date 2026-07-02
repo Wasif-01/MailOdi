@@ -67,6 +67,16 @@ export type ProcessedJobResult = {
   error?: string;
 };
 
+export type BackgroundJobStats = {
+  total: number;
+  queued: number;
+  running: number;
+  completed: number;
+  failed: number;
+  retrying: number;
+  staleRunning: number;
+};
+
 let backgroundJobsTableReady: Promise<void> | null = null;
 
 function mapBackgroundJob(row: BackgroundJobRow): BackgroundJob {
@@ -128,6 +138,59 @@ export async function ensureBackgroundJobsTable() {
   });
 
   return backgroundJobsTableReady;
+}
+
+export async function getBackgroundJobStats(): Promise<BackgroundJobStats> {
+  await ensureBackgroundJobsTable();
+  const sql = getSql();
+
+  const [row] = (await sql`
+    SELECT
+      COUNT(*)::int AS total,
+      COUNT(*) FILTER (WHERE status = 'queued')::int AS queued,
+      COUNT(*) FILTER (WHERE status = 'running')::int AS running,
+      COUNT(*) FILTER (WHERE status = 'completed')::int AS completed,
+      COUNT(*) FILTER (WHERE status = 'failed')::int AS failed,
+      COUNT(*) FILTER (WHERE status = 'queued' AND last_error IS NOT NULL)::int AS retrying,
+      COUNT(*) FILTER (
+        WHERE status = 'running'
+          AND locked_at IS NOT NULL
+          AND locked_at < NOW() - INTERVAL '10 minutes'
+      )::int AS stale_running
+    FROM background_jobs
+  `) as Array<{
+    total: number;
+    queued: number;
+    running: number;
+    completed: number;
+    failed: number;
+    retrying: number;
+    stale_running: number;
+  }>;
+
+  return {
+    total: row?.total ?? 0,
+    queued: row?.queued ?? 0,
+    running: row?.running ?? 0,
+    completed: row?.completed ?? 0,
+    failed: row?.failed ?? 0,
+    retrying: row?.retrying ?? 0,
+    staleRunning: row?.stale_running ?? 0,
+  };
+}
+
+export async function listBackgroundJobs(limit = 100) {
+  await ensureBackgroundJobsTable();
+  const sql = getSql();
+
+  const rows = (await sql`
+    SELECT *
+    FROM background_jobs
+    ORDER BY created_at DESC
+    LIMIT ${limit}
+  `) as BackgroundJobRow[];
+
+  return rows.map(mapBackgroundJob);
 }
 
 export async function enqueueBackgroundJob({

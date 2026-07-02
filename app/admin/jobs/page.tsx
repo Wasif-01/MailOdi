@@ -1,0 +1,195 @@
+import Link from "next/link";
+import { getBackgroundJobStats, listBackgroundJobs, type BackgroundJob } from "@/lib/jobs";
+
+type SearchParams = Promise<{
+  key?: string;
+}>;
+
+export const dynamic = "force-dynamic";
+
+function formatDate(value: string | null) {
+  if (!value) {
+    return "Not set";
+  }
+
+  return new Intl.DateTimeFormat("en-IN", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Kolkata",
+  }).format(new Date(value));
+}
+
+function formatPayload(payload: unknown) {
+  if (!payload || typeof payload !== "object") {
+    return "{}";
+  }
+
+  return JSON.stringify(payload);
+}
+
+function getStatusLabel(job: BackgroundJob) {
+  if (job.status === "queued" && job.lastError) {
+    return "retrying";
+  }
+
+  return job.status;
+}
+
+function getHealthLabel({ failed, staleRunning }: { failed: number; staleRunning: number }) {
+  if (failed > 0 || staleRunning > 0) {
+    return "Needs attention";
+  }
+
+  return "Healthy";
+}
+
+export default async function JobsAdminPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
+  const params = await searchParams;
+  const adminSecret = process.env.ADMIN_SECRET;
+
+  if (!adminSecret) {
+    return (
+      <main className="adminPage">
+        <section className="adminPanel">
+          <p className="adminEyebrow">Setup needed</p>
+          <h1>Admin access is not configured.</h1>
+          <p>Add ADMIN_SECRET to .env.local, then restart the dev server.</p>
+        </section>
+      </main>
+    );
+  }
+
+  if (params.key !== adminSecret) {
+    return (
+      <main className="adminPage">
+        <section className="adminPanel">
+          <p className="adminEyebrow">Private</p>
+          <h1>Jobs admin is locked.</h1>
+          <p>Open this page with your private admin key.</p>
+          <Link href="/">Back to Mailodi</Link>
+        </section>
+      </main>
+    );
+  }
+
+  const [stats, jobs] = await Promise.all([getBackgroundJobStats(), listBackgroundJobs(120)]);
+  const latestJob = jobs[0];
+  const healthLabel = getHealthLabel(stats);
+
+  return (
+    <main className="adminPage">
+      <section className="adminShell">
+        <div className="adminHeader">
+          <div>
+            <p className="adminEyebrow">Mailodi Admin</p>
+            <h1>Background jobs</h1>
+            <p>Monitor Gmail sync, Pub/Sub recovery, retries, and Gmail watch renewal.</p>
+          </div>
+          <div className="adminHeaderActions">
+            <Link className="adminLightLink" href={`/admin/users?key=${params.key}`}>Users</Link>
+            <Link className="adminLightLink" href={`/admin/waitlist?key=${params.key}`}>Waitlist</Link>
+            <Link className="adminHomeLink" href="/dashboard">View dashboard</Link>
+          </div>
+        </div>
+
+        <div className="adminStatsGrid adminStatsGridFour">
+          <div className="adminMetric">
+            <span>Queue health</span>
+            <strong>{healthLabel}</strong>
+          </div>
+          <div className="adminMetric">
+            <span>Queued</span>
+            <strong>{stats.queued}</strong>
+          </div>
+          <div className="adminMetric">
+            <span>Failed</span>
+            <strong>{stats.failed}</strong>
+          </div>
+          <div className="adminMetric adminMetricWide">
+            <span>Latest job</span>
+            <strong>{latestJob ? `${latestJob.jobType} #${latestJob.id}` : "No jobs yet"}</strong>
+          </div>
+        </div>
+
+        <div className="adminStatsGrid adminStatsGridFour">
+          <div className="adminMetric">
+            <span>Total</span>
+            <strong>{stats.total}</strong>
+          </div>
+          <div className="adminMetric">
+            <span>Running</span>
+            <strong>{stats.running}</strong>
+          </div>
+          <div className="adminMetric">
+            <span>Retrying</span>
+            <strong>{stats.retrying}</strong>
+          </div>
+          <div className="adminMetric adminMetricWide">
+            <span>Stale running</span>
+            <strong>{stats.staleRunning}</strong>
+          </div>
+        </div>
+
+        <div className="adminToolbar">
+          <div>
+            <h2>Recent background jobs</h2>
+            <p>Showing the latest {jobs.length} queued, running, completed, retrying, and failed jobs.</p>
+          </div>
+          <span className="adminLivePill">Live database</span>
+        </div>
+
+        <div className="adminTableWrap">
+          <table className="adminTable adminJobsTable">
+            <thead>
+              <tr>
+                <th>Job</th>
+                <th>Status</th>
+                <th>Attempts</th>
+                <th>Run after</th>
+                <th>Locked</th>
+                <th>Completed</th>
+                <th>Payload</th>
+                <th>Last error</th>
+              </tr>
+            </thead>
+            <tbody>
+              {jobs.map((job) => (
+                <tr key={job.id}>
+                  <td>
+                    <strong>{job.jobType}</strong>
+                    <small>#{job.id}</small>
+                  </td>
+                  <td>
+                    <span className={`adminJobStatus adminJobStatus-${getStatusLabel(job)}`}>
+                      {getStatusLabel(job)}
+                    </span>
+                  </td>
+                  <td>{job.attempts}/{job.maxAttempts}</td>
+                  <td>{formatDate(job.runAfter)}</td>
+                  <td>{job.lockedBy ? `${job.lockedBy} - ${formatDate(job.lockedAt)}` : "Not locked"}</td>
+                  <td>{formatDate(job.completedAt)}</td>
+                  <td><code>{formatPayload(job.payload)}</code></td>
+                  <td>{job.lastError ? <code>{job.lastError}</code> : "None"}</td>
+                </tr>
+              ))}
+              {jobs.length === 0 ? (
+                <tr>
+                  <td colSpan={8}>
+                    <div className="adminEmptyState">
+                      <strong>No background jobs yet.</strong>
+                      <span>Pub/Sub, GitHub scheduler, and cron recovery jobs will appear here after they run.</span>
+                    </div>
+                  </td>
+                </tr>
+              ) : null}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  );
+}

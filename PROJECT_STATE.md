@@ -40,6 +40,7 @@ Admin pages:
 
 - `/admin/waitlist?key=...` waitlist admin protected by `ADMIN_SECRET`
 - `/admin/users?key=...` users admin protected by `ADMIN_SECRET`
+- `/admin/jobs?key=...` background job monitor protected by `ADMIN_SECRET`
 
 Shared UI:
 
@@ -144,6 +145,7 @@ Implemented:
 - Profile page
 - Pricing/legal/contact pages
 - Commitments v0 table, detection, dashboard widget, page, and state actions
+- Background jobs admin monitor for queue health, failed jobs, retrying jobs, stale running jobs, payloads, and errors
 - Production build passed at commit `a193c3d`
 
 ### Partially Implemented
@@ -315,7 +317,7 @@ Detects simple request/promises and simple due dates. Stores `user_owes` and `wa
 Critical:
 
 - Google OAuth production verification
-- Monitoring for automatic Gmail watch renewal failures
+- Production alerting for background job failures
 - Vercel-native high-frequency scheduled invocation for the durable job worker
 - Error monitoring and alerting
 - Role-based admin auth
@@ -363,7 +365,7 @@ Nice to have:
 
 1. Add `/commitments` to `proxy.ts` protected matcher. Complexity: low.
 2. Confirm GitHub Actions `CRON_SECRET` is configured and observe 15-minute scheduler runs. Complexity: low.
-3. Add admin/monitoring visibility for failed background jobs. Complexity: medium.
+3. Add alerting for failed background jobs. Complexity: medium.
 4. Add formal SQL migrations. Complexity: medium.
 5. Improve commitment detection and completion state. Complexity: medium.
 6. Apply user preferences to scoring. Complexity: medium.
@@ -474,6 +476,11 @@ not_important from "Not important" to "Ignore" so the button and saved-feedback 
 - Added `lib/gmail-watch.ts` so manual and background watch renewal share the same Gmail `users.watch` implementation.
 - Added `gmail_watch_renewal` durable job type.
 - `/api/cron/gmail-sync` now enqueues renewal jobs for watches that are missing or expiring within 24 hours.
+
+## Update Log - 2026-07-02 Background Jobs Admin Monitor
+- Added `/admin/jobs?key=ADMIN_SECRET` for queue health, recent jobs, status, attempts, payload previews, last errors, and timestamps.
+- Linked the jobs admin page from users and waitlist admin pages.
+- This gives visibility into Gmail sync and Gmail watch renewal failures before adding external alerting.
 
 ## Update Log - 2026-07-02 Dashboard Header Height
 - Reduced dashboard header, usage strip, safety info-card, and panel-header vertical spacing so AI Priority Inbox and the right command rail get more visible working height.

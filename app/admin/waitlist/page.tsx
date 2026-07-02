@@ -86,7 +86,11 @@ export default async function WaitlistAdminPage({
             <h1>Waitlist subscribers</h1>
             <p>Track beta signups from your live landing page.</p>
           </div>
-          <Link className="adminHomeLink" href="/">View site</Link>
+          <div className="adminHeaderActions">
+            <Link className="adminLightLink" href={`/admin/jobs?key=${params.key}`}>Jobs</Link>
+            <Link className="adminLightLink" href={`/admin/users?key=${params.key}`}>Users</Link>
+            <Link className="adminHomeLink" href="/">View site</Link>
+          </div>
         </div>
 
         <div className="adminStatsGrid">

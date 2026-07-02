@@ -371,6 +371,12 @@ Purpose: view synced app users.
 
 Status: implemented with query-key auth.
 
+### GET /admin/jobs?key=ADMIN_SECRET
+
+Purpose: view durable background queue health, recent jobs, failed jobs, retrying jobs, payload previews, attempts, and last errors.
+
+Status: implemented with query-key auth.
+
 ## Update Log - 2026-06-30
 
 - No API route contract changes in this pass.
@@ -444,3 +450,8 @@ Response body:
 - `/api/gmail/watch` now uses shared watch renewal logic.
 - `/api/cron/gmail-sync` now enqueues `gmail_watch_renewal` jobs for missing or soon-expiring Gmail watches.
 - Queue worker now supports both `gmail_sync` and `gmail_watch_renewal` job types.
+
+## Update Log - 2026-07-02 Background Jobs Admin Monitor
+
+- Added non-API admin route `/admin/jobs?key=ADMIN_SECRET`.
+- Existing users and waitlist admin pages now link to the jobs monitor.

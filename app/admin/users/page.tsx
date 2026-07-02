@@ -90,6 +90,7 @@ export default async function UsersAdminPage({
             <p>Track signed-in Clerk users synced into Neon.</p>
           </div>
           <div className="adminHeaderActions">
+            <Link className="adminLightLink" href={`/admin/jobs?key=${params.key}`}>Jobs</Link>
             <Link className="adminLightLink" href={`/admin/waitlist?key=${params.key}`}>Waitlist</Link>
             <Link className="adminHomeLink" href="/dashboard">View dashboard</Link>
           </div>
