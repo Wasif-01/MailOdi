@@ -1,4 +1,4 @@
-Ôªø# Mailodi Project State
+# Mailodi Project State
 
 Last updated: 2026-06-30
 
@@ -6,7 +6,7 @@ Last updated: 2026-06-30
 
 Mailodi is a Next.js 16 App Router app deployed on Vercel. It uses Clerk for authentication, Neon Postgres for persistence, Google OAuth/Gmail APIs for inbox access, and rule-based intelligence for priority scoring, sender trust, reply drafting, daily digest, feedback, and commitment detection.
 
-The product is a functional v0. It can onboard users, connect Gmail with read-only OAuth, sync new Gmail messages, score and display priorities, flag risky senders, generate editable reply draft templates, collect feedback, track reviewed/removed state, disconnect Gmail, detect basic commitments, and enqueue durable Gmail background sync jobs. It is not production-complete yet for paid subscriptions, real scheduler configuration, true LLM intelligence, notifications, enterprise controls, or full Google OAuth verification.
+The product is a functional v0. It can onboard users, connect Gmail with read-only OAuth, sync new Gmail messages, score and display priorities, flag risky senders, generate editable reply draft templates, collect feedback, track reviewed/removed state, disconnect Gmail, detect basic commitments, and enqueue durable Gmail background sync jobs. It is not production-complete yet for paid subscriptions, real scheduler configuration, true LLM intelligence, user-facing notifications, enterprise controls, or full Google OAuth verification.
 
 ## 1. Current Architecture
 
@@ -87,6 +87,7 @@ Implemented route handlers:
 - `POST /api/preferences`
 - `GET /api/cron/gmail-sync`
 - `GET /api/jobs/run`
+- `GET /api/cron/job-alerts`
 
 ### Background Jobs
 
@@ -98,7 +99,7 @@ Current background mechanisms:
 - Cron-style endpoint exists at `/api/cron/gmail-sync`, enqueues connected inbox sync jobs plus expiring Gmail watch renewal jobs, and processes a small batch when called with `Authorization: Bearer CRON_SECRET`.
 - Protected worker endpoint exists at `/api/jobs/run`, draining queued jobs when called with `Authorization: Bearer JOB_RUN_SECRET` or `CRON_SECRET`.
 - `vercel.json` configures one daily Hobby-safe Vercel Cron run for `/api/cron/gmail-sync` at `30 2 * * *` UTC, which is 8:00 AM India time.
-- `.github/workflows/mailodi-cron.yml` configures a 15-minute GitHub Actions fallback scheduler that calls `/api/cron/gmail-sync` with `secrets.CRON_SECRET`.
+- `.github/workflows/mailodi-cron.yml` configures a 15-minute GitHub Actions fallback scheduler that calls `/api/cron/gmail-sync` and then `/api/cron/job-alerts` with `secrets.CRON_SECRET`.
 
 Limitation: the high-frequency fallback depends on GitHub Actions schedule reliability and a GitHub repository secret named `CRON_SECRET`. Vercel-native high-frequency cron still needs Vercel Pro.
 
@@ -280,7 +281,7 @@ Paused/unused:
 
 ## 7. AI Flow
 
-Current ‚ÄúAI‚Äù is rule-based, not LLM-based.
+Current ìAIî is rule-based, not LLM-based.
 
 ### Priority Scoring
 
@@ -365,7 +366,7 @@ Nice to have:
 
 1. Add `/commitments` to `proxy.ts` protected matcher. Complexity: low.
 2. Confirm GitHub Actions `CRON_SECRET` is configured and observe 15-minute scheduler runs. Complexity: low.
-3. Add alerting for failed background jobs. Complexity: medium.
+3. Verify the GitHub Actions scheduler and job-alert failure notification path. Complexity: low.
 4. Add formal SQL migrations. Complexity: medium.
 5. Improve commitment detection and completion state. Complexity: medium.
 6. Apply user preferences to scoring. Complexity: medium.
@@ -485,3 +486,9 @@ not_important from "Not important" to "Ignore" so the button and saved-feedback 
 ## Update Log - 2026-07-02 Dashboard Header Height
 - Reduced dashboard header, usage strip, safety info-card, and panel-header vertical spacing so AI Priority Inbox and the right command rail get more visible working height.
 - Live homepage responded with 200, but `/dashboard` returned a production 404 during the check; local production build still includes `/dashboard`, so Vercel deployment/domain state needs confirmation after push.
+
+
+## Update Log - 2026-07-02 Background Job Alerts
+- Added /api/cron/job-alerts to check ackground_jobs for failed and stale-running work using CRON_SECRET auth.
+- Updated GitHub Actions scheduler to fail when the alert endpoint reports unhealthy jobs, giving free external failure notifications through GitHub.
+- Added optional JOB_ALERT_WEBHOOK_URL for a future JSON webhook destination.

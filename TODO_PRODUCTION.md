@@ -16,11 +16,6 @@ Last updated: 2026-07-02
 - Dependencies: GitHub repository secret `CRON_SECRET`
 - Why: GitHub Actions now calls `/api/cron/gmail-sync` every 15 minutes, but the secret must be present and first runs should be checked.
 
-### Background job alerting
-
-- Complexity: Medium
-- Dependencies: `background_jobs`
-- Why: Gmail sync/watch jobs now have an admin monitor, but repeated failures should send alerts without manually checking the admin page.
 
 ### Google OAuth production verification
 
@@ -179,7 +174,7 @@ Last updated: 2026-07-02
 
 1. Protect `/commitments` in middleware.
 2. Add SQL migration docs or migration script.
-3. Add GitHub repository secret `CRON_SECRET` and verify the 15-minute workflow runs.
+3. Verify the 15-minute workflow and job-alert failure path in GitHub Actions.
 4. Add tests for scoring/trust/commitments.
 5. Improve commitment UI with edit/create/manual complete.
 6. Apply settings preferences to scoring.
@@ -197,7 +192,6 @@ Completed in this pass:
 Still remaining:
 
 - Commitment v1 with editable commitments, completion detection, and stronger extraction.
-- Background job alerting.
 - Real AI model integration.
 
 
@@ -256,8 +250,7 @@ Completed:
 Still remaining:
 
 - Upgrade to a higher-frequency scheduler if daily recovery is not enough.
-- Add alerting for failed jobs.
-- Add external alerting for failed or stale jobs.
+- Verify the `/api/cron/job-alerts` step fails the workflow when jobs are unhealthy.
 - Move runtime schema creation into formal migrations.
 
 ## Update Log - 2026-07-02 Vercel Cron Scheduler
@@ -271,7 +264,7 @@ Still remaining:
 
 - Confirm `CRON_SECRET` exists in Vercel Production environment variables.
 - Watch the next Vercel deployment to verify the cron config is accepted.
-- Add external alerting for failed or stale jobs.
+- Verify the `/api/cron/job-alerts` step fails the workflow when jobs are unhealthy.
 
 ## Update Log - 2026-07-02 GitHub Actions 15-Minute Scheduler
 
@@ -297,7 +290,7 @@ Completed:
 Still remaining:
 
 - Use the new jobs admin page during live QA.
-- Add external alerting if watch renewal repeatedly fails.
+- Verify watch-renewal failures appear in `/admin/jobs` and fail the job-alert workflow step.
 
 ## Update Log - 2026-07-02 Background Jobs Admin Monitor
 
@@ -309,5 +302,20 @@ Completed:
 
 Still remaining:
 
-- Add external alerting when failures or stale jobs appear.
+- Verify GitHub notification delivery from the job-alert workflow step.
+- Replace query-key admin auth with Clerk role-based admin access.
+
+
+## Update Log - 2026-07-02 Background Job Alerts
+
+Completed:
+
+- Added /api/cron/job-alerts as a protected DB-only health check for failed and stale-running jobs.
+- Updated GitHub Actions scheduler to call the alert endpoint after /api/cron/gmail-sync.
+- The workflow now fails when background jobs are unhealthy, which gives free GitHub failure notifications.
+- Added optional JOB_ALERT_WEBHOOK_URL for a future webhook destination.
+
+Still remaining:
+
+- Verify the first manual or scheduled GitHub Actions run succeeds with CRON_SECRET.
 - Replace query-key admin auth with Clerk role-based admin access.

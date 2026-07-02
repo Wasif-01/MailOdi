@@ -17,3 +17,10 @@ jobs:
             --request GET \
             --header "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
             "https://mail-odi.vercel.app/api/cron/gmail-sync"
+
+      - name: Alert on failed background jobs
+        run: |
+          curl --fail --silent --show-error \
+            --request GET \
+            --header "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "https://mail-odi.vercel.app/api/cron/job-alerts"

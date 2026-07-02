@@ -1,4 +1,4 @@
-﻿# Mailodi API Documentation
+# Mailodi API Documentation
 
 Last updated: 2026-07-02
 
@@ -316,6 +316,40 @@ Schedule:
 
 Status: implemented endpoint with daily Vercel Cron schedule and 15-minute GitHub Actions fallback.
 
+
+## GET /api/cron/job-alerts
+
+Purpose: protected background job health check used by GitHub Actions after each scheduler run.
+
+Auth: `Authorization: Bearer CRON_SECRET`.
+
+Request: no body.
+
+Success response when healthy:
+
+```json
+{
+  "ok": true,
+  "message": "Background jobs are healthy.",
+  "stats": {
+    "failed": 0,
+    "staleRunning": 0
+  }
+}
+```
+
+Failure response when unhealthy:
+
+```json
+{
+  "ok": false,
+  "message": "Background jobs need attention. Check /admin/jobs.",
+  "failedJobs": [],
+  "staleRunningJobs": []
+}
+```
+
+Status: implemented. Returns HTTP 500 when failed or stale-running jobs exist, causing the 15-minute GitHub Actions workflow to fail and notify the repo owner. Optional `JOB_ALERT_WEBHOOK_URL` can receive the JSON payload.
 ## GET /api/jobs/run
 
 Purpose: protected durable queue worker endpoint.
@@ -455,3 +489,10 @@ Response body:
 
 - Added non-API admin route `/admin/jobs?key=ADMIN_SECRET`.
 - Existing users and waitlist admin pages now link to the jobs monitor.
+
+
+## Update Log - 2026-07-02 Background Job Alerts
+
+- Added /api/cron/job-alerts, a protected DB-only health check for failed and stale-running jobs.
+- Updated the 15-minute GitHub Actions scheduler to call the alert endpoint after the sync endpoint.
+- Added optional JOB_ALERT_WEBHOOK_URL for JSON webhook alerts; GitHub Actions failure notifications work without it.
