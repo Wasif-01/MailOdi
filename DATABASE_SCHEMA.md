@@ -234,14 +234,14 @@ Indexes/constraints:
 
 Created in: `lib/jobs.ts`
 
-Purpose: durable DB-backed queue for backend work that should not depend on a dashboard request or a single serverless invocation. Current job type: `gmail_sync`.
+Purpose: durable DB-backed queue for backend work that should not depend on a dashboard request or a single serverless invocation. Current job types: `gmail_sync`, `gmail_watch_renewal`.
 
 Columns:
 
 | Column | Type | Constraints | Notes |
 |---|---|---|---|
 | id | BIGSERIAL | PRIMARY KEY | Job id |
-| job_type | TEXT | NOT NULL | Current value: `gmail_sync` |
+| job_type | TEXT | NOT NULL | Current values: `gmail_sync`, `gmail_watch_renewal` |
 | status | TEXT | NOT NULL DEFAULT `queued` | `queued`, `running`, `completed`, `failed` |
 | dedupe_key | TEXT | UNIQUE, nullable | Prevents duplicate Pub/Sub/cron jobs for the same event window |
 | payload | JSONB | NOT NULL DEFAULT `{}` | Job-specific input such as Gmail email, connection id, history id, reason |
@@ -257,7 +257,7 @@ Columns:
 
 Relationships:
 
-- Current `gmail_sync` payload can reference `inbox_connections.id` through `payload.connectionId`, but this is intentionally not a foreign key because payload is JSONB and jobs may support other future work types.
+- Current `gmail_sync` and `gmail_watch_renewal` payloads can reference `inbox_connections.id` through `payload.connectionId`, but this is intentionally not a foreign key because payload is JSONB and jobs may support other future work types.
 
 Indexes/constraints:
 
@@ -314,4 +314,8 @@ Suggested future schema additions:
 ## Update Log - 2026-07-02 Durable Background Queue
 - Added `background_jobs` table for DB-backed durable jobs.
 - Added queue indexes for ready-job claiming and job-type/status filtering.
-- Current queued job type is `gmail_sync`; future job types can reuse the same table through `job_type` and JSONB `payload`.
+- Current queued job types are `gmail_sync` and `gmail_watch_renewal`; future job types can reuse the same table through `job_type` and JSONB `payload`.
+
+## Update Log - 2026-07-02 Automatic Gmail Watch Renewal
+- No new table was needed.
+- Added `gmail_watch_renewal` as a second `background_jobs.job_type` value.

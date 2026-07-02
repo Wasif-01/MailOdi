@@ -63,7 +63,8 @@ API routes live in `app/api`. Core server logic lives in `lib`:
 - `message-feedback.ts` feedback persistence
 - `preferences.ts` user preferences
 - `commitments.ts` commitment schema/detection/state
-- `jobs.ts` durable background job table, enqueueing, claiming, retrying, and Gmail sync processing
+- `jobs.ts` durable background job table, enqueueing, claiming, retrying, Gmail sync processing, and Gmail watch renewal processing
+- `gmail-watch.ts` shared Gmail watch start/renew helper used by manual route and background queue
 - `crypto.ts` AES-256-GCM token encryption
 
 ### APIs
@@ -93,7 +94,7 @@ Current background mechanisms:
 - Dashboard polling calls `/api/gmail/live` every 30 seconds when visible.
 - Dashboard refreshes server-rendered data every 60 seconds when visible.
 - Gmail Pub/Sub push endpoint exists at `/api/gmail/push`, validates `PUBSUB_PUSH_SECRET`, stores a `gmail_sync` job in `background_jobs`, and then attempts a small best-effort queue drain with `after()`.
-- Cron-style endpoint exists at `/api/cron/gmail-sync`, enqueues connected inbox sync jobs, and processes a small batch when called with `Authorization: Bearer CRON_SECRET`.
+- Cron-style endpoint exists at `/api/cron/gmail-sync`, enqueues connected inbox sync jobs plus expiring Gmail watch renewal jobs, and processes a small batch when called with `Authorization: Bearer CRON_SECRET`.
 - Protected worker endpoint exists at `/api/jobs/run`, draining queued jobs when called with `Authorization: Bearer JOB_RUN_SECRET` or `CRON_SECRET`.
 - `vercel.json` configures one daily Hobby-safe Vercel Cron run for `/api/cron/gmail-sync` at `30 2 * * *` UTC, which is 8:00 AM India time.
 - `.github/workflows/mailodi-cron.yml` configures a 15-minute GitHub Actions fallback scheduler that calls `/api/cron/gmail-sync` with `secrets.CRON_SECRET`.
@@ -155,7 +156,7 @@ Implemented:
 - Pricing: displayed, but no payment checkout or entitlement enforcement.
 - Admin: query-secret protected, not role-based.
 - Daily digest: generated in-app, not emailed.
-- Watch renewal: manual only.
+- Watch renewal: manual route exists and automatic queued renewal runs for missing/expiring watches.
 
 ### Placeholder/Mock
 
@@ -273,7 +274,7 @@ Paused/unused:
 
 - Manual renewal exists through `/api/gmail/watch`.
 - Expiration is stored in `gmail_watch_expires_at`.
-- Automatic renewal is missing and production-critical.
+- Automatic renewal is handled by `/api/cron/gmail-sync`, which enqueues `gmail_watch_renewal` jobs for connected inboxes missing a watch or expiring within 24 hours.
 
 ## 7. AI Flow
 
@@ -314,7 +315,7 @@ Detects simple request/promises and simple due dates. Stores `user_owes` and `wa
 Critical:
 
 - Google OAuth production verification
-- Automatic Gmail watch renewal
+- Monitoring for automatic Gmail watch renewal failures
 - Vercel-native high-frequency scheduled invocation for the durable job worker
 - Error monitoring and alerting
 - Role-based admin auth
@@ -362,7 +363,7 @@ Nice to have:
 
 1. Add `/commitments` to `proxy.ts` protected matcher. Complexity: low.
 2. Confirm GitHub Actions `CRON_SECRET` is configured and observe 15-minute scheduler runs. Complexity: low.
-3. Add automatic Gmail watch renewal through the queue. Complexity: medium.
+3. Add admin/monitoring visibility for failed background jobs. Complexity: medium.
 4. Add formal SQL migrations. Complexity: medium.
 5. Improve commitment detection and completion state. Complexity: medium.
 6. Apply user preferences to scoring. Complexity: medium.
@@ -468,6 +469,11 @@ not_important from "Not important" to "Ignore" so the button and saved-feedback 
 - Added `.github/workflows/mailodi-cron.yml` to call `/api/cron/gmail-sync` every 15 minutes.
 - This keeps Vercel Hobby deployment safe while giving MailOdi a much better fallback if Pub/Sub misses a notification.
 - Requires GitHub repository secret `CRON_SECRET` matching the Vercel `CRON_SECRET`.
+
+## Update Log - 2026-07-02 Automatic Gmail Watch Renewal
+- Added `lib/gmail-watch.ts` so manual and background watch renewal share the same Gmail `users.watch` implementation.
+- Added `gmail_watch_renewal` durable job type.
+- `/api/cron/gmail-sync` now enqueues renewal jobs for watches that are missing or expiring within 24 hours.
 
 ## Update Log - 2026-07-02 Dashboard Header Height
 - Reduced dashboard header, usage strip, safety info-card, and panel-header vertical spacing so AI Priority Inbox and the right command rail get more visible working height.

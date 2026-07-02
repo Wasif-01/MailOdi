@@ -1,4 +1,5 @@
 import { enqueueBackgroundJob, processQueuedJobs } from "@/lib/jobs";
+import { shouldRenewGmailWatch } from "@/lib/gmail-watch";
 import { listConnectedInboxConnections } from "@/lib/inboxes";
 import { NextResponse } from "next/server";
 
@@ -17,6 +18,7 @@ export async function GET(request: Request) {
   const connections = await listConnectedInboxConnections(25);
   const bucket = getTenMinuteBucket();
   const enqueuedJobs = [];
+  const enqueuedWatchRenewals = [];
 
   for (const connection of connections) {
     const job = await enqueueBackgroundJob({
@@ -29,10 +31,23 @@ export async function GET(request: Request) {
     });
 
     enqueuedJobs.push(job);
+
+    if (shouldRenewGmailWatch(connection)) {
+      const watchJob = await enqueueBackgroundJob({
+        jobType: "gmail_watch_renewal",
+        payload: {
+          connectionId: connection.id,
+          reason: "cron",
+        },
+        dedupeKey: `gmail-watch-renewal:${connection.id}:${bucket}`,
+      });
+
+      enqueuedWatchRenewals.push(watchJob);
+    }
   }
 
   const results = await processQueuedJobs({
-    limit: Math.min(10, Math.max(1, connections.length)),
+    limit: Math.min(10, Math.max(1, enqueuedJobs.length + enqueuedWatchRenewals.length)),
     workerId: "cron-gmail-sync",
   });
 
@@ -48,6 +63,7 @@ export async function GET(request: Request) {
   return NextResponse.json({
     ok: true,
     enqueued: enqueuedJobs.length,
+    enqueuedWatchRenewals: enqueuedWatchRenewals.length,
     processed: results.length,
     newMessages,
     results,

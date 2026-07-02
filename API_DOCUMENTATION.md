@@ -132,12 +132,12 @@ Request: no body.
 Behavior:
 
 - Requires `GOOGLE_PUBSUB_TOPIC`.
-- Calls Gmail `users.watch` for INBOX.
+- Calls shared Gmail watch renewal helper, which calls Gmail `users.watch` for INBOX.
 - Stores `gmail_history_id` and `gmail_watch_expires_at`.
 
 Response: redirect to dashboard.
 
-Status: implemented, but automatic renewal missing.
+Status: implemented. Automatic renewal is handled by queued cron work.
 
 ## POST /api/gmail/push
 
@@ -295,6 +295,7 @@ Success response:
 {
   "ok": true,
   "enqueued": 1,
+  "enqueuedWatchRenewals": 1,
   "processed": 1,
   "newMessages": 1,
   "results": []
@@ -305,6 +306,7 @@ Behavior:
 
 - Lists up to 25 connected inboxes.
 - Enqueues one durable `gmail_sync` job per connection using a 10-minute dedupe bucket.
+- Enqueues one durable `gmail_watch_renewal` job for any connection whose watch is missing or expires within 24 hours.
 - Processes a small ready-job batch immediately.
 
 Schedule:
@@ -436,3 +438,9 @@ Response body:
 
 - Added `.github/workflows/mailodi-cron.yml`, which calls `/api/cron/gmail-sync` every 15 minutes.
 - The GitHub workflow requires a repository secret named `CRON_SECRET`.
+
+## Update Log - 2026-07-02 Automatic Gmail Watch Renewal
+
+- `/api/gmail/watch` now uses shared watch renewal logic.
+- `/api/cron/gmail-sync` now enqueues `gmail_watch_renewal` jobs for missing or soon-expiring Gmail watches.
+- Queue worker now supports both `gmail_sync` and `gmail_watch_renewal` job types.

@@ -1,4 +1,5 @@
 import { syncGmailConnection } from "./gmail-sync";
+import { renewGmailWatchForConnection } from "./gmail-watch";
 import {
   findConnectedInboxConnectionByEmail,
   getConnectedInboxConnectionById,
@@ -6,7 +7,7 @@ import {
 } from "./inboxes";
 import { getSql } from "./db";
 
-export type BackgroundJobType = "gmail_sync";
+export type BackgroundJobType = "gmail_sync" | "gmail_watch_renewal";
 
 export type GmailSyncJobPayload = {
   connectionId?: number;
@@ -14,6 +15,11 @@ export type GmailSyncJobPayload = {
   historyId?: string;
   reason?: "pubsub" | "cron" | "manual";
   pubSubMessageId?: string;
+};
+
+export type GmailWatchRenewalJobPayload = {
+  connectionId?: number;
+  reason?: "cron" | "manual";
 };
 
 type BackgroundJobStatus = "queued" | "running" | "completed" | "failed";
@@ -236,6 +242,14 @@ function getGmailSyncPayload(payload: unknown): GmailSyncJobPayload {
   return payload as GmailSyncJobPayload;
 }
 
+function getGmailWatchRenewalPayload(payload: unknown): GmailWatchRenewalJobPayload {
+  if (!payload || typeof payload !== "object") {
+    return {};
+  }
+
+  return payload as GmailWatchRenewalJobPayload;
+}
+
 async function processGmailSyncJob(payload: GmailSyncJobPayload) {
   const connection = payload.connectionId
     ? await getConnectedInboxConnectionById(payload.connectionId)
@@ -273,9 +287,41 @@ async function processGmailSyncJob(payload: GmailSyncJobPayload) {
   };
 }
 
+async function processGmailWatchRenewalJob(payload: GmailWatchRenewalJobPayload) {
+  if (!payload.connectionId) {
+    return {
+      skipped: true,
+      reason: "missing_connection_id",
+    };
+  }
+
+  const connection = await getConnectedInboxConnectionById(payload.connectionId);
+
+  if (!connection) {
+    return {
+      skipped: true,
+      reason: "connected_inbox_not_found",
+      connectionId: payload.connectionId,
+    };
+  }
+
+  const result = await renewGmailWatchForConnection(connection);
+
+  return {
+    ...result,
+    userId: connection.user.id,
+    emailAddress: connection.provider_account_email,
+    reason: payload.reason ?? null,
+  };
+}
+
 async function processBackgroundJob(job: BackgroundJob) {
   if (job.jobType === "gmail_sync") {
     return processGmailSyncJob(getGmailSyncPayload(job.payload));
+  }
+
+  if (job.jobType === "gmail_watch_renewal") {
+    return processGmailWatchRenewalJob(getGmailWatchRenewalPayload(job.payload));
   }
 
   throw new Error(`Unsupported job type: ${job.jobType}`);

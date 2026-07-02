@@ -10,17 +10,17 @@ Last updated: 2026-07-02
 - Dependencies: none
 - Why: Page uses server auth, but route should be middleware-protected like dashboard/profile/settings.
 
-### Automatic Gmail watch renewal
-
-- Complexity: Medium
-- Dependencies: Gmail Pub/Sub topic, Pub/Sub permissions, scheduler
-- Why: Gmail watch expires; production cannot rely on users clicking renew.
-
 ### Verify 15-minute GitHub scheduler
 
 - Complexity: Low
 - Dependencies: GitHub repository secret `CRON_SECRET`
 - Why: GitHub Actions now calls `/api/cron/gmail-sync` every 15 minutes, but the secret must be present and first runs should be checked.
+
+### Background job monitoring
+
+- Complexity: Medium
+- Dependencies: `background_jobs`
+- Why: Gmail sync/watch jobs now retry and fail durably, but admins need a way to see failed jobs before users report issues.
 
 ### Google OAuth production verification
 
@@ -197,7 +197,7 @@ Completed in this pass:
 Still remaining:
 
 - Commitment v1 with editable commitments, completion detection, and stronger extraction.
-- Reliable background jobs/watch renewal.
+- Background job monitoring and alerting.
 - Real AI model integration.
 
 
@@ -256,7 +256,7 @@ Completed:
 Still remaining:
 
 - Upgrade to a higher-frequency scheduler if daily recovery is not enough.
-- Add automatic Gmail watch renewal as a queued job.
+- Add admin/monitoring UI for failed jobs.
 - Add admin/monitoring UI for failed jobs.
 - Move runtime schema creation into formal migrations.
 
@@ -271,7 +271,7 @@ Still remaining:
 
 - Confirm `CRON_SECRET` exists in Vercel Production environment variables.
 - Watch the next Vercel deployment to verify the cron config is accepted.
-- Add automatic Gmail watch renewal as a queue job.
+- Add admin/monitoring UI for failed jobs.
 
 ## Update Log - 2026-07-02 GitHub Actions 15-Minute Scheduler
 
@@ -285,3 +285,16 @@ Still remaining:
 - Add GitHub repository secret `CRON_SECRET` with the same value used in Vercel.
 - Verify the first scheduled/manual GitHub Actions run succeeds.
 - Upgrade to Vercel Pro later if we want Vercel-native 15-minute or 1-minute cron.
+
+## Update Log - 2026-07-02 Automatic Gmail Watch Renewal
+
+Completed:
+
+- Added shared Gmail watch renewal helper.
+- Added durable `gmail_watch_renewal` queue job type.
+- Cron now enqueues watch renewal jobs for missing or expiring watches.
+
+Still remaining:
+
+- Add admin visibility for failed queue jobs.
+- Add alerting/monitoring if watch renewal repeatedly fails.
