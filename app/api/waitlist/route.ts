@@ -1,11 +1,23 @@
-﻿import { neon } from "@neondatabase/serverless";
+import { neon } from "@neondatabase/serverless";
 import { NextResponse } from "next/server";
+import { enforceRateLimit, rateLimitResponse } from "@/lib/rate-limit";
 
 function isValidEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
 export async function POST(request: Request) {
+  const rateLimit = await enforceRateLimit({
+    request,
+    scope: "waitlist-submit",
+    limit: 5,
+    windowSeconds: 60 * 60,
+  });
+
+  if (!rateLimit.allowed) {
+    return rateLimitResponse(rateLimit, "Too many waitlist attempts. Please wait and try again.");
+  }
+
   const databaseUrl = process.env.DATABASE_URL;
 
   if (!databaseUrl) {

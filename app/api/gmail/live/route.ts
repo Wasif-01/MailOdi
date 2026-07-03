@@ -1,15 +1,28 @@
-﻿import { syncGmailConnection } from "@/lib/gmail-sync";
+import { syncGmailConnection } from "@/lib/gmail-sync";
 import { getInboxConnection } from "@/lib/inboxes";
+import { enforceRateLimit, rateLimitResponse } from "@/lib/rate-limit";
 import { getCurrentMailodiUser } from "@/lib/users";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request: Request) {
   const user = await getCurrentMailodiUser();
 
   if (!user) {
     return Response.json({ ok: false, reason: "not-authenticated" }, { status: 401 });
+  }
+
+  const rateLimit = await enforceRateLimit({
+    request,
+    scope: "gmail-live",
+    userId: user.id,
+    limit: 6,
+    windowSeconds: 60 * 60,
+  });
+
+  if (!rateLimit.allowed) {
+    return rateLimitResponse(rateLimit, "Live Gmail checks are temporarily limited. Dashboard DB polling can continue.");
   }
 
   const connection = await getInboxConnection(user.id);

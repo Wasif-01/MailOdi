@@ -1,6 +1,7 @@
-﻿import { redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { NextRequest } from "next/server";
 import { updateCommitmentStatus, type CommitmentStatus } from "@/lib/commitments";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { getCurrentMailodiUser } from "@/lib/users";
 
 const allowedStatuses = new Set<CommitmentStatus>(["open", "waiting", "completed", "dismissed"]);
@@ -23,11 +24,24 @@ export async function POST(
     redirect("/sign-in");
   }
 
+  const rateLimit = await enforceRateLimit({
+    request,
+    scope: "commitment-state",
+    userId: user.id,
+    limit: 120,
+    windowSeconds: 60 * 60,
+  });
+
+  const formData = await request.formData();
+  const redirectTo = getSafeRedirect(formData.get("redirectTo"));
+
+  if (!rateLimit.allowed) {
+    redirect(`${redirectTo}${redirectTo.includes("?") ? "&" : "?"}commitment=rate-limited`);
+  }
+
   const { id } = await params;
   const commitmentId = Number.parseInt(id, 10);
-  const formData = await request.formData();
   const status = formData.get("status");
-  const redirectTo = getSafeRedirect(formData.get("redirectTo"));
 
   if (!Number.isFinite(commitmentId) || typeof status !== "string" || !allowedStatuses.has(status as CommitmentStatus)) {
     redirect(`${redirectTo}${redirectTo.includes("?") ? "&" : "?"}commitment=invalid`);
@@ -41,4 +55,3 @@ export async function POST(
 
   redirect(`${redirectTo}${redirectTo.includes("?") ? "&" : "?"}commitment=${status}`);
 }
-

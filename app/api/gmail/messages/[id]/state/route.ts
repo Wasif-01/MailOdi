@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { updateGmailMessageState, type GmailMessageStateAction } from "@/lib/gmail-messages";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { getCurrentMailodiUser } from "@/lib/users";
 
 function normalizeAction(value: FormDataEntryValue | null): GmailMessageStateAction {
@@ -9,7 +10,6 @@ function normalizeAction(value: FormDataEntryValue | null): GmailMessageStateAct
 
   return "reviewed";
 }
-
 
 function appendStateParam(path: string, state: GmailMessageStateAction) {
   const [basePath, fragment] = path.split("#");
@@ -35,6 +35,18 @@ export async function POST(
 
   if (!user) {
     return NextResponse.redirect(new URL("/sign-in", request.url));
+  }
+
+  const rateLimit = await enforceRateLimit({
+    request,
+    scope: "message-state",
+    userId: user.id,
+    limit: 120,
+    windowSeconds: 60 * 60,
+  });
+
+  if (!rateLimit.allowed) {
+    return NextResponse.redirect(new URL("/dashboard?state=rate-limited#priorities", request.url));
   }
 
   const { id } = await params;

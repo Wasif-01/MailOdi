@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { decryptSecret } from "@/lib/crypto";
 import { disconnectInboxConnection, getInboxConnection, type InboxConnection } from "@/lib/inboxes";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { getCurrentMailodiUser } from "@/lib/users";
 
 async function revokeGoogleToken(connection: InboxConnection) {
@@ -26,6 +27,18 @@ export async function POST(request: Request) {
 
   if (!user) {
     return NextResponse.redirect(new URL("/sign-in", request.url));
+  }
+
+  const rateLimit = await enforceRateLimit({
+    request,
+    scope: "gmail-disconnect",
+    userId: user.id,
+    limit: 5,
+    windowSeconds: 60 * 60,
+  });
+
+  if (!rateLimit.allowed) {
+    return NextResponse.redirect(new URL("/settings?gmail=rate-limited#gmail", request.url));
   }
 
   const connection = await getInboxConnection(user.id);

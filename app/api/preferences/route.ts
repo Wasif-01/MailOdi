@@ -1,4 +1,4 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import {
   normalizeDigestTime,
   normalizeFocusCategories,
@@ -6,6 +6,7 @@ import {
   normalizeTrustedSenders,
   updateUserPreferences,
 } from "@/lib/preferences";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { getCurrentMailodiUser } from "@/lib/users";
 
 export async function POST(request: Request) {
@@ -13,6 +14,18 @@ export async function POST(request: Request) {
 
   if (!user) {
     return NextResponse.redirect(new URL("/sign-in", request.url));
+  }
+
+  const rateLimit = await enforceRateLimit({
+    request,
+    scope: "preferences-update",
+    userId: user.id,
+    limit: 30,
+    windowSeconds: 60 * 60,
+  });
+
+  if (!rateLimit.allowed) {
+    return NextResponse.redirect(new URL("/settings?preferences=rate-limited#preferences", request.url));
   }
 
   const formData = await request.formData();

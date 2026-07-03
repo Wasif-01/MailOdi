@@ -163,7 +163,7 @@ Last updated: 2026-07-02
 
 ## Suggested Next Sprint Order
 
-1. Replace admin query-key access with Clerk roles.
+1. Replace ADMIN_SECRET fallback with Clerk roles/organization permissions after beta.
 2. Add data export/deletion controls.
 3. Expand test coverage for database-backed API routes and integration flows.
 4. Improve commitment UI with edit/create/manual complete.
@@ -326,3 +326,7 @@ Still remaining:
 
 - Add integration tests for DB-backed routes and background jobs.
 - Gradually remove runtime schema creation once migrations are the only deploy path.
+
+## Update Log - 2026-07-03 Security Privacy Rate Limits
+- Completed first-pass beta safety layer: hashed DB rate limits, Clerk admin email allowlist, export/delete privacy controls, and formal migration  002_security_privacy_rate_limits.
+- Remaining security work: replace secret fallback with Clerk roles/org permissions, add stronger CSRF posture for destructive form posts, add observability for rate-limit spikes, and complete lint cleanup.

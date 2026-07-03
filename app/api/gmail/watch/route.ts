@@ -1,5 +1,6 @@
 import { renewGmailWatchForConnection } from "@/lib/gmail-watch";
 import { getInboxConnection } from "@/lib/inboxes";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { getCurrentMailodiUser } from "@/lib/users";
 import { NextResponse } from "next/server";
 
@@ -19,6 +20,18 @@ export async function GET(request: Request) {
 
   if (!user) {
     return NextResponse.redirect(new URL("/sign-in", request.url));
+  }
+
+  const rateLimit = await enforceRateLimit({
+    request,
+    scope: "gmail-watch",
+    userId: user.id,
+    limit: 6,
+    windowSeconds: 60 * 60,
+  });
+
+  if (!rateLimit.allowed) {
+    return redirectToDashboard(request, "rate-limited", "Please wait before renewing background watch again.");
   }
 
   if (!process.env.GOOGLE_PUBSUB_TOPIC) {

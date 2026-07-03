@@ -1,13 +1,37 @@
-﻿import { syncGmailConnection } from "@/lib/gmail-sync";
+import { syncGmailConnection } from "@/lib/gmail-sync";
 import { getInboxConnection } from "@/lib/inboxes";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { getCurrentMailodiUser } from "@/lib/users";
 import { NextResponse } from "next/server";
+
+function redirectWithReason(request: Request, gmail: string, reason?: string) {
+  const url = new URL("/dashboard", request.url);
+  url.searchParams.set("gmail", gmail);
+
+  if (reason) {
+    url.searchParams.set("reason", reason);
+  }
+
+  return NextResponse.redirect(url);
+}
 
 export async function GET(request: Request) {
   const user = await getCurrentMailodiUser();
 
   if (!user) {
     return NextResponse.redirect(new URL("/sign-in", request.url));
+  }
+
+  const rateLimit = await enforceRateLimit({
+    request,
+    scope: "gmail-sync",
+    userId: user.id,
+    limit: 8,
+    windowSeconds: 60 * 60,
+  });
+
+  if (!rateLimit.allowed) {
+    return redirectWithReason(request, "rate-limited", "Please wait before syncing Gmail again.");
   }
 
   try {

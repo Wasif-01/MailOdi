@@ -1,7 +1,8 @@
-﻿import { createDailyDigest } from "@/lib/digest";
+import { createDailyDigest } from "@/lib/digest";
 import { getCachedCommitmentSummary } from "@/lib/commitments";
 import { countCachedResolvedGmailMessages, getCachedLatestGmailMessages, getCachedRecentGmailMessages, type GmailMessage } from "@/lib/gmail-messages";
 import { getCachedInboxConnection } from "@/lib/inboxes";
+import { enforceRateLimit, rateLimitResponse } from "@/lib/rate-limit";
 import { getCurrentMailodiUser, getPlanLabel, getSyncAllowance } from "@/lib/users";
 
 export const runtime = "nodejs";
@@ -36,11 +37,23 @@ function getLastUpdated(messages: Array<{ updated_at?: string | null; received_a
   return new Date(Math.max(...timestamps)).toISOString();
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   const user = await getCurrentMailodiUser();
 
   if (!user) {
     return Response.json({ ok: false, reason: "not-authenticated" }, { status: 401 });
+  }
+
+  const rateLimit = await enforceRateLimit({
+    request,
+    scope: "dashboard-updates",
+    userId: user.id,
+    limit: 180,
+    windowSeconds: 60 * 60,
+  });
+
+  if (!rateLimit.allowed) {
+    return rateLimitResponse(rateLimit, "Dashboard updates are being requested too often. Please wait before polling again.");
   }
 
   const [connectionRead, priorityRead, latestRead, resolvedRead, commitmentRead] = await Promise.all([

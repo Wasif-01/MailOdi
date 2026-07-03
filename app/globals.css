@@ -1,4 +1,4 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 
 :root {
   --ink: #0f0f0f;
@@ -4011,6 +4011,33 @@ h1,
   font-size: 14px;
   font-weight: 800;
   margin: 0;
+  padding: 12px 14px;
+}
+.settingsWarning {
+  border: 1px solid #fed7aa;
+  border-radius: 12px;
+  background: #fff7ed;
+  color: #c2410c;
+  font-size: 14px;
+  font-weight: 800;
+  margin: 0;
+  padding: 12px 14px;
+}
+
+.dangerSettingsButton {
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.settingsDangerText {
+  border: 1px solid #fed7aa;
+  border-radius: 12px;
+  background: #fff7ed;
+  color: #9a3412;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  margin: 12px 0 0;
   padding: 12px 14px;
 }
 

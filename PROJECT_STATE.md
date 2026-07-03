@@ -282,7 +282,7 @@ Paused/unused:
 
 ## 7. AI Flow
 
-Current ìAIî is rule-based, not LLM-based.
+Current ‚ÄúAI‚Äù is rule-based, not LLM-based.
 
 ### Priority Scoring
 
@@ -503,3 +503,16 @@ not_important from "Not important" to "Ignore" so the button and saved-feedback 
 - Applied `0001_baseline` successfully to the configured Neon database.
 - Added Vitest and 12 passing unit tests across priority scoring, sender trust, commitment detection, and API parameter bounds.
 - Fixed a priority scoring bug where sender email domains such as `example.com` could accidentally trigger academic keyword matches like `exam`.
+
+## Update Log - 2026-07-03 Security Privacy Rate Limits
+- Added DB-backed hashed rate limiting via ate_limits and lib/rate-limit.ts.
+- Added Clerk admin allowlist support via ADMIN_EMAILS, with ADMIN_SECRET retained as a beta fallback.
+- Added Mailodi data export and deletion endpoints under /api/privacy/export and /api/privacy/delete.
+- Added deletion audit table data_deletion_requests while avoiding raw IP storage in rate limits.
+- Applied migrations/0002_security_privacy_rate_limits.sql to Neon.
+- Added rate limits to Gmail sync, live sync, watch renewal, rescore, disconnect, dashboard polling, preferences, waitlist, feedback, message state, and commitment state routes.
+- Verification:
+pm run db:migrate,
+pm test, and
+pm run build passed.
+- Lint remains blocked by pre-existing raw image, unescaped text, and render-purity cleanup items.

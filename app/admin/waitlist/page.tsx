@@ -1,5 +1,6 @@
-﻿import { neon } from "@neondatabase/serverless";
+import { neon } from "@neondatabase/serverless";
 import Link from "next/link";
+import { getAdminAccess, getAdminLink } from "@/lib/admin-auth";
 import WaitlistDashboard, { type WaitlistSubscriber } from "./waitlist-dashboard";
 
 type SearchParams = Promise<{
@@ -20,28 +21,29 @@ export default async function WaitlistAdminPage({
   searchParams: SearchParams;
 }) {
   const params = await searchParams;
-  const adminSecret = process.env.ADMIN_SECRET;
+  const adminAccess = await getAdminAccess(params.key);
+  const adminConfigured = Boolean(process.env.ADMIN_SECRET || process.env.ADMIN_EMAILS);
   const databaseUrl = process.env.DATABASE_URL;
 
-  if (!adminSecret) {
+  if (!adminConfigured) {
     return (
       <main className="adminPage">
         <section className="adminPanel">
           <p className="adminEyebrow">Setup needed</p>
           <h1>Admin access is not configured.</h1>
-          <p>Add ADMIN_SECRET to .env.local, then restart the dev server.</p>
+          <p>Add ADMIN_EMAILS or ADMIN_SECRET to .env.local, then restart the dev server.</p>
         </section>
       </main>
     );
   }
 
-  if (params.key !== adminSecret) {
+  if (!adminAccess.allowed) {
     return (
       <main className="adminPage">
         <section className="adminPanel">
           <p className="adminEyebrow">Private</p>
           <h1>Waitlist admin is locked.</h1>
-          <p>Open this page with your private admin key.</p>
+          <p>Sign in with an admin email or open this page with your private admin key.</p>
           <Link href="/">Back to Mailodi</Link>
         </section>
       </main>
@@ -87,8 +89,8 @@ export default async function WaitlistAdminPage({
             <p>Track beta signups from your live landing page.</p>
           </div>
           <div className="adminHeaderActions">
-            <Link className="adminLightLink" href={`/admin/jobs?key=${params.key}`}>Jobs</Link>
-            <Link className="adminLightLink" href={`/admin/users?key=${params.key}`}>Users</Link>
+            <Link className="adminLightLink" href={getAdminLink("/admin/jobs", adminAccess, params.key)}>Jobs</Link>
+            <Link className="adminLightLink" href={getAdminLink("/admin/users", adminAccess, params.key)}>Users</Link>
             <Link className="adminHomeLink" href="/">View site</Link>
           </div>
         </div>
@@ -121,6 +123,3 @@ export default async function WaitlistAdminPage({
     </main>
   );
 }
-
-
-

@@ -26,6 +26,18 @@ function formatIndiaDate(value: string | null | undefined) {
 }
 
 
+function getPreferencesNotice(state: string | undefined) {
+  if (state === "rate-limited") {
+    return "Preferences were updated too many times. Please wait a bit before saving again.";
+  }
+
+  if (state === "saved") {
+    return "Preferences saved. Mailodi will use these controls in future scoring upgrades.";
+  }
+
+  return null;
+}
+
 function getGmailNotice(state: string | undefined) {
   if (state === "disconnected") {
     return "Gmail disconnected. Mailodi removed stored Gmail tokens and paused background watch for this account.";
@@ -55,6 +67,7 @@ export default async function SettingsPage({
   const syncAllowance = user ? getSyncAllowance(user) : null;
   const planLabel = syncAllowance ? getPlanLabel(syncAllowance.plan) : "Free";
   const gmailNotice = getGmailNotice(params.gmail);
+  const preferencesNotice = getPreferencesNotice(params.preferences);
   const watchActive = inboxConnection?.gmail_watch_expires_at
     ? new Date(inboxConnection.gmail_watch_expires_at).getTime() > Date.now()
     : false;
@@ -167,7 +180,7 @@ export default async function SettingsPage({
               <div><p className="dashboardEyebrow">Preferences v0</p><h2>Mailodi behavior</h2></div>
               <span className="settingsStatusPill">Saved in Neon</span>
             </div>
-            {params.preferences === "saved" ? <p className="settingsSuccess">Preferences saved. Mailodi will use these controls in future scoring upgrades.</p> : null}
+            {preferencesNotice ? <p className={params.preferences === "rate-limited" ? "settingsWarning" : "settingsSuccess"}>{preferencesNotice}</p> : null}
             <form className="preferencesForm" action="/api/preferences" method="post">
               <label>
                 <span>Daily digest time</span>
@@ -216,7 +229,12 @@ export default async function SettingsPage({
             <div className="settingsActions twoColumnActions">
               <Link href="/privacy" className="connectButton subtle">Privacy policy</Link>
               <Link href="/terms" className="connectButton subtle">Terms</Link>
-              <a className="connectButton subtle" href="mailto:iamwasifali9734@gmail.com?subject=Mailodi%20data%20deletion%20request">Request data deletion</a>            </div>
+              <a className="connectButton subtle" href="/api/privacy/export">Export my data</a>
+              <form action="/api/privacy/delete" method="post" className="settingsInlineForm" aria-describedby="delete-account-warning">
+                <button type="submit" className="connectButton subtle settingsButtonReset dangerSettingsButton">Delete Mailodi data</button>
+              </form>
+            </div>
+            <p id="delete-account-warning" className="settingsDangerText">Deletes Mailodi-held messages, commitments, preferences, Gmail tokens, and your local Mailodi user row. This does not delete your Google account or Gmail mailbox.</p>
           </section>
 
           <section id="support" className="dashboardPanel settingsCard supportSettingsCard">

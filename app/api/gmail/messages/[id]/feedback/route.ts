@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { recordMessageFeedback, type MessageFeedbackType } from "@/lib/message-feedback";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { getCurrentMailodiUser } from "@/lib/users";
 
 function normalizeFeedback(value: FormDataEntryValue | null): MessageFeedbackType | null {
@@ -40,6 +41,18 @@ export async function POST(
 
   if (!user) {
     return NextResponse.redirect(new URL("/sign-in", request.url));
+  }
+
+  const rateLimit = await enforceRateLimit({
+    request,
+    scope: "message-feedback",
+    userId: user.id,
+    limit: 120,
+    windowSeconds: 60 * 60,
+  });
+
+  if (!rateLimit.allowed) {
+    return NextResponse.redirect(new URL("/dashboard?state=rate-limited#priorities", request.url));
   }
 
   const { id } = await params;

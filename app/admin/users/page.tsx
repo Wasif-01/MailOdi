@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+import Link from "next/link";
+import { getAdminAccess, getAdminLink } from "@/lib/admin-auth";
 import { ensureUsersTable, type MailodiUser } from "@/lib/users";
 import { getSql } from "@/lib/db";
 
@@ -33,27 +34,28 @@ export default async function UsersAdminPage({
   searchParams: SearchParams;
 }) {
   const params = await searchParams;
-  const adminSecret = process.env.ADMIN_SECRET;
+  const adminAccess = await getAdminAccess(params.key);
+  const adminConfigured = Boolean(process.env.ADMIN_SECRET || process.env.ADMIN_EMAILS);
 
-  if (!adminSecret) {
+  if (!adminConfigured) {
     return (
       <main className="adminPage">
         <section className="adminPanel">
           <p className="adminEyebrow">Setup needed</p>
           <h1>Admin access is not configured.</h1>
-          <p>Add ADMIN_SECRET to .env.local, then restart the dev server.</p>
+          <p>Add ADMIN_EMAILS or ADMIN_SECRET to .env.local, then restart the dev server.</p>
         </section>
       </main>
     );
   }
 
-  if (params.key !== adminSecret) {
+  if (!adminAccess.allowed) {
     return (
       <main className="adminPage">
         <section className="adminPanel">
           <p className="adminEyebrow">Private</p>
           <h1>Users admin is locked.</h1>
-          <p>Open this page with your private admin key.</p>
+          <p>Sign in with an admin email or open this page with your private admin key.</p>
           <Link href="/">Back to Mailodi</Link>
         </section>
       </main>
@@ -90,8 +92,8 @@ export default async function UsersAdminPage({
             <p>Track signed-in Clerk users synced into Neon.</p>
           </div>
           <div className="adminHeaderActions">
-            <Link className="adminLightLink" href={`/admin/jobs?key=${params.key}`}>Jobs</Link>
-            <Link className="adminLightLink" href={`/admin/waitlist?key=${params.key}`}>Waitlist</Link>
+            <Link className="adminLightLink" href={getAdminLink("/admin/jobs", adminAccess, params.key)}>Jobs</Link>
+            <Link className="adminLightLink" href={getAdminLink("/admin/waitlist", adminAccess, params.key)}>Waitlist</Link>
             <Link className="adminHomeLink" href="/dashboard">View dashboard</Link>
           </div>
         </div>
@@ -167,5 +169,3 @@ export default async function UsersAdminPage({
     </main>
   );
 }
-
-

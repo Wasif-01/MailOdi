@@ -1,4 +1,5 @@
-﻿import { rescoreStoredGmailMessages } from "@/lib/gmail-messages";
+import { rescoreStoredGmailMessages } from "@/lib/gmail-messages";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { getCurrentMailodiUser } from "@/lib/users";
 import { NextResponse } from "next/server";
 
@@ -7,6 +8,18 @@ export async function GET(request: Request) {
 
   if (!user) {
     return NextResponse.redirect(new URL("/sign-in", request.url));
+  }
+
+  const rateLimit = await enforceRateLimit({
+    request,
+    scope: "gmail-rescore",
+    userId: user.id,
+    limit: 3,
+    windowSeconds: 60 * 60,
+  });
+
+  if (!rateLimit.allowed) {
+    return NextResponse.redirect(new URL("/dashboard?gmail=rate-limited&reason=Please%20wait%20before%20rescoring%20again", request.url));
   }
 
   try {
