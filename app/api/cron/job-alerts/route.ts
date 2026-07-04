@@ -93,7 +93,19 @@ export async function GET(request: Request) {
 
   const webhook = unhealthy ? await sendWebhookAlert(payload) : { sent: false, reason: "healthy" };
 
-  return NextResponse.json(
+//   return NextResponse.json(
+//     {
+//       ...payload,
+//       webhook,
+//       message: unhealthy
+//         ? "Background jobs need attention. Check /admin/jobs."
+//         : "Background jobs are healthy.",
+//     },
+//     { status: unhealthy ? 500 : 200 },
+//   );
+// }
+
+return NextResponse.json(
     {
       ...payload,
       webhook,
@@ -101,6 +113,8 @@ export async function GET(request: Request) {
         ? "Background jobs need attention. Check /admin/jobs."
         : "Background jobs are healthy.",
     },
-    { status: unhealthy ? 500 : 200 },
+    // Always return 200 because the endpoint itself ran successfully.
+    // The webhook will handle alerting you to the bad health status.
+    { status: 200 }, 
   );
 }
