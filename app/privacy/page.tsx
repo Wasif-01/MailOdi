@@ -1,5 +1,6 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
+import { MailodiLogo } from "@/components/mailodi-logo";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <main className="policyPage">
-      <nav className="policyNav"><Link href="/" className="footerLogo"><img src="/mailodi-logo.png" alt="Mailodi" /></Link><Link href="/contact" className="policyNavAction">Contact</Link></nav>
+      <nav className="policyNav"><Link href="/" className="footerLogo"><MailodiLogo priority /></Link><Link href="/contact" className="policyNavAction">Contact</Link></nav>
       <section className="policyHero"><p className="sectionEyebrow">Privacy</p><h1>Privacy Policy</h1><p>Last updated: 28 June 2026. Mailodi is built around sensitive inbox data, so privacy and limited access are core product rules.</p></section>
       <section className="policySection"><h2>Information we collect</h2><p>When you sign in, Mailodi stores basic account information such as name, email, and Clerk user ID. When you connect Gmail, Mailodi may store your connected Gmail address, OAuth token metadata, message IDs, sender details, subjects, snippets, AI priority labels, sender trust labels, and timestamps needed to operate the service.</p></section>
       <section className="policySection"><h2>How we use Gmail data</h2><p>Gmail data is used to rank incoming mail, identify urgent or risky messages, create summaries, and prepare editable reply drafts. We do not sell Gmail data. We do not use Gmail data for advertising.</p></section>

@@ -1,5 +1,6 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
+import { MailodiLogo } from "@/components/mailodi-logo";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <main className="policyPage">
-      <nav className="policyNav"><Link href="/" className="footerLogo"><img src="/mailodi-logo.png" alt="Mailodi" /></Link><Link href="/dashboard" className="policyNavAction">Open Dashboard</Link></nav>
+      <nav className="policyNav"><Link href="/" className="footerLogo"><MailodiLogo priority /></Link><Link href="/dashboard" className="policyNavAction">Open Dashboard</Link></nav>
       <section className="policyHero"><p className="sectionEyebrow">Contact</p><h1>Need help with Mailodi?</h1><p>For beta support, account questions, privacy requests, or billing questions, reach out by email.</p></section>
       <section className="policyContactCard">
         <span>Beta support email</span>

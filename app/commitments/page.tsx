@@ -1,5 +1,6 @@
-﻿import { UserButton } from "@clerk/nextjs";
+import { UserButton } from "@clerk/nextjs";
 import Link from "next/link";
+import { MailodiLogo } from "@/components/mailodi-logo";
 import { getCommitmentSummary, type Commitment } from "@/lib/commitments";
 import { getInboxConnection } from "@/lib/inboxes";
 import { getCurrentMailodiUser } from "@/lib/users";
@@ -96,7 +97,7 @@ export default async function CommitmentsPage({ searchParams }: { searchParams: 
     <main className="dashboardPage commitmentsPage">
       <aside className="dashboardSidebar">
         <Link href="/" className="dashboardLogo" aria-label="Mailodi home">
-          <img src="/mailodi-logo.png" alt="Mailodi" />
+          <MailodiLogo priority />
         </Link>
         <nav className="dashboardNav" aria-label="Dashboard navigation">
           <Link href="/dashboard#priorities">Priorities</Link>
@@ -174,7 +175,7 @@ export default async function CommitmentsPage({ searchParams }: { searchParams: 
             <div>
               <p className="dashboardEyebrow">No commitments yet</p>
               <h2>Mailodi will build this list as new email arrives.</h2>
-              <p>Try sending a test email like: “Can you send the proposal by Friday?” After the next sync, it should appear here with a due date and confidence score.</p>
+              <p>Try sending a test email like: &quot;Can you send the proposal by Friday?&quot; After the next sync, it should appear here with a due date and confidence score.</p>
               <Link className="connectButton" href={inboxConnection?.status === "connected" ? "/api/gmail/sync" : "/api/gmail/connect"}>
                 {inboxConnection?.status === "connected" ? "Check new Gmail" : "Connect Gmail"}
               </Link>

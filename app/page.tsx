@@ -1,4 +1,6 @@
-﻿import WaitlistForm from "./waitlist-form";
+import Link from "next/link";
+import { MailodiLogo } from "@/components/mailodi-logo";
+import WaitlistForm from "./waitlist-form";
 
 const priorities = [
   {
@@ -54,7 +56,7 @@ const features = [
 const plans = [
   {
     name: "Free",
-    price: "₹0",
+    price: "\u20B90",
     desc: "Perfect for students, casual users, and anyone testing Mailodi with one Gmail account.",
     items: ["1 Gmail connection", "10 analyzed emails/day", "100 AI credits/month", "Priority scoring", "Basic reply drafts", "Daily digest"],
     featured: true,
@@ -62,7 +64,7 @@ const plans = [
   },
   {
     name: "Standard",
-    price: "₹299",
+    price: "\u20B9299",
     desc: "For freelancers and professionals who want consistent inbox help.",
     items: ["50 analyzed emails/day", "1,000 AI credits/month", "Commitment detection", "Follow-up reminders", "Better reply drafts", "Weekly insights"],
     featured: false,
@@ -70,7 +72,7 @@ const plans = [
   },
   {
     name: "Pro",
-    price: "₹799",
+    price: "\u20B9799",
     desc: "For founders, consultants, recruiters, and salespeople who live inside email.",
     items: ["100 analyzed emails/day", "5,000 AI credits/month", "Relationship tracking", "Meeting extraction", "Advanced AI drafting", "Inbox summaries", "Opportunity alerts"],
     featured: false,
@@ -90,9 +92,9 @@ export default function Home() {
   return (
     <main>
       <nav className="nav">
-        <a href="#" className="logo" aria-label="Mailodi home">
-          <img src="/mailodi-logo.png" alt="Mailodi" />
-        </a>
+        <Link href="/" className="logo" aria-label="Mailodi home">
+          <MailodiLogo priority />
+        </Link>
 
         <div className="navLinks">
           <a href="#how">How it works</a>
@@ -108,11 +110,11 @@ export default function Home() {
           <p className="eyebrow">AI Email Chief of Staff</p>
           <h1>Your inbox.<br /><em>Thinks</em> for you.</h1>
           <p className="heroText">
-            Mailodi reads your email, tracks every commitment, and tells you exactly what needs your attention before a deal, client, or relationship slips away.
+            Mailodi reads your email, tracks every commitment, and tells you exactly what needs your attention before a deal, client, or relationship gets missed.
           </p>
           <div className="heroActions">
             <a href="/dashboard" className="primaryBtn">Open Dashboard</a>
-            <a href="#how" className="ghostBtn">See how it works →</a>
+            <a href="#how" className="ghostBtn">See how it works &rarr;</a>
           </div>
           <div className="trustStrip" aria-label="Mailodi benefits">
             <span>No card required</span>
@@ -130,7 +132,7 @@ export default function Home() {
           </div>
           <div className="inboxBody">
             <div className="digestTopline">
-              <p className="digestLabel">Today's Priorities - 3 actions needed</p>
+              <p className="digestLabel">Today&apos;s Priorities - 3 actions needed</p>
               <span>8:00 AM</span>
             </div>
             <div className="emailList">
@@ -156,7 +158,7 @@ export default function Home() {
       <section className="statsBar">
         <div className="statItem"><strong>2.5<span>hr</span></strong><p>saved per day on average</p></div>
         <div className="statItem"><strong>0<span>%</span></strong><p>missed follow-ups reported</p></div>
-        <div className="statItem"><strong>₹0<span>/mo</span></strong><p>free plan available now</p></div>
+        <div className="statItem"><strong>&#8377;0<span>/mo</span></strong><p>free plan available now</p></div>
         <div className="statItem"><strong>100<span>AI</span></strong><p>monthly credits on Free</p></div>
       </section>
 
@@ -219,10 +221,10 @@ export default function Home() {
               <span className={`priceBadge ${plan.status === "Coming soon" ? "mutedBadge" : ""}`}>{plan.status}</span>
               <p className="priceLabel">{plan.name}</p>
               <h3>{plan.price}</h3>
-              <p className="pricePeriod">{plan.price === "₹0" ? "Free during beta" : plan.price === "Custom" ? "Usage-based team pricing" : "/month · coming soon"}</p>
+              <p className="pricePeriod">{plan.price === "\u20B90" ? "Free during beta" : plan.price === "Custom" ? "Usage-based team pricing" : "/month - coming soon"}</p>
               <p className="priceDesc">{plan.desc}</p>
               <ul>{plan.items.map((item) => <li key={item}>{item}</li>)}</ul>
-              {plan.price === "₹0" ? <a href="/dashboard" className="priceButton priceButtonDark">Start Free</a> : <span className={`priceButton ${plan.featured ? "priceButtonDark" : "priceButtonLight"} disabledPriceButton`}>Coming Soon</span>}
+              {plan.price === "\u20B90" ? <a href="/dashboard" className="priceButton priceButtonDark">Start Free</a> : <span className={`priceButton ${plan.featured ? "priceButtonDark" : "priceButtonLight"} disabledPriceButton`}>Coming Soon</span>}
             </article>
           ))}
         </div>
@@ -233,9 +235,9 @@ export default function Home() {
         <h2 className="sectionHeading">Built for people whose inbox is revenue.</h2>
         <p className="sectionText">Consultants, brokers, and founders cannot afford to let important relationships slip through a crowded inbox.</p>
         <div className="testimonialsGrid">
-          <article className="testimonialCard"><p>"I was losing deals because I would forget to follow up. Mailodi gives me the exact conversations that need attention before they go cold."</p><div className="testimonialAuthor"><span>RK</span><div><strong>Rohit K.</strong><small>Business Broker, Mumbai</small></div></div></article>
-          <article className="testimonialCard"><p>"The daily digest feels like having someone read everything overnight and hand me only what matters."</p><div className="testimonialAuthor"><span>SM</span><div><strong>Sneha M.</strong><small>Strategy Consultant, Bangalore</small></div></div></article>
-          <article className="testimonialCard"><p>"The relationship audit catches important people I forgot to reply to before damage is done."</p><div className="testimonialAuthor"><span>AV</span><div><strong>Arjun V.</strong><small>Founder, B2B SaaS, Delhi</small></div></div></article>
+          <article className="testimonialCard"><p>&quot;I was losing deals because I would forget to follow up. Mailodi gives me the exact conversations that need attention before they go cold.&quot;</p><div className="testimonialAuthor"><span>RK</span><div><strong>Rohit K.</strong><small>Business Broker, Mumbai</small></div></div></article>
+          <article className="testimonialCard"><p>&quot;The daily digest feels like having someone read everything overnight and hand me only what matters.&quot;</p><div className="testimonialAuthor"><span>SM</span><div><strong>Sneha M.</strong><small>Strategy Consultant, Bangalore</small></div></div></article>
+          <article className="testimonialCard"><p>&quot;The relationship audit catches important people I forgot to reply to before damage is done.&quot;</p><div className="testimonialAuthor"><span>AV</span><div><strong>Arjun V.</strong><small>Founder, B2B SaaS, Delhi</small></div></div></article>
         </div>
       </section>
 
@@ -245,13 +247,13 @@ export default function Home() {
           <h2>Stop losing deals to a cluttered inbox.</h2>
           <p>Join the Mailodi beta and get a daily AI brief of what to reply to, who to follow up with, and which relationships need attention now.</p>
           <WaitlistForm />
-          <small>Private beta · No credit card required · We will email access details</small>
+          <small>Private beta &middot; No credit card required &middot; We will email access details</small>
         </div>
       </section>
 
       <footer className="footer">
-        <a href="#" className="footerLogo" aria-label="Mailodi home"><img src="/mailodi-logo.png" alt="Mailodi" /></a>
-        <p>© 2026 Mailodi. All rights reserved.</p>
+        <Link href="/" className="footerLogo" aria-label="Mailodi home"><MailodiLogo /></Link>
+        <p>&copy; 2026 Mailodi. All rights reserved.</p>
         <div><a href="/pricing">Pricing</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/refund">Refunds</a><a href="/contact">Contact</a></div>
       </footer>
     </main>

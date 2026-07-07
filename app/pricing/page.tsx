@@ -1,5 +1,6 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
+import { MailodiLogo } from "@/components/mailodi-logo";
 
 export const metadata: Metadata = {
   title: "Pricing",
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
 const plans = [
   {
     name: "Free",
-    price: "₹0",
+    price: "\u20B90",
     detail: "Perfect for students, casual users, and anyone testing Mailodi with one Gmail account.",
     features: ["1 Gmail connection", "10 analyzed emails/day", "100 AI credits/month", "Priority scoring", "Basic reply drafts", "Daily digest"],
     status: "Available now",
@@ -18,7 +19,7 @@ const plans = [
   },
   {
     name: "Standard",
-    price: "₹299",
+    price: "\u20B9299",
     detail: "For freelancers and professionals who need consistent inbox help without a full assistant.",
     features: ["50 analyzed emails/day", "1,000 AI credits/month", "Better prioritization", "Commitment detection", "Follow-up reminders", "Weekly insights"],
     status: "Coming soon",
@@ -26,7 +27,7 @@ const plans = [
   },
   {
     name: "Pro",
-    price: "₹799",
+    price: "\u20B9799",
     detail: "For founders, consultants, recruiters, and salespeople who live inside email.",
     features: ["100 analyzed emails/day", "5,000 AI credits/month", "Relationship tracking", "Meeting extraction", "Advanced AI drafting", "Opportunity alerts"],
     status: "Coming soon",
@@ -44,7 +45,7 @@ export default function PricingPage() {
   return (
     <main className="policyPage">
       <nav className="policyNav">
-        <Link href="/" className="footerLogo"><img src="/mailodi-logo.png" alt="Mailodi" /></Link>
+        <Link href="/" className="footerLogo"><MailodiLogo priority /></Link>
         <Link href="/dashboard" className="policyNavAction">Open Dashboard</Link>
       </nav>
       <section className="policyHero">
@@ -58,7 +59,7 @@ export default function PricingPage() {
             {plan.highlighted ? <span className="priceBadge">Best next step</span> : <span className="priceBadge mutedBadge">{plan.status}</span>}
             <p className="priceLabel">{plan.name}</p>
             <h3>{plan.price}</h3>
-            <p className="pricePeriod">{plan.price === "₹0" ? "Free during beta" : plan.price === "Custom" ? "Usage-based team pricing" : "/month · coming soon"}</p>
+            <p className="pricePeriod">{plan.price === "\u20B90" ? "Free during beta" : plan.price === "Custom" ? "Usage-based team pricing" : "/month - coming soon"}</p>
             <p className="priceDesc">{plan.detail}</p>
             <ul>{plan.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
             {plan.active ? <Link href="/dashboard" className="priceButton priceButtonDark">Start Free</Link> : <span className={`priceButton ${plan.highlighted ? "priceButtonDark" : "priceButtonLight"} disabledPriceButton`}>Coming Soon</span>}

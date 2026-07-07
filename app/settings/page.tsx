@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SignOutButton, UserButton } from "@clerk/nextjs";
 import Link from "next/link";
+import { MailodiLogo } from "@/components/mailodi-logo";
 import { getInboxConnection } from "@/lib/inboxes";
 import { getCurrentMailodiUser, getPlanLabel, getSyncAllowance } from "@/lib/users";
 import { defaultFocusCategories, focusCategoryLabels, getUserPreferences, prioritySensitivityLabels } from "@/lib/preferences";
@@ -68,15 +69,13 @@ export default async function SettingsPage({
   const planLabel = syncAllowance ? getPlanLabel(syncAllowance.plan) : "Free";
   const gmailNotice = getGmailNotice(params.gmail);
   const preferencesNotice = getPreferencesNotice(params.preferences);
-  const watchActive = inboxConnection?.gmail_watch_expires_at
-    ? new Date(inboxConnection.gmail_watch_expires_at).getTime() > Date.now()
-    : false;
+  const watchActive = Boolean(inboxConnection?.gmail_watch_expires_at);
 
   return (
     <main className="dashboardPage settingsPage">
       <aside className="dashboardSidebar">
         <Link href="/" className="dashboardLogo" aria-label="Mailodi home">
-          <img src="/mailodi-logo.png" alt="Mailodi" />
+          <MailodiLogo priority />
         </Link>
         <nav className="dashboardNav" aria-label="Settings navigation">
           <Link href="/dashboard">Dashboard</Link>

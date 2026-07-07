@@ -1,5 +1,6 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
+import { MailodiLogo } from "@/components/mailodi-logo";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   return (
     <main className="policyPage">
-      <nav className="policyNav"><Link href="/" className="footerLogo"><img src="/mailodi-logo.png" alt="Mailodi" /></Link><Link href="/contact" className="policyNavAction">Contact</Link></nav>
+      <nav className="policyNav"><Link href="/" className="footerLogo"><MailodiLogo priority /></Link><Link href="/contact" className="policyNavAction">Contact</Link></nav>
       <section className="policyHero"><p className="sectionEyebrow">Terms</p><h1>Terms of Service</h1><p>Last updated: 28 June 2026. These beta terms explain how Mailodi may be used. They are a practical starter policy and should be legally reviewed before a full paid launch.</p></section>
       <section className="policySection"><h2>1. Service</h2><p>Mailodi is an AI email assistant that helps users review Gmail messages, identify priorities, flag sender-risk signals, and prepare editable reply drafts. Mailodi is not a legal, medical, financial, security, or emergency-response service.</p></section>
       <section className="policySection"><h2>2. User responsibility</h2><p>You are responsible for reviewing every recommendation and draft before acting. Mailodi may make mistakes, miss context, or rank messages incorrectly. Do not rely on Mailodi as the only source for urgent, legal, financial, medical, or safety decisions.</p></section>

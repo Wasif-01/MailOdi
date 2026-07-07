@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AvatarImage } from "@/components/avatar-image";
 import { getAdminAccess, getAdminLink } from "@/lib/admin-auth";
 import { ensureUsersTable, type MailodiUser } from "@/lib/users";
 import { getSql } from "@/lib/db";
@@ -140,7 +141,7 @@ export default async function UsersAdminPage({
                 <tr key={user.id}>
                   <td>
                     <div className="adminUserCell">
-                      {user.image_url ? <img src={user.image_url} alt="" /> : <span>{getDisplayName(user).slice(0, 1)}</span>}
+                      {user.image_url ? <AvatarImage src={user.image_url} /> : <span>{getDisplayName(user).slice(0, 1)}</span>}
                       <div>
                         <strong>{getDisplayName(user)}</strong>
                         <small>{user.email}</small>

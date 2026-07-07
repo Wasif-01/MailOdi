@@ -1,5 +1,6 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
+import { MailodiLogo } from "@/components/mailodi-logo";
 
 export const metadata: Metadata = {
   title: "Refund and Cancellation Policy",
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
 export default function RefundPage() {
   return (
     <main className="policyPage">
-      <nav className="policyNav"><Link href="/" className="footerLogo"><img src="/mailodi-logo.png" alt="Mailodi" /></Link><Link href="/pricing" className="policyNavAction">Pricing</Link></nav>
+      <nav className="policyNav"><Link href="/" className="footerLogo"><MailodiLogo priority /></Link><Link href="/pricing" className="policyNavAction">Pricing</Link></nav>
       <section className="policyHero"><p className="sectionEyebrow">Refunds</p><h1>Refund and Cancellation Policy</h1><p>Last updated: 28 June 2026. Mailodi is currently in beta and checkout is not enabled yet.</p></section>
       <section className="policySection"><h2>Beta access</h2><p>During free beta access, no payment is collected through Mailodi, so no refund is required.</p></section>
       <section className="policySection"><h2>Future paid subscriptions</h2><p>When paid plans launch, users will be able to cancel their subscription before the next billing cycle. Cancellation stops future renewal but does not automatically refund the current billing period unless required by law or explicitly offered at checkout.</p></section>

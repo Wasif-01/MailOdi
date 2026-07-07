@@ -1,6 +1,8 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { UserButton } from "@clerk/nextjs";
 import Link from "next/link";
+import { AvatarImage } from "@/components/avatar-image";
+import { MailodiLogo } from "@/components/mailodi-logo";
 import { getInboxConnection } from "@/lib/inboxes";
 import { getCurrentMailodiUser, getPlanLabel, getSyncAllowance } from "@/lib/users";
 
@@ -35,7 +37,7 @@ export default async function ProfilePage() {
     <main className="dashboardPage settingsPage">
       <aside className="dashboardSidebar">
         <Link href="/" className="dashboardLogo" aria-label="Mailodi home">
-          <img src="/mailodi-logo.png" alt="Mailodi" />
+          <MailodiLogo priority />
         </Link>
         <nav className="dashboardNav" aria-label="Profile navigation">
           <Link href="/dashboard">Dashboard</Link>
@@ -63,7 +65,7 @@ export default async function ProfilePage() {
             <p className="dashboardEyebrow">Profile</p>
             <h1>Your Mailodi identity.</h1>
             <p>View your account identity, plan, Gmail connection, and beta usage summary.</p>
-            <span className="userSyncPill">{planLabel} plan · User #{user?.id}</span>
+            <span className="userSyncPill">{planLabel} plan - User #{user?.id}</span>
           </div>
           <UserButton />
         </header>
@@ -78,7 +80,7 @@ export default async function ProfilePage() {
               <span className="settingsStatusPill">Clerk</span>
             </div>
             <div className="profileSummary largeProfileSummary">
-              {user?.image_url ? <img src={user.image_url} alt="Profile" /> : <span>{fullName.slice(0, 1).toUpperCase()}</span>}
+              {user?.image_url ? <AvatarImage src={user.image_url} alt="Profile" size={56} /> : <span>{fullName.slice(0, 1).toUpperCase()}</span>}
               <div>
                 <strong>{fullName}</strong>
                 <small>{user?.email}</small>

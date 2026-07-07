@@ -1,5 +1,6 @@
-﻿import { UserButton } from "@clerk/nextjs";
+import { UserButton } from "@clerk/nextjs";
 import Link from "next/link";
+import { MailodiLogo } from "@/components/mailodi-logo";
 import { DashboardAutoRefresh } from "./auto-refresh";
 import { LatestArrivals, type LatestArrivalItem } from "./latest-arrivals";
 import { ReplyDraft, ReplyDraftBlockReason } from "./reply-draft";
@@ -189,37 +190,6 @@ function getPriorityBadge(message: GmailMessage) {
   return `AI ${message.priority_score}`;
 }
 
-function getSenderTrustClass(message: GmailMessage) {
-  if (message.sender_trust_label === "trusted") {
-    return "trusted";
-  }
-
-  if (message.sender_trust_label === "risky") {
-    return "risky";
-  }
-
-  if ((message.priority_score ?? 0) < 55) {
-    return "unknown";
-  }
-
-  return "verify";
-}
-
-function getSenderTrustBadge(message: GmailMessage) {
-  if (message.sender_trust_label === "trusted") {
-    return "Trusted";
-  }
-
-  if (message.sender_trust_label === "risky") {
-    return "Risky";
-  }
-
-  if ((message.priority_score ?? 0) < 55) {
-    return "Unknown sender";
-  }
-
-  return "Verify sender";
-}
 
 function getReplyDraftMessage(message: GmailMessage) {
   return {
@@ -392,7 +362,6 @@ export default async function DashboardPage({
   const gmailNotice = getGmailNotice(params.gmail, params.count ?? params.reason, params.new);
   const stateNotice = getMessageStateNotice(params.state);
   const feedbackMessageId = params.feedbackId ? Number.parseInt(params.feedbackId, 10) : null;
-  const feedbackLabel = getFeedbackLabel(params.feedback);
   const gmailStatus = inboxConnection?.status ?? "not_connected";
   const priorityActionCount = syncedMessages.filter(
     (message) => (message.priority_score ?? 0) >= 55,
@@ -400,17 +369,7 @@ export default async function DashboardPage({
   const headlinePriorityCount = priorityActionCount;
   const hasSyncedMessages = syncedMessages.length > 0;
   const hasInboxHistory = hasSyncedMessages || resolvedCount > 0;
-  const watchActive = inboxConnection?.gmail_watch_expires_at
-    ? new Date(inboxConnection.gmail_watch_expires_at).getTime() > Date.now()
-    : false;
-  const setupSteps = [
-    ["Account", user ? "Synced" : "Ready"],
-    ["Gmail connection", gmailStatus === "connected" ? "Connected" : inboxConnection ? "Started" : "Next"],
-    ["Inbox sync", hasSyncedMessages ? `${syncedMessages.length} saved` : gmailStatus === "connected" ? "Ready" : "Waiting"],
-    ["Background watch", watchActive ? "Active" : gmailStatus === "connected" ? "Ready" : "Queued"],
-    ["Daily digest", hasSyncedMessages ? "Ready" : "Waiting"],
-    ["Plan", planLabel],
-  ];
+  const watchActive = Boolean(inboxConnection?.gmail_watch_expires_at);
   const watchText = watchActive
     ? "Background watch is active. Pub/Sub can notify Mailodi when new Gmail arrives."
     : "Start background watch after Pub/Sub is configured, then Gmail can notify Mailodi on new arrivals.";
@@ -435,7 +394,7 @@ export default async function DashboardPage({
       <DashboardAutoRefresh enabled={gmailStatus === "connected"} lastUpdated={dashboardLastUpdated} />
       <aside className="dashboardSidebar">
         <Link href="/" className="dashboardLogo" aria-label="Mailodi home">
-          <img src="/mailodi-logo.png" alt="Mailodi" />
+          <MailodiLogo priority />
         </Link>
         <nav className="dashboardNav" aria-label="Dashboard navigation">
           <a href="#priorities" className="active">Priorities</a>
@@ -715,7 +674,7 @@ export default async function DashboardPage({
               ) : (
                 <div className="commitmentEmptyPanel" aria-label="No commitments yet">
                   <span aria-hidden="true">PIN</span>
-                  <p>New requests like "send proposal by Friday" will appear here.</p>
+                  <p>New requests like &quot;send proposal by Friday&quot; will appear here.</p>
                 </div>
               )}
             </div>
