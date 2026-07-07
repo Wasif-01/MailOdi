@@ -1,4 +1,7 @@
-﻿import { getSql } from "./db";
+import { getSql } from "./db";
+import { detectCommitmentRule } from "./rules/commitment-score";
+import { detectDeadline } from "./rules/deadline-score";
+import { includesAny } from "./rules/utils";
 import type { GmailMessage, SavedGmailMessage } from "./gmail-messages";
 
 export type CommitmentKind = "user_owes" | "waiting_on_other";
@@ -95,79 +98,10 @@ export async function ensureCommitmentsTable() {
   return commitmentsTableReady;
 }
 
-function includesAny(text: string, terms: string[]) {
-  return terms.some((term) => text.includes(term));
-}
-
 function addDays(date: Date, days: number) {
   const next = new Date(date);
   next.setDate(next.getDate() + days);
   return next;
-}
-
-function nextWeekday(dayIndex: number) {
-  const today = new Date();
-  const current = today.getDay();
-  const daysUntil = (dayIndex - current + 7) % 7 || 7;
-  return addDays(today, daysUntil);
-}
-
-function parseDueDate(text: string) {
-  if (text.includes("tomorrow")) {
-    return addDays(new Date(), 1);
-  }
-
-  if (text.includes("today") || text.includes("tonight")) {
-    return new Date();
-  }
-
-  const weekdayMatches: Array<[RegExp, number]> = [
-    [/\bmonday\b/, 1],
-    [/\btuesday\b/, 2],
-    [/\bwednesday\b/, 3],
-    [/\bthursday\b/, 4],
-    [/\bfriday\b/, 5],
-    [/\bsaturday\b/, 6],
-    [/\bsunday\b/, 0],
-  ];
-
-  for (const [pattern, dayIndex] of weekdayMatches) {
-    if (pattern.test(text)) {
-      return nextWeekday(dayIndex);
-    }
-  }
-
-  const dayMonthMatch = text.match(/\b(\d{1,2})\s+(jan|january|feb|february|mar|march|apr|april|may|jun|june|jul|july|aug|august|sep|sept|september|oct|october|nov|november|dec|december)\b/);
-  if (dayMonthMatch) {
-    const months: Record<string, number> = {
-      jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2, apr: 3, april: 3, may: 4, jun: 5, june: 5,
-      jul: 6, july: 6, aug: 7, august: 7, sep: 8, sept: 8, september: 8, oct: 9, october: 9, nov: 10, november: 10, dec: 11, december: 11,
-    };
-    const today = new Date();
-    const parsed = new Date(today.getFullYear(), months[dayMonthMatch[2]], Number(dayMonthMatch[1]));
-    if (parsed.getTime() < today.getTime() - 24 * 60 * 60 * 1000) {
-      parsed.setFullYear(parsed.getFullYear() + 1);
-    }
-    return parsed;
-  }
-
-  return null;
-}
-
-function inferTitle(text: string, subject: string | null) {
-  if (includesAny(text, ["proposal", "quotation", "quote"])) return "Send proposal";
-  if (includesAny(text, ["invoice", "bill"])) return "Send invoice";
-  if (includesAny(text, ["resume", "cv"])) return "Send updated resume";
-  if (includesAny(text, ["pitch deck", "deck"])) return "Send pitch deck";
-  if (includesAny(text, ["assignment", "homework"])) return "Submit assignment";
-  if (includesAny(text, ["contract", "agreement", "signed copy", "signature"])) return "Send signed contract";
-  if (includesAny(text, ["document", "documents", "docs", "file", "files"])) return "Send requested documents";
-  if (includesAny(text, ["availability", "available", "schedule", "meeting time"])) return "Share availability";
-  if (includesAny(text, ["book", "books", "library"])) return "Return book";
-  if (includesAny(text, ["payment", "pay", "receipt"])) return "Check payment request";
-  if (includesAny(text, ["reply", "respond", "confirm"])) return "Reply and confirm";
-
-  return subject ? `Review and respond: ${subject}` : "Review and respond";
 }
 
 function shouldIgnoreForCommitments(message: GmailMessage | SavedGmailMessage, text: string) {
@@ -206,78 +140,37 @@ export function detectCommitmentFromMessage(message: GmailMessage | SavedGmailMe
     return null;
   }
 
-  const requestTerms = [
-    "can you",
-    "could you",
-    "please send",
-    "please share",
-    "please submit",
-    "please provide",
-    "send over",
-    "share the",
-    "submit the",
-    "attach",
-    "upload",
-    "reply with",
-    "confirm",
-    "need you to",
-    "you need to",
-    "you have to",
-    "have to give",
-    "have to return",
-    "request you to",
-    "give me",
-    "give my",
-    "give back",
-    "return my",
-    "return the",
-    "bring my",
-    "bring the",
-  ];
-  const waitingTerms = [
-    "i will send",
-    "i'll send",
-    "we will send",
-    "we'll send",
-    "i will get back",
-    "we will get back",
-    "will update you",
-    "decision by",
-    "payment will be",
-    "we owe you",
-  ];
+  const commitment = detectCommitmentRule({
+    subject: message.subject,
+    fromEmail: message.from_email,
+    fromName: message.from_name,
+    snippet: message.snippet,
+    labelIds: message.label_ids ?? [],
+  });
 
-  const hasDeadline = includesAny(text, [" by ", " due ", "deadline", "tomorrow", "today", "tonight", "monday", "tuesday", "wednesday", "thursday", "friday"]);
-
-  if (includesAny(text, requestTerms)) {
-    return {
-      userId: message.user_id,
-      gmailMessageId: message.id,
-      kind: "user_owes",
-      title: inferTitle(text, message.subject),
-      counterparty: message.from_name ?? message.from_email,
-      dueDate: parseDueDate(text),
-      confidence: hasDeadline ? 92 : 78,
-      sourceSubject: message.subject,
-      sourceSnippet: message.snippet,
-    };
+  if (!commitment.hasCommitment || !commitment.kind || !commitment.title) {
+    return null;
   }
 
-  if (includesAny(text, waitingTerms)) {
-    return {
-      userId: message.user_id,
-      gmailMessageId: message.id,
-      kind: "waiting_on_other",
-      title: message.from_name ? `Waiting for ${message.from_name}` : "Waiting for update",
-      counterparty: message.from_name ?? message.from_email,
-      dueDate: parseDueDate(text),
-      confidence: hasDeadline ? 82 : 72,
-      sourceSubject: message.subject,
-      sourceSnippet: message.snippet,
-    };
-  }
+  const deadline = detectDeadline({
+    subject: message.subject,
+    fromEmail: message.from_email,
+    fromName: message.from_name,
+    snippet: message.snippet,
+    labelIds: message.label_ids ?? [],
+  });
 
-  return null;
+  return {
+    userId: message.user_id,
+    gmailMessageId: message.id,
+    kind: commitment.kind,
+    title: commitment.title,
+    counterparty: message.from_name ?? message.from_email,
+    dueDate: deadline.dueDate,
+    confidence: commitment.confidence,
+    sourceSubject: message.subject,
+    sourceSnippet: message.snippet,
+  };
 }
 
 export async function upsertCommitmentsFromMessages(messages: SavedGmailMessage[]) {

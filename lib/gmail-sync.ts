@@ -1,4 +1,4 @@
-﻿import { decryptSecret, encryptSecret } from "./crypto";
+import { decryptSecret, encryptSecret } from "./crypto";
 import { upsertCommitmentsFromMessages } from "./commitments";
 import { upsertGmailMessages, type GmailMessageInput } from "./gmail-messages";
 import {
@@ -349,6 +349,8 @@ export async function syncGmailConnection({
       fromName,
       snippet,
       labelIds,
+      replyToEmail,
+      currentUserEmail: user.email,
     });
     const senderTrust = assessSenderTrust({
       subject,

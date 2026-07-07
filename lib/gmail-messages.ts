@@ -361,6 +361,7 @@ export async function rescoreStoredGmailMessages(user: MailodiUser, limit = 50) 
       fromName: message.from_name,
       snippet: message.snippet,
       labelIds: message.label_ids ?? [],
+      currentUserEmail: user.email,
     });
     const senderTrust = assessSenderTrust({
       subject: message.subject,
