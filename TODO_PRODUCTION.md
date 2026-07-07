@@ -1,6 +1,6 @@
 # Mailodi Production TODO
 
-Last updated: 2026-07-02
+Last updated: 2026-07-07
 
 ## P0 Critical
 
@@ -48,11 +48,11 @@ Last updated: 2026-07-02
 - Dependencies: stored `gmail_history_id`, background job observability
 - Why: Sync now prefers Gmail history deltas, but production needs monitoring for expired/invalid history cursors and fallback behavior.
 
-### Apply settings preferences to scoring
+### Apply settings preferences deeply to deterministic scoring
 
 - Complexity: Medium
 - Dependencies: `user_preferences`
-- Why: Settings currently store preferences but scoring does not strongly use them.
+- Why: Settings currently store preferences, while deterministic v0 scoring only lightly uses the broader preference model.
 
 ### Improve Commitment Intelligence v1
 
@@ -74,10 +74,10 @@ Last updated: 2026-07-02
   - commitment detection
   - API parameter helper
 - Remaining coverage:
-  - reply category blocking
-  - database-backed API routes
-  - Gmail sync helper behavior
-  - background job retry/alert behavior
+  - DB-backed API routes
+  - Gmail sync/rescore integration behavior
+  - deterministic preference effects
+  - deterministic preference effects
 
 ### Payment/subscription foundation
 
@@ -328,5 +328,27 @@ Still remaining:
 - Gradually remove runtime schema creation once migrations are the only deploy path.
 
 ## Update Log - 2026-07-03 Security Privacy Rate Limits
-- Completed first-pass beta safety layer: hashed DB rate limits, Clerk admin email allowlist, export/delete privacy controls, and formal migration  002_security_privacy_rate_limits.
+- Completed first-pass beta safety layer: hashed DB rate limits, Clerk admin email allowlist, export/delete privacy controls, and formal migration 002_security_privacy_rate_limits.
 - Remaining security work: replace secret fallback with Clerk roles/org permissions, add stronger CSRF posture for destructive form posts, add observability for rate-limit spikes, and complete lint cleanup.
+
+## Update Log - 2026-07-07 Deterministic Rules Engine v0
+
+Completed:
+
+- Upgraded Free plan intelligence without using LLM tokens.
+- Added modular deterministic rules under lib/rules/.
+- Added chrono-node deadline parsing.
+- Added category, deadline, commitment, sender, scam-risk, reply-blocking, and suggested-action rules.
+- Kept existing dashboard/API storage outputs stable.
+- Added tests/rules-v0.test.ts.
+- Verified with npm test -- --run, npm run lint, and npm run build.
+
+Still remaining:
+
+- AI v1 for paid plans with model integration and cost controls.
+- Commitment Intelligence v1 with manual edit/create, lifecycle, and completion detection.
+- Stronger preference-aware scoring.
+- DB-backed route and background job integration tests.
+- Billing/subscription enforcement.
+- Google OAuth production verification.
+- Monitoring, alerting, and security hardening.

@@ -1,10 +1,10 @@
 # Mailodi Project State
 
-Last updated: 2026-06-30
+Last updated: 2026-07-07
 
 ## Executive Summary
 
-Mailodi is a Next.js 16 App Router app deployed on Vercel. It uses Clerk for authentication, Neon Postgres for persistence, Google OAuth/Gmail APIs for inbox access, and rule-based intelligence for priority scoring, sender trust, reply drafting, daily digest, feedback, and commitment detection.
+Mailodi is a Next.js 16 App Router app deployed on Vercel. It uses Clerk for authentication, Neon Postgres for persistence, Google OAuth/Gmail APIs for inbox access, and deterministic v0 intelligence for priority scoring, sender trust, deadline detection, category detection, scam-risk checks, reply blocking, reply drafting, daily digest, feedback, and commitment detection.
 
 The product is a functional v0. It can onboard users, connect Gmail with read-only OAuth, sync new Gmail messages, score and display priorities, flag risky senders, generate editable reply draft templates, collect feedback, track reviewed/removed state, disconnect Gmail, detect basic commitments, and enqueue durable Gmail background sync jobs. It is not production-complete yet for paid subscriptions, real scheduler configuration, true LLM intelligence, user-facing notifications, enterprise controls, or full Google OAuth verification.
 
@@ -136,8 +136,8 @@ Implemented:
 - Gmail message storage
 - Free plan daily usage counter
 - Priority inbox UI
-- Priority scoring v0
-- Sender trust/scam-risk v0
+- Priority scoring v0 with modular deterministic rules
+- Sender trust/scam-risk v0 with free-domain, reply-to mismatch, pressure, link, attachment, and suspicious-money checks
 - Reply Draft v0: editable, copyable, mailto compose
 - Reply blocking for no-reply/security/OTP/promo/risky messages
 - Feedback buttons with persisted selected state
@@ -146,7 +146,7 @@ Implemented:
 - Settings/preferences v0
 - Profile page
 - Pricing/legal/contact pages
-- Commitments v0 table, detection, dashboard widget, page, and state actions
+- Commitments v0 table, detection using the shared rule engine, dashboard widget, page, and state actions
 - Background jobs admin monitor for queue health, failed jobs, retrying jobs, stale running jobs, payloads, and errors
 - Production build passed at commit `a193c3d`
 
@@ -282,21 +282,36 @@ Paused/unused:
 
 ## 7. AI Flow
 
-Current “AI” is rule-based, not LLM-based.
+Current intelligence is deterministic and rule-based, not LLM-based. Free plan v0 does not use OpenAI/GPT tokens.
 
-### Priority Scoring
+### Deterministic Priority v0
 
-File: `lib/priority.ts`
+Public wrapper: `lib/priority.ts`
 
-Inputs: subject, sender, snippet, Gmail labels.
+Rule modules:
 
-Signals: security, distress, urgency, academic, healthcare, finance, ownership/deal, business, personal importance, temporary codes, low-value/promotional, Gmail category labels, Gmail IMPORTANT.
+- `lib/rules/priority-v0.ts`
+- `lib/rules/sender-score.ts`
+- `lib/rules/deadline-score.ts`
+- `lib/rules/category-score.ts`
+- `lib/rules/commitment-score.ts`
+- `lib/rules/scam-risk.ts`
+- `lib/rules/reply-blocking.ts`
+- `lib/rules/suggested-actions.ts`
+- `lib/rules/types.ts`
+- `lib/rules/utils.ts`
 
-Outputs: `priorityScore`, `priorityLabel`, `priorityReason`, `suggestedAction`.
+Inputs: subject, sender email/name, snippet, Gmail labels, optional reply-to email, current user email, attachment hint, and previous-interaction hint.
+
+Signals: security, distress, urgency, student, healthcare, finance, ownership/deal, business, personal, travel, promotion/noise, deadlines, commitments, free-email sender warnings, trusted providers, reply-to mismatch, pressure language, suspicious links, attachment risk, OTP/no-reply/security/promo reply blocking, Gmail labels, and Gmail IMPORTANT.
+
+Outputs kept stable for storage/UI: `priorityScore`, `priorityLabel`, `priorityReason`, `suggestedAction`.
+
+Additional internal outputs: `confidenceScore`, `category`, `deadline`, `commitment`, `scamRisk`, `sender`, and `replyBlocking`.
 
 ### Sender Trust
 
-File: `lib/sender-trust.ts`
+Public wrapper: `lib/sender-trust.ts`; core rules: `lib/rules/sender-score.ts`
 
 Signals: missing sender, reply-to mismatch, official-name impersonation, risky terms, known trusted providers, free email domains, distress terms, sensitive business terms.
 
@@ -312,8 +327,7 @@ Client-side template logic categorizes email and either blocks reply or generate
 
 File: `lib/commitments.ts`
 
-Detects simple request/promises and simple due dates. Stores `user_owes` and `waiting_on_other` commitments.
-
+Uses `lib/rules/commitment-score.ts` and `lib/rules/deadline-score.ts` to detect request/promises, waiting-on-other language, and due dates. Stores `user_owes` and `waiting_on_other` commitments.
 ## 8. Missing Production Items
 
 Critical:
@@ -352,14 +366,14 @@ Nice to have:
 ## 9. Technical Debt
 
 - Runtime schema creation instead of formal migrations
-- Rule logic split across multiple files without one intelligence interface
+- Deterministic rule modules now exist under `lib/rules`; next debt is adding a single persisted intelligence result contract if more fields need storage
 - Query-secret admin pages
 - High-frequency draining currently uses GitHub Actions, not Vercel-native cron
 - Gmail push syncs latest inbox instead of true history delta
 - Usage counting and fetched-message behavior are not perfectly aligned
 - Dashboard page is large and mixes UI/business logic
 - Reply drafts are client-only and not persisted
-- No automated tests
+- Automated unit tests exist for priority, sender trust, commitment detection, API helpers, and deterministic v0 rules; more DB-backed route tests are still needed
 - No typed API contract
 - No payment entitlement model
 
@@ -370,7 +384,7 @@ Nice to have:
 3. Improve commitment detection and completion state. Complexity: medium.
 4. Apply user preferences to scoring. Complexity: medium.
 5. Expand migration discipline by moving future schema changes out of runtime helpers. Complexity: medium.
-6. Expand tests beyond the first priority/trust/commitment/API-helper suite. Complexity: medium.
+6. Expand tests into DB-backed routes, Gmail sync helpers, and background job retry behavior. Complexity: medium.
 7. Build subscription entitlements. Complexity: high.
 8. Add LLM-backed intelligence engine. Complexity: high.
 12. Revisit notifications after sync reliability is stable. Complexity: high.
@@ -505,14 +519,20 @@ not_important from "Not important" to "Ignore" so the button and saved-feedback 
 - Fixed a priority scoring bug where sender email domains such as `example.com` could accidentally trigger academic keyword matches like `exam`.
 
 ## Update Log - 2026-07-03 Security Privacy Rate Limits
-- Added DB-backed hashed rate limiting via ate_limits and lib/rate-limit.ts.
+- Added DB-backed hashed rate limiting via rate_limits and lib/rate-limit.ts.
 - Added Clerk admin allowlist support via ADMIN_EMAILS, with ADMIN_SECRET retained as a beta fallback.
 - Added Mailodi data export and deletion endpoints under /api/privacy/export and /api/privacy/delete.
 - Added deletion audit table data_deletion_requests while avoiding raw IP storage in rate limits.
 - Applied migrations/0002_security_privacy_rate_limits.sql to Neon.
 - Added rate limits to Gmail sync, live sync, watch renewal, rescore, disconnect, dashboard polling, preferences, waitlist, feedback, message state, and commitment state routes.
-- Verification:
-pm run db:migrate,
-pm test, and
-pm run build passed.
+- Verification:npm run db:migrate,npm test, andnpm run build passed.
 - Lint remains blocked by pre-existing raw image, unescaped text, and render-purity cleanup items.
+
+## Update Log - 2026-07-07 Deterministic Rules Engine v0
+- Added chrono-node and upgraded Free plan intelligence without LLM/GPT tokens.
+- Added modular rule engine files under lib/rules/ for sender scoring, deadline detection, category detection, commitment detection, scam-risk scoring, reply blocking, suggested actions, and priority orchestration.
+- Kept public wrappers lib/priority.ts and lib/sender-trust.ts stable so Gmail sync and dashboard storage/UI contracts continue working.
+- Gmail sync now passes reply-to/current-user context into the priority scorer, allowing risk and sender checks to affect priority decisions.
+- Commitment detection now reuses shared commitment/deadline rules.
+- Added tests/rules-v0.test.ts; current verification covers priority scoring, sender trust, commitments, deadline/category detection, scam risk, reply blocking, and API helper bounds.
+- Verification before commit 07988cd: npm test -- --run, npm run lint, and npm run build passed.

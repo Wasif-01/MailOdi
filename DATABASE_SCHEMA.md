@@ -1,6 +1,6 @@
 # Mailodi Database Schema
 
-Last updated: 2026-06-30
+Last updated: 2026-07-07
 
 ## Notes
 
@@ -131,11 +131,11 @@ Columns:
 | from_name | TEXT | nullable | Parsed sender name |
 | snippet | TEXT | nullable | Gmail snippet, decoded |
 | label_ids | TEXT[] | nullable | Gmail labels |
-| priority_score | INTEGER | nullable | Rule score 0-100 |
+| priority_score | INTEGER | nullable | Deterministic v0 priority score 0-100 |
 | priority_label | TEXT | nullable | urgent/follow_up/watch/low |
-| priority_reason | TEXT | nullable | Human reason |
-| suggested_action | TEXT | nullable | Suggested next action |
-| sender_trust_score | INTEGER | nullable | Trust score 0-100 |
+| priority_reason | TEXT | nullable | Human-readable deterministic v0 reason |
+| suggested_action | TEXT | nullable | Deterministic suggested next action such as Verify sender, Reply, Add commitment, Ignore for now |
+| sender_trust_score | INTEGER | nullable | Deterministic sender trust score 0-100 |
 | sender_trust_label | TEXT | nullable | trusted/verify/risky |
 | sender_trust_reason | TEXT | nullable | Trust explanation |
 | feedback_type | TEXT | nullable | Latest selected feedback |
@@ -228,7 +228,7 @@ Columns:
 | counterparty | TEXT | nullable | Sender/person |
 | due_date | DATE | nullable | Parsed due date |
 | status | TEXT | NOT NULL DEFAULT 'open' | open/waiting/completed/dismissed |
-| confidence | INTEGER | NOT NULL DEFAULT 70 | Detection confidence |
+| confidence | INTEGER | NOT NULL DEFAULT 70 | Deterministic commitment detection confidence |
 | source_subject | TEXT | nullable | Source subject |
 | source_snippet | TEXT | nullable | Source snippet |
 | completed_at | TIMESTAMPTZ | nullable | Done time |
@@ -342,3 +342,10 @@ Suggested future schema additions:
 - Added `migrations/0001_baseline.sql` covering the current Mailodi schema and indexes.
 - Added `schema_migrations` for applied migration tracking.
 - Added `npm run db:migrate`, which applied `0001_baseline` to the configured Neon database.
+
+## Update Log - 2026-07-07 Deterministic Rules Engine v0
+- No schema changes.
+- The upgraded v0 rules engine still writes to existing gmail_messages columns: priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, and sender_trust_reason.
+- The new internal fields confidenceScore, category, deadline, commitment, scamRisk, sender, and replyBlocking are computed in application code and are not currently persisted as separate columns.
+- Commitment detection still writes to the existing commitments table.
+- Future schema option: persist category, confidence_score, deadline_phrase, scam_risk_score, and reply_block_reason if analytics or user-facing filters need them.
