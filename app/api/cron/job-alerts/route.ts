@@ -88,24 +88,12 @@ export async function GET(request: Request) {
     stats,
     failedJobs,
     staleRunningJobs,
-    adminUrl: `${process.env.NEXT_PUBLIC_APP_URL ?? "https://mail-odi.vercel.app"}/admin/jobs?key=ADMIN_SECRET`,
+    adminUrl: `${process.env.NEXT_PUBLIC_APP_URL ?? "https://mail-odi.vercel.app"}/admin/jobs`,
   };
 
   const webhook = unhealthy ? await sendWebhookAlert(payload) : { sent: false, reason: "healthy" };
 
-//   return NextResponse.json(
-//     {
-//       ...payload,
-//       webhook,
-//       message: unhealthy
-//         ? "Background jobs need attention. Check /admin/jobs."
-//         : "Background jobs are healthy.",
-//     },
-//     { status: unhealthy ? 500 : 200 },
-//   );
-// }
-
-return NextResponse.json(
+  return NextResponse.json(
     {
       ...payload,
       webhook,
@@ -113,8 +101,7 @@ return NextResponse.json(
         ? "Background jobs need attention. Check /admin/jobs."
         : "Background jobs are healthy.",
     },
-    // Always return 200 because the endpoint itself ran successfully.
-    // The webhook will handle alerting you to the bad health status.
-    { status: 200 }, 
+    // The endpoint succeeded even when jobs are unhealthy; alerts carry the health signal.
+    { status: 200 },
   );
 }
