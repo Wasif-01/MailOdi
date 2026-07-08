@@ -1,6 +1,6 @@
-﻿import { encryptSecret } from "@/lib/crypto";
-import { syncGmailConnection } from "@/lib/gmail-sync";
-import { markInboxConnectionConnected } from "@/lib/inboxes";
+import { encryptSecret } from "@/lib/crypto";
+import { isGmailReconnectRequiredError, syncGmailConnection } from "@/lib/gmail-sync";
+import { getInboxConnection, markInboxConnectionConnected, markInboxNeedsReconnect } from "@/lib/inboxes";
 import { getCurrentMailodiUser } from "@/lib/users";
 import { NextResponse } from "next/server";
 
@@ -18,6 +18,26 @@ type GoogleTokenResponse = {
 type GoogleUserInfo = {
   email?: string;
 };
+const GMAIL_READONLY_SCOPE = "https://www.googleapis.com/auth/gmail.readonly";
+
+function getGrantedScopes(scope: string | undefined) {
+  return (scope ?? "")
+    .split(" ")
+    .map((value) => value.trim())
+    .filter(Boolean);
+}
+
+function hasGmailReadonlyScope(scopes: string[]) {
+  return scopes.includes(GMAIL_READONLY_SCOPE);
+}
+
+async function markUserGmailNeedsReconnect(userId: number) {
+  const connection = await getInboxConnection(userId);
+
+  if (connection) {
+    await markInboxNeedsReconnect(connection.id);
+  }
+}
 
 function isLocalhostUrl(value: string) {
   try {
@@ -114,6 +134,18 @@ export async function GET(request: Request) {
 
   try {
     const tokens = await exchangeCodeForTokens(code, request);
+    const grantedScopes = getGrantedScopes(tokens.scope);
+
+    if (!hasGmailReadonlyScope(grantedScopes)) {
+      await markUserGmailNeedsReconnect(user.id);
+      return NextResponse.redirect(
+        new URL(
+          `/dashboard?gmail=error&reason=${encodeURIComponent("Google did not grant Gmail read-only access. Reconnect Gmail and approve the Gmail permission.")}`,
+          request.url,
+        ),
+      );
+    }
+
     const providerAccountEmail = ((await getGoogleAccountEmail(tokens.access_token!)) ?? user.email).toLowerCase();
 
     if (providerAccountEmail !== user.email.toLowerCase()) {
@@ -132,7 +164,7 @@ export async function GET(request: Request) {
     const connection = await markInboxConnectionConnected({
       userId: user.id,
       providerAccountEmail,
-      scopes: tokens.scope?.split(" ") ?? [],
+      scopes: grantedScopes,
       accessTokenEncrypted: encryptSecret(tokens.access_token!),
       refreshTokenEncrypted: tokens.refresh_token ? encryptSecret(tokens.refresh_token) : null,
       tokenExpiresAt,
@@ -148,6 +180,14 @@ export async function GET(request: Request) {
       );
     } catch (syncError) {
       const syncMessage = syncError instanceof Error ? syncError.message : "Initial Gmail sync failed.";
+
+      if (isGmailReconnectRequiredError(syncError)) {
+        await markInboxNeedsReconnect(connection.id);
+        return NextResponse.redirect(
+          new URL(`/dashboard?gmail=error&reason=${encodeURIComponent("Gmail permission is incomplete. Reconnect Gmail and approve read-only Gmail access.")}`, request.url),
+        );
+      }
+
       return NextResponse.redirect(
         new URL(`/dashboard?gmail=connected-sync-error&reason=${encodeURIComponent(syncMessage)}`, request.url),
       );

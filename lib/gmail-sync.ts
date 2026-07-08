@@ -64,6 +64,9 @@ export function isGmailReconnectRequiredError(error: unknown) {
   return (
     message.includes("expired or revoked") ||
     message.includes("invalid_grant") ||
+    message.includes("access_token_scope_insufficient") ||
+    message.includes("insufficient scope") ||
+    message.includes("insufficient authentication scopes") ||
     message.includes("refresh token is missing") ||
     message.includes("access token is missing") ||
     message.includes("reconnect gmail")

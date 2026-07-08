@@ -6,6 +6,7 @@ describe("isGmailReconnectRequiredError", () => {
     expect(isGmailReconnectRequiredError(new Error("Token has been expired or revoked."))).toBe(true);
     expect(isGmailReconnectRequiredError({ error: "invalid_grant" })).toBe(true);
     expect(isGmailReconnectRequiredError(new Error("Gmail refresh token is missing. Reconnect Gmail."))).toBe(true);
+    expect(isGmailReconnectRequiredError(new Error("Could not list Gmail messages (403): ACCESS_TOKEN_SCOPE_INSUFFICIENT"))).toBe(true);
   });
 
   it("does not treat transient Gmail API errors as reconnect required", () => {
