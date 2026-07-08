@@ -334,3 +334,36 @@ Admin pages are rendered pages, not JSON APIs:
 - /admin/jobs?key=ADMIN_SECRET
 
 Status: implemented for beta, but query-secret admin access should be replaced by Clerk roles or organization permissions.
+
+## Monitoring Notes
+
+Status: implemented in code, provider configuration required in production.
+
+Sentry:
+
+- Client instrumentation: `instrumentation-client.ts`
+- Server instrumentation: `sentry.server.config.ts`
+- Edge instrumentation: `sentry.edge.config.ts`
+- Request error hook: `instrumentation.ts`
+- Global error boundary: `app/global-error.tsx`
+- Dashboard error boundary capture: `app/dashboard/error.tsx`
+- Request cookies, auth headers, and request body data are scrubbed before sending.
+
+PostHog:
+
+- Provider: `app/posthog-provider.tsx`
+- Manual `$pageview` capture only.
+- Autocapture disabled.
+- Session recording disabled.
+- Do not capture Gmail subject, sender, snippets, body text, or reply drafts without explicit future privacy review.
+
+Environment variables:
+
+- `NEXT_PUBLIC_SENTRY_DSN`
+- `SENTRY_DSN`
+- `SENTRY_ORG`
+- `SENTRY_PROJECT`
+- `SENTRY_AUTH_TOKEN`
+- `SENTRY_TRACES_SAMPLE_RATE`
+- `NEXT_PUBLIC_POSTHOG_KEY`
+- `NEXT_PUBLIC_POSTHOG_HOST`

@@ -22,12 +22,11 @@ Last updated: 2026-07-08
 - Dependencies: privacy policy decisions
 - Why: Gmail/email data is sensitive; users need clear control.
 
-### Error monitoring and logs
+### Configure live monitoring alerts
 
-- Complexity: Medium
-- Dependencies: Vercel Observability/Sentry/etc.
-- Why: Gmail/OAuth failures need visibility.
-
+- Complexity: Low-Medium
+- Dependencies: Sentry/PostHog project keys in Vercel, alert owner/channel
+- Why: SDK wiring exists, but production incidents need routed alerts and dashboards.
 ### Rate limiting and abuse controls
 
 - Complexity: Medium
@@ -126,11 +125,11 @@ Last updated: 2026-07-08
 - Complexity: High
 - Dependencies: stable push/sync pipeline and notification preference model
 
-### Product analytics
+### Product analytics dashboards
 
-- Complexity: Medium
-- Dependencies: PostHog/Vercel Analytics decision
-
+- Complexity: Low-Medium
+- Dependencies: PostHog project key in Vercel and event taxonomy
+- Status: SDK wiring exists with privacy-safe manual pageviews; dashboards/events still need setup.
 ### Calendar integration
 
 - Complexity: High
@@ -372,3 +371,18 @@ Still remaining:
 - Real notifications.
 - Billing/subscription enforcement.
 - Google OAuth production verification.
+## Update Log - 2026-07-08 Monitoring
+
+Completed:
+
+- Added Sentry Next.js instrumentation and source-map-ready config.
+- Added PostHog client analytics provider with autocapture/session recording disabled.
+- Added privacy-aware request scrubbing for Sentry events.
+- Added monitoring env vars to `.env.example`.
+- Verified tests, lint, and production build.
+
+Still remaining:
+
+- Add Sentry/PostHog keys to Vercel.
+- Configure alert destinations and dashboards.
+- Decide the first safe product events beyond pageviews.

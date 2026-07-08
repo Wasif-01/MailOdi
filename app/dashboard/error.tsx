@@ -1,11 +1,13 @@
-﻿"use client";
+"use client";
 
+import * as Sentry from "@sentry/nextjs";
 import Link from "next/link";
 import { useEffect } from "react";
 
 export default function DashboardError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
     console.error("Mailodi dashboard crashed", error);
+    Sentry.captureException(error);
   }, [error]);
 
   return (

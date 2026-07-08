@@ -1,7 +1,8 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Inter, JetBrains_Mono, Syne } from "next/font/google";
 import "./globals.css";
+import { PostHogProvider } from "./posthog-provider";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -95,7 +96,9 @@ export default function RootLayout({
         lang="en"
         className={`${inter.variable} ${syne.variable} ${jetbrainsMono.variable}`}
       >
-        <body>{children}</body>
+                <body>
+          <PostHogProvider>{children}</PostHogProvider>
+        </body>
       </html>
     </ClerkProvider>
   );

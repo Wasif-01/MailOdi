@@ -4,7 +4,7 @@ Last updated: 2026-07-08
 
 ## Executive Summary
 
-Mailodi is a Next.js 16 App Router app deployed on Vercel. It uses Clerk for authentication, Neon Postgres for persistence, Google OAuth/Gmail APIs for inbox access, and deterministic v0 intelligence for priority scoring, sender trust, deadline detection, category detection, scam-risk checks, reply blocking, reply drafting, daily digest, feedback, and commitment detection.
+Mailodi is a Next.js 16 App Router app deployed on Vercel. It uses Clerk for authentication, Neon Postgres for persistence, Google OAuth/Gmail APIs for inbox access, Sentry for error monitoring, PostHog for privacy-conscious product analytics, and deterministic v0 intelligence for priority scoring, sender trust, deadline detection, category detection, scam-risk checks, reply blocking, reply drafting, daily digest, feedback, and commitment detection.
 
 The product is a functional v0. It can onboard users, connect Gmail with read-only OAuth, sync new Gmail messages, score and display priorities, flag risky senders, generate editable reply draft templates, collect feedback, track reviewed/removed state, disconnect Gmail, detect basic commitments, and enqueue durable Gmail background sync jobs. It is not production-complete yet for paid subscriptions, real scheduler configuration, true LLM intelligence, user-facing notifications, enterprise controls, or full Google OAuth verification.
 
@@ -19,7 +19,7 @@ The product is a functional v0. It can onboard users, connect Gmail with read-on
 - Database: Neon Postgres via `@neondatabase/serverless`
 - Deployment: Vercel connected to GitHub `main`
 - Migrations: SQL files in `migrations/`, applied by `npm run db:migrate`
-- External APIs: Google OAuth 2.0, Gmail API, Google Pub/Sub push endpoint
+- External APIs: Google OAuth 2.0, Gmail API, Google Pub/Sub push endpoint, Sentry, PostHog
 
 ### Frontend Structure
 
@@ -149,6 +149,8 @@ Implemented:
 - Commitment Intelligence v1: shared-rule detection, due-state counts, manual create/edit, archive restore, completion suggestions, dashboard widget, page, and state actions
 - Background jobs admin monitor for queue health, failed jobs, retrying jobs, stale running jobs, payloads, and errors
 - Production build passed at commit `a193c3d`
+- Sentry error monitoring wiring with request-data scrubbing and route/global error capture
+- PostHog client analytics provider with manual pageviews only, autocapture disabled, and session recording disabled
 
 ### Partially Implemented
 
@@ -223,6 +225,12 @@ Optional/conditional:
 
 - `CRON_SECRET`
 - `JOB_RUN_SECRET` (optional; falls back to `CRON_SECRET` for `/api/jobs/run`)
+- `NEXT_PUBLIC_SENTRY_DSN` (optional monitoring)
+- `SENTRY_DSN` (optional server-side monitoring fallback)
+- `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` (optional source map upload)
+- `SENTRY_TRACES_SAMPLE_RATE` (optional, defaults to `0.1`)
+- `NEXT_PUBLIC_POSTHOG_KEY` (optional product analytics)
+- `NEXT_PUBLIC_POSTHOG_HOST` (optional, defaults to `https://us.i.posthog.com`)
 
 Paused/unused:
 
@@ -361,7 +369,7 @@ Nice to have:
 - Team/shared inboxes
 - CRM export
 - Slack/WhatsApp alerts
-- Product analytics
+- Product analytics provider wiring
 
 ## 9. Technical Debt
 
@@ -376,6 +384,7 @@ Nice to have:
 - Automated unit tests exist for priority, sender trust, commitment detection, API helpers, and deterministic v0 rules; more DB-backed route tests are still needed
 - No typed API contract
 - No payment entitlement model
+- Monitoring SDKs are wired, but Sentry/PostHog projects, env vars, and alert ownership still need live production configuration
 
 ## 10. Recommended Next Tasks
 
@@ -545,3 +554,18 @@ not_important from "Not important" to "Ignore" so the button and saved-feedback 
 - Kept completion behavior conservative: Mailodi asks the user before marking a commitment complete.
 - No AI API or LLM token usage was added.
 - Verification: `npm test -- --run`, `npm run lint`, and `npm run build` passed.
+## Update Log - 2026-07-08 Monitoring
+
+Completed:
+
+- Added Sentry Next.js instrumentation for client, server, edge, request errors, global errors, and dashboard error boundary capture.
+- Added PostHog provider with manual route pageviews only.
+- Disabled PostHog autocapture and session recording to avoid collecting Gmail content by default.
+- Added monitoring environment variables to `.env.example`.
+- Verified with `npm test -- --run`, `npm run lint`, and `npm run build`.
+
+Still remaining:
+
+- Create/configure Sentry and PostHog production projects.
+- Add monitoring env vars in Vercel Production/Preview.
+- Configure alert routing and ownership for crashes, job failures, and auth/sync issues.
