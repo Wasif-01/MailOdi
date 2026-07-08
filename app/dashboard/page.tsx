@@ -369,7 +369,7 @@ export default async function DashboardPage({
     : "Start background watch after Pub/Sub is configured, then Gmail can notify Mailodi on new arrivals.";
   const gmailSetupNote = inboxConnection
     ? gmailStatus === "connected"
-      ? `Gmail connected for ${inboxConnection.provider_account_email ?? "your account"}. New-arrival usage: ${syncAllowance?.dailySyncUsed ?? 0}/${syncAllowance?.dailySyncLimit ?? 20} today. ${watchText}`
+      ? `Gmail connected for ${inboxConnection.provider_account_email ?? "your account"}. Analyzed usage: ${syncAllowance?.dailySyncUsed ?? 0}/${syncAllowance?.dailySyncLimit ?? 20} today. ${watchText}`
       : gmailNeedsReconnect
         ? `Gmail needs reconnect for ${inboxConnection.provider_account_email ?? "your account"}. Google expired or revoked the token, so Mailodi paused automatic sync.`
         : `Connection row #${inboxConnection.id} is ready in Neon. Real Google OAuth is next.`
@@ -490,7 +490,7 @@ export default async function DashboardPage({
             </div>
             <div className="dashboardMetrics">
               <div><span>Priority actions</span><strong>{headlinePriorityCount}</strong></div>
-              <div><span>New today</span><strong>{syncAllowance ? `${syncAllowance.dailySyncUsed}/${syncAllowance.dailySyncLimit}` : syncedMessages.length}</strong></div>
+              <div><span>Analyzed today</span><strong>{syncAllowance ? `${syncAllowance.dailySyncUsed}/${syncAllowance.dailySyncLimit}` : syncedMessages.length}</strong></div>
               <div><span>Ignored noise</span><strong>{dailyDigest.ignoredCount}</strong></div>
               <div><span>Time saved</span><strong>{hasSyncedMessages ? "2.5h" : "0h"}</strong></div>
             </div>
