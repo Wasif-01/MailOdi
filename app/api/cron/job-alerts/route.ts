@@ -1,3 +1,4 @@
+import { getInboxConnectionHealth } from "@/lib/inboxes";
 import { getBackgroundJobStats, listBackgroundJobs } from "@/lib/jobs";
 import { NextResponse } from "next/server";
 
@@ -73,19 +74,21 @@ export async function GET(request: Request) {
     return new Response("Unauthorized", { status: 401 });
   }
 
-  const [stats, recentJobs] = await Promise.all([
+  const [stats, recentJobs, inboxHealth] = await Promise.all([
     getBackgroundJobStats(),
     listBackgroundJobs(50),
+    getInboxConnectionHealth(),
   ]);
 
   const failedJobs = recentJobs.filter((job) => job.status === "failed").map(summarizeJob);
   const staleRunningJobs = recentJobs.filter(isStaleRunningJob).map(summarizeJob);
-  const unhealthy = stats.failed > 0 || stats.staleRunning > 0;
+  const unhealthy = stats.failed > 0 || stats.staleRunning > 0 || inboxHealth.needsReconnect > 0 || inboxHealth.watchExpired > 0;
 
   const payload = {
     ok: !unhealthy,
     checkedAt: new Date().toISOString(),
     stats,
+    inboxHealth,
     failedJobs,
     staleRunningJobs,
     adminUrl: `${process.env.NEXT_PUBLIC_APP_URL ?? "https://mail-odi.vercel.app"}/admin/jobs`,
@@ -98,7 +101,7 @@ export async function GET(request: Request) {
       ...payload,
       webhook,
       message: unhealthy
-        ? "Background jobs need attention. Check /admin/jobs."
+        ? "Background jobs or Gmail connections need attention. Check /admin/jobs."
         : "Background jobs are healthy.",
     },
     // The endpoint succeeded even when jobs are unhealthy; alerts carry the health signal.

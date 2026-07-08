@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getAdminAccess, getAdminLink } from "@/lib/admin-auth";
+import { getInboxConnectionHealth } from "@/lib/inboxes";
 import { getBackgroundJobStats, listBackgroundJobs, type BackgroundJob } from "@/lib/jobs";
 
 type SearchParams = Promise<{
@@ -78,9 +79,14 @@ export default async function JobsAdminPage({
     );
   }
 
-  const [stats, jobs] = await Promise.all([getBackgroundJobStats(), listBackgroundJobs(120)]);
+  const [stats, jobs, inboxHealth] = await Promise.all([
+    getBackgroundJobStats(),
+    listBackgroundJobs(120),
+    getInboxConnectionHealth(),
+  ]);
   const latestJob = jobs[0];
   const healthLabel = getHealthLabel(stats);
+  const gmailHealthLabel = inboxHealth.needsReconnect > 0 || inboxHealth.watchExpired > 0 ? "Needs attention" : "Healthy";
 
   return (
     <main className="adminPage">
@@ -133,6 +139,24 @@ export default async function JobsAdminPage({
           <div className="adminMetric adminMetricWide">
             <span>Stale running</span>
             <strong>{stats.staleRunning}</strong>
+          </div>
+        </div>
+        <div className="adminStatsGrid adminStatsGridFour">
+          <div className="adminMetric">
+            <span>Gmail health</span>
+            <strong>{gmailHealthLabel}</strong>
+          </div>
+          <div className="adminMetric">
+            <span>Needs reconnect</span>
+            <strong>{inboxHealth.needsReconnect}</strong>
+          </div>
+          <div className="adminMetric">
+            <span>Expired watches</span>
+            <strong>{inboxHealth.watchExpired}</strong>
+          </div>
+          <div className="adminMetric adminMetricWide">
+            <span>Last Gmail sync</span>
+            <strong>{formatDate(inboxHealth.lastSyncAt)}</strong>
           </div>
         </div>
 

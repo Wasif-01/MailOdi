@@ -431,6 +431,68 @@ export async function disconnectInboxConnection(userId: number, provider = "gmai
 
   return connection ?? null;
 }
+export type InboxConnectionHealth = {
+  total: number;
+  connected: number;
+  needsReconnect: number;
+  setupRequired: number;
+  error: number;
+  watchExpired: number;
+  watchExpiringSoon: number;
+  lastSyncAt: string | null;
+  lastUpdatedAt: string | null;
+};
+
+export async function getInboxConnectionHealth(provider = "gmail"): Promise<InboxConnectionHealth> {
+  await ensureInboxConnectionsTable();
+  const sql = getSql();
+
+  const [row] = (await sql`
+    SELECT
+      COUNT(*)::int AS total,
+      COUNT(*) FILTER (WHERE status = 'connected')::int AS connected,
+      COUNT(*) FILTER (WHERE status = 'needs_reconnect')::int AS needs_reconnect,
+      COUNT(*) FILTER (WHERE status = 'setup_required')::int AS setup_required,
+      COUNT(*) FILTER (WHERE status = 'error')::int AS error,
+      COUNT(*) FILTER (
+        WHERE status = 'connected'
+          AND gmail_watch_expires_at IS NOT NULL
+          AND gmail_watch_expires_at <= NOW()
+      )::int AS watch_expired,
+      COUNT(*) FILTER (
+        WHERE status = 'connected'
+          AND gmail_watch_expires_at IS NOT NULL
+          AND gmail_watch_expires_at > NOW()
+          AND gmail_watch_expires_at <= NOW() + INTERVAL '24 hours'
+      )::int AS watch_expiring_soon,
+      MAX(last_sync_at) AS last_sync_at,
+      MAX(updated_at) AS last_updated_at
+    FROM inbox_connections
+    WHERE provider = ${provider}
+  `) as Array<{
+    total: number;
+    connected: number;
+    needs_reconnect: number;
+    setup_required: number;
+    error: number;
+    watch_expired: number;
+    watch_expiring_soon: number;
+    last_sync_at: string | null;
+    last_updated_at: string | null;
+  }>;
+
+  return {
+    total: row?.total ?? 0,
+    connected: row?.connected ?? 0,
+    needsReconnect: row?.needs_reconnect ?? 0,
+    setupRequired: row?.setup_required ?? 0,
+    error: row?.error ?? 0,
+    watchExpired: row?.watch_expired ?? 0,
+    watchExpiringSoon: row?.watch_expiring_soon ?? 0,
+    lastSyncAt: row?.last_sync_at ?? null,
+    lastUpdatedAt: row?.last_updated_at ?? null,
+  };
+}
 export async function getCachedInboxConnection(userId: number, provider = "gmail") {
   const sql = getSql();
 
