@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectCommitmentFromMessage, detectCompletionSignalFromMessage, getCommitmentDueState, parseCommitmentDueDate } from "@/lib/commitments";
+import { detectCommitmentFromMessage, detectCompletionSignalFromMessage, getCommitmentDueState, normalizeCommitmentSummary, parseCommitmentDueDate } from "@/lib/commitments";
 import type { GmailMessage } from "@/lib/gmail-messages";
 
 function message(overrides: Partial<GmailMessage>): GmailMessage {
@@ -84,6 +84,19 @@ describe("detectCommitmentFromMessage", () => {
 
     expect(result).not.toBeNull();
     expect(result?.confidence).toBeGreaterThanOrEqual(70);
+  });
+  it("normalizes partial dashboard commitment summaries", () => {
+    const summary = normalizeCommitmentSummary({
+      openCount: "bad-value",
+      myCommitments: null,
+      waitingOnOthers: [{ id: 7, title: "Send proposal", kind: "waiting_on_other", status: "waiting" }],
+    });
+
+    expect(summary.myCommitments).toEqual([]);
+    expect(summary.waitingOnOthers).toHaveLength(1);
+    expect(summary.openCount).toBe(1);
+    expect(summary.completionSuggestions).toEqual([]);
+    expect(summary.overdueCount).toBe(0);
   });
   it("ignores no-reply and verification messages", () => {
     const result = detectCommitmentFromMessage(message({

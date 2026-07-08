@@ -1,5 +1,5 @@
 import { createDailyDigest } from "@/lib/digest";
-import { getCachedCommitmentSummary } from "@/lib/commitments";
+import { emptyCommitmentSummary, getCachedCommitmentSummary, normalizeCommitmentSummary } from "@/lib/commitments";
 import { countCachedResolvedGmailMessages, getCachedLatestGmailMessages, getCachedRecentGmailMessages, type GmailMessage } from "@/lib/gmail-messages";
 import { getCachedInboxConnection } from "@/lib/inboxes";
 import { enforceRateLimit, rateLimitResponse } from "@/lib/rate-limit";
@@ -61,19 +61,7 @@ export async function GET(request: Request) {
     readDashboardValue("Priority inbox", () => getCachedRecentGmailMessages(user.id, 10, "active"), [] as GmailMessage[]),
     readDashboardValue("Latest arrivals", () => getCachedLatestGmailMessages(user.id, 5, "active"), [] as GmailMessage[]),
     readDashboardValue("Removed email count", () => countCachedResolvedGmailMessages(user.id), 0),
-    readDashboardValue("Commitments", () => getCachedCommitmentSummary(user.id), {
-      myCommitments: [],
-      waitingOnOthers: [],
-      recentInactive: [],
-      completionSuggestions: [],
-      openCount: 0,
-      dueSoonCount: 0,
-      overdueCount: 0,
-      dueTodayCount: 0,
-      dueTomorrowCount: 0,
-      completedCount: 0,
-      dismissedCount: 0,
-    }),
+    readDashboardValue("Commitments", () => getCachedCommitmentSummary(user.id), emptyCommitmentSummary),
   ]);
 
   const priorityInbox = priorityRead.value;
@@ -106,7 +94,7 @@ export async function GET(request: Request) {
     },
     priorityInbox,
     latestArrivals,
-    commitments: commitmentRead.value,
+    commitments: normalizeCommitmentSummary(commitmentRead.value),
     digest,
   });
 }

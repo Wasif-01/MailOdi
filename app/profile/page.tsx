@@ -105,7 +105,7 @@ export default async function ProfilePage() {
           </section>
 
           <section className="dashboardPanel settingsCard">
-            <div className="panelHeader compact"><div><p className="dashboardEyebrow">Gmail</p><h2>{inboxConnection?.provider_account_email ?? "Not connected"}</h2></div><span className={`gmailStatus ${inboxConnection?.status ?? "not_connected"}`}>{inboxConnection?.status?.replace("_", " ") ?? "not connected"}</span></div>
+            <div className="panelHeader compact"><div><p className="dashboardEyebrow">Gmail</p><h2>{inboxConnection?.provider_account_email ?? "Not connected"}</h2></div><span className={`gmailStatus ${inboxConnection?.status ?? "not_connected"}`}>{inboxConnection?.status === "needs_reconnect" ? "reconnect gmail" : inboxConnection?.status?.replace("_", " ") ?? "not connected"}</span></div>
             <div className="settingsRows">
               <div><span>Provider</span><strong>{inboxConnection?.provider ?? "Gmail"}</strong></div>
               <div><span>Last sync</span><strong>{formatIndiaDate(inboxConnection?.last_sync_at)}</strong></div>

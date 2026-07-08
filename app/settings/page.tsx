@@ -52,6 +52,7 @@ function getGmailNotice(state: string | undefined) {
 }
 
 function statusLabel(status: string | undefined) {
+  if (status === "needs_reconnect") return "Reconnect Gmail";
   return status ? status.replace("_", " ") : "Not connected";
 }
 
@@ -69,7 +70,7 @@ export default async function SettingsPage({
   const planLabel = syncAllowance ? getPlanLabel(syncAllowance.plan) : "Free";
   const gmailNotice = getGmailNotice(params.gmail);
   const preferencesNotice = getPreferencesNotice(params.preferences);
-  const watchActive = Boolean(inboxConnection?.gmail_watch_expires_at);
+  const watchActive = inboxConnection?.gmail_watch_expires_at ? new Date(inboxConnection.gmail_watch_expires_at).getTime() > new Date().getTime() : false;
 
   return (
     <main className="dashboardPage settingsPage">
@@ -157,7 +158,7 @@ export default async function SettingsPage({
                   </form>
                 </>
               ) : (
-                <Link href="/api/gmail/connect" className="connectButton">Connect Gmail</Link>
+                <Link href="/api/gmail/connect" className="connectButton">{inboxConnection?.status === "needs_reconnect" ? "Reconnect Gmail" : "Connect Gmail"}</Link>
               )}            </div>
           </section>
 

@@ -58,6 +58,68 @@ export type CommitmentSummary = {
   dismissedCount: number;
 };
 
+export const emptyCommitmentSummary: CommitmentSummary = {
+  myCommitments: [],
+  waitingOnOthers: [],
+  recentInactive: [],
+  completionSuggestions: [],
+  openCount: 0,
+  dueSoonCount: 0,
+  overdueCount: 0,
+  dueTodayCount: 0,
+  dueTomorrowCount: 0,
+  completedCount: 0,
+  dismissedCount: 0,
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object";
+}
+
+function toFiniteNumber(value: unknown, fallback = 0) {
+  const numberValue = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(numberValue) ? numberValue : fallback;
+}
+
+function toCommitmentArray(value: unknown): Commitment[] {
+  return Array.isArray(value)
+    ? value.filter((item): item is Commitment => isRecord(item))
+    : [];
+}
+
+function toCompletionSuggestionArray(value: unknown): CommitmentCompletionSuggestion[] {
+  if (!Array.isArray(value)) return [];
+
+  return value.filter((item): item is CommitmentCompletionSuggestion => {
+    if (!isRecord(item)) return false;
+    return isRecord(item.commitment) && isRecord(item.message);
+  });
+}
+
+export function normalizeCommitmentSummary(value: unknown): CommitmentSummary {
+  if (!isRecord(value)) return emptyCommitmentSummary;
+
+  const myCommitments = toCommitmentArray(value.myCommitments);
+  const waitingOnOthers = toCommitmentArray(value.waitingOnOthers);
+  const recentInactive = toCommitmentArray(value.recentInactive);
+  const completionSuggestions = toCompletionSuggestionArray(value.completionSuggestions);
+  const derivedOpenCount = myCommitments.length + waitingOnOthers.length;
+
+  return {
+    myCommitments,
+    waitingOnOthers,
+    recentInactive,
+    completionSuggestions,
+    openCount: toFiniteNumber(value.openCount, derivedOpenCount),
+    dueSoonCount: toFiniteNumber(value.dueSoonCount),
+    overdueCount: toFiniteNumber(value.overdueCount),
+    dueTodayCount: toFiniteNumber(value.dueTodayCount),
+    dueTomorrowCount: toFiniteNumber(value.dueTomorrowCount),
+    completedCount: toFiniteNumber(value.completedCount, recentInactive.filter((commitment) => commitment.status === "completed").length),
+    dismissedCount: toFiniteNumber(value.dismissedCount, recentInactive.filter((commitment) => commitment.status === "dismissed").length),
+  };
+}
+
 export type ManualCommitmentInput = {
   userId: number;
   kind: CommitmentKind;
@@ -409,7 +471,7 @@ export async function getCommitmentSummary(userId: number): Promise<CommitmentSu
     LIMIT 30
   `) as GmailMessage[];
 
-  return summarizeCommitments(activeRows, inactiveRows, recentMessages);
+  return normalizeCommitmentSummary(summarizeCommitments(activeRows, inactiveRows, recentMessages));
 }
 
 export async function createManualCommitment(input: ManualCommitmentInput) {
@@ -515,5 +577,5 @@ export async function getCachedCommitmentSummary(userId: number): Promise<Commit
     LIMIT 30
   `) as GmailMessage[];
 
-  return summarizeCommitments(activeRows, inactiveRows, recentMessages);
+  return normalizeCommitmentSummary(summarizeCommitments(activeRows, inactiveRows, recentMessages));
 }

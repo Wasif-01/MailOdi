@@ -6,7 +6,7 @@ export type InboxConnection = {
   user_id: number;
   provider: string;
   provider_account_email: string | null;
-  status: "setup_required" | "connected" | "error";
+  status: "setup_required" | "connected" | "needs_reconnect" | "error";
   scopes: string[] | null;
   access_token_encrypted?: string | null;
   refresh_token_encrypted?: string | null;
@@ -393,6 +393,24 @@ export async function updateInboxHistoryId(connectionId: number, historyId: stri
 }
 
 
+export async function markInboxNeedsReconnect(connectionId: number) {
+  await ensureInboxConnectionsTable();
+  const sql = getSql();
+
+  const [connection] = (await sql`
+    UPDATE inbox_connections
+    SET status = 'needs_reconnect',
+        access_token_encrypted = NULL,
+        refresh_token_encrypted = NULL,
+        token_expires_at = NULL,
+        gmail_watch_expires_at = NULL,
+        updated_at = NOW()
+    WHERE id = ${connectionId}
+    RETURNING id, user_id, provider, provider_account_email, status, scopes, access_token_encrypted, refresh_token_encrypted, token_expires_at, last_sync_at, gmail_history_id, gmail_watch_expires_at, created_at, updated_at
+  `) as InboxConnection[];
+
+  return connection ?? null;
+}
 export async function disconnectInboxConnection(userId: number, provider = "gmail") {
   await ensureInboxConnectionsTable();
   const sql = getSql();

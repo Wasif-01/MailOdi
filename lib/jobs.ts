@@ -1,8 +1,9 @@
-import { syncGmailConnection } from "./gmail-sync";
+import { isGmailReconnectRequiredError, syncGmailConnection } from "./gmail-sync";
 import { renewGmailWatchForConnection } from "./gmail-watch";
 import {
   findConnectedInboxConnectionByEmail,
   getConnectedInboxConnectionById,
+  markInboxNeedsReconnect,
   updateInboxHistoryId,
 } from "./inboxes";
 import { getSql } from "./db";
@@ -76,6 +77,16 @@ export type BackgroundJobStats = {
   retrying: number;
   staleRunning: number;
 };
+class NonRetryableJobError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "NonRetryableJobError";
+  }
+}
+
+function isNonRetryableJobError(error: unknown) {
+  return error instanceof NonRetryableJobError;
+}
 
 let backgroundJobsTableReady: Promise<void> | null = null;
 
@@ -265,9 +276,9 @@ async function completeJob(jobId: number) {
   `;
 }
 
-async function failJob(job: BackgroundJob, errorMessage: string) {
+async function failJob(job: BackgroundJob, errorMessage: string, shouldRetryOverride?: boolean) {
   const sql = getSql();
-  const shouldRetry = job.attempts < job.maxAttempts;
+  const shouldRetry = shouldRetryOverride ?? job.attempts < job.maxAttempts;
   const delaySeconds = Math.min(900, Math.pow(2, Math.max(0, job.attempts - 1)) * 30);
 
   if (shouldRetry) {
@@ -329,10 +340,21 @@ async function processGmailSyncJob(payload: GmailSyncJobPayload) {
     };
   }
 
-  const result = await syncGmailConnection({
-    user: connection.user,
-    connection,
-  });
+  let result;
+
+  try {
+    result = await syncGmailConnection({
+      user: connection.user,
+      connection,
+    });
+  } catch (error) {
+    if (isGmailReconnectRequiredError(error)) {
+      await markInboxNeedsReconnect(connection.id);
+      throw new NonRetryableJobError("Gmail token expired or was revoked. Reconnect Gmail.");
+    }
+
+    throw error;
+  }
 
   if (payload.historyId) {
     await updateInboxHistoryId(connection.id, payload.historyId);
@@ -368,7 +390,18 @@ async function processGmailWatchRenewalJob(payload: GmailWatchRenewalJobPayload)
     };
   }
 
-  const result = await renewGmailWatchForConnection(connection);
+  let result;
+
+  try {
+    result = await renewGmailWatchForConnection(connection);
+  } catch (error) {
+    if (isGmailReconnectRequiredError(error)) {
+      await markInboxNeedsReconnect(connection.id);
+      throw new NonRetryableJobError("Gmail token expired or was revoked. Reconnect Gmail.");
+    }
+
+    throw error;
+  }
 
   return {
     ...result,
@@ -413,7 +446,7 @@ export async function processQueuedJobs({
       });
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Background job failed.";
-      const status = await failJob(job, errorMessage);
+      const status = await failJob(job, errorMessage, isNonRetryableJobError(error) ? false : undefined);
       results.push({
         id: job.id,
         jobType: job.jobType,

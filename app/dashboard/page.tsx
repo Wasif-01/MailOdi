@@ -4,25 +4,11 @@ import { MailodiLogo } from "@/components/mailodi-logo";
 import { DashboardAutoRefresh } from "./auto-refresh";
 import { LatestArrivals, type LatestArrivalItem } from "./latest-arrivals";
 import { ReplyDraft, ReplyDraftBlockReason } from "./reply-draft";
-import { getCachedCommitmentSummary, type CommitmentSummary } from "@/lib/commitments";
+import { emptyCommitmentSummary, getCachedCommitmentSummary, normalizeCommitmentSummary } from "@/lib/commitments";
 import { createDailyDigest } from "@/lib/digest";
 import { countCachedResolvedGmailMessages, getCachedLatestGmailMessages, getCachedRecentGmailMessages, type GmailMessage } from "@/lib/gmail-messages";
 import { getCachedInboxConnection } from "@/lib/inboxes";
 import { getCurrentMailodiUser, getPlanLabel, getSyncAllowance } from "@/lib/users";
-
-const emptyCommitmentSummary: CommitmentSummary = {
-  myCommitments: [],
-  waitingOnOthers: [],
-  recentInactive: [],
-  completionSuggestions: [],
-  openCount: 0,
-  dueSoonCount: 0,
-  overdueCount: 0,
-  dueTodayCount: 0,
-  dueTomorrowCount: 0,
-  completedCount: 0,
-  dismissedCount: 0,
-};
 
 type SearchParams = Promise<{
   gmail?: string;
@@ -360,7 +346,7 @@ export default async function DashboardPage({
   const latestMessages = latestMessagesRead.value;
   const todayLatestMessages = getTodayLatestMessages(latestMessages);
   const resolvedCount = resolvedCountRead.value;
-  const commitmentSummary = commitmentSummaryRead.value;
+  const commitmentSummary = normalizeCommitmentSummary(commitmentSummaryRead.value);
   const dailyDigest = createDailyDigest(syncedMessages);
   const dashboardLastUpdated = getDashboardLastUpdated([...syncedMessages, ...latestMessages]);
   const syncAllowance = user ? getSyncAllowance(user) : null;
@@ -376,16 +362,21 @@ export default async function DashboardPage({
   const headlinePriorityCount = priorityActionCount;
   const hasSyncedMessages = syncedMessages.length > 0;
   const hasInboxHistory = hasSyncedMessages || resolvedCount > 0;
-  const watchActive = Boolean(inboxConnection?.gmail_watch_expires_at);
+  const watchActive = inboxConnection?.gmail_watch_expires_at ? new Date(inboxConnection.gmail_watch_expires_at).getTime() > new Date().getTime() : false;
+  const gmailNeedsReconnect = gmailStatus === "needs_reconnect";
   const watchText = watchActive
     ? "Background watch is active. Pub/Sub can notify Mailodi when new Gmail arrives."
     : "Start background watch after Pub/Sub is configured, then Gmail can notify Mailodi on new arrivals.";
   const gmailSetupNote = inboxConnection
     ? gmailStatus === "connected"
       ? `Gmail connected for ${inboxConnection.provider_account_email ?? "your account"}. New-arrival usage: ${syncAllowance?.dailySyncUsed ?? 0}/${syncAllowance?.dailySyncLimit ?? 20} today. ${watchText}`
-      : `Connection row #${inboxConnection.id} is ready in Neon. Real Google OAuth is next.`
+      : gmailNeedsReconnect
+        ? `Gmail needs reconnect for ${inboxConnection.provider_account_email ?? "your account"}. Google expired or revoked the token, so Mailodi paused automatic sync.`
+        : `Connection row #${inboxConnection.id} is ready in Neon. Real Google OAuth is next.`
     : "Connect Gmail once. Mailodi will scan the latest inbox automatically after permission is approved.";
-  const headlineCopy = hasSyncedMessages
+  const headlineCopy = gmailNeedsReconnect
+    ? "Reconnect Gmail so Mailodi can resume automatic inbox updates."
+    : hasSyncedMessages
     ? `Your AI email chief of staff has ${headlinePriorityCount} priority actions ready.`
     : hasInboxHistory
       ? "Your active inbox is clear. Removed items are tucked away."
@@ -394,7 +385,7 @@ export default async function DashboardPage({
         : "Connect Gmail once. Mailodi will scan, rank, and summarize your inbox automatically.";
   const gmailPrimaryAction = gmailStatus === "connected"
     ? { href: "/api/gmail/sync", label: "Check new Gmail" }
-    : { href: "/api/gmail/connect", label: "Connect Gmail" };
+    : { href: "/api/gmail/connect", label: gmailNeedsReconnect ? "Reconnect Gmail" : "Connect Gmail" };
 
   return (
     <main className="dashboardPage referenceDashboard">

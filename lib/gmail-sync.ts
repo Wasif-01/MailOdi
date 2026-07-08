@@ -44,6 +44,31 @@ type RefreshResponse = {
   error?: string;
   error_description?: string;
 };
+type GmailAuthErrorLike = {
+  message?: string;
+  error?: string;
+  error_description?: string;
+};
+
+export function isGmailReconnectRequiredError(error: unknown) {
+  const errorLike = error as GmailAuthErrorLike;
+  const message = [
+    error instanceof Error ? error.message : null,
+    errorLike?.error,
+    errorLike?.error_description,
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+
+  return (
+    message.includes("expired or revoked") ||
+    message.includes("invalid_grant") ||
+    message.includes("refresh token is missing") ||
+    message.includes("access token is missing") ||
+    message.includes("reconnect gmail")
+  );
+}
 
 function parseHeader(message: GmailMessageResponse, headerName: string) {
   return message.payload?.headers?.find(
