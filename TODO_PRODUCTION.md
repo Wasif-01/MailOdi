@@ -1,6 +1,6 @@
 # Mailodi Production TODO
 
-Last updated: 2026-07-07
+Last updated: 2026-07-08
 
 ## P0 Critical
 
@@ -54,7 +54,7 @@ Last updated: 2026-07-07
 - Dependencies: `user_preferences`
 - Why: Settings currently store preferences, while deterministic v0 scoring only lightly uses the broader preference model.
 
-### Improve Commitment Intelligence v1
+### Improve Commitment Intelligence v2
 
 - Complexity: Medium-High
 - Dependencies: commitments table
@@ -346,9 +346,29 @@ Completed:
 Still remaining:
 
 - AI v1 for paid plans with model integration and cost controls.
-- Commitment Intelligence v1 with manual edit/create, lifecycle, and completion detection.
+- Commitment Intelligence v2 with thread-aware lifecycle tracking and safer completion automation.
 - Stronger preference-aware scoring.
 - DB-backed route and background job integration tests.
 - Billing/subscription enforcement.
 - Google OAuth production verification.
 - Monitoring, alerting, and security hardening.
+
+## Update Log - 2026-07-08 Commitment Intelligence v1
+
+Completed:
+
+- Manual create/edit commitment flows.
+- Archive restore for completed/dismissed commitments.
+- Due-state badges and counts.
+- Conservative completion suggestions from later emails.
+- Dashboard commitment summary fallback updated for v1 fields.
+- Added commitment tests for due-state parsing and completion signals.
+
+Still remaining:
+
+- Commitment Intelligence v2 with thread-aware lifecycle tracking.
+- Preference-aware scoring.
+- AI v1 for paid plans.
+- Real notifications.
+- Billing/subscription enforcement.
+- Google OAuth production verification.

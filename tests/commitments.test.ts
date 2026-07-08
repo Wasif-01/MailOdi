@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectCommitmentFromMessage } from "@/lib/commitments";
+import { detectCommitmentFromMessage, detectCompletionSignalFromMessage, getCommitmentDueState, parseCommitmentDueDate } from "@/lib/commitments";
 import type { GmailMessage } from "@/lib/gmail-messages";
 
 function message(overrides: Partial<GmailMessage>): GmailMessage {
@@ -59,6 +59,32 @@ describe("detectCommitmentFromMessage", () => {
     expect(result?.title).toBe("Waiting for Client");
   });
 
+
+  it("classifies due states for daily planning", () => {
+    const reference = new Date("2026-07-08T10:00:00+05:30");
+
+    expect(getCommitmentDueState(new Date("2026-07-07T10:00:00+05:30"), reference)).toBe("overdue");
+    expect(getCommitmentDueState(new Date("2026-07-08T18:00:00+05:30"), reference)).toBe("today");
+    expect(getCommitmentDueState(new Date("2026-07-09T10:00:00+05:30"), reference)).toBe("tomorrow");
+    expect(getCommitmentDueState(null, reference)).toBe("none");
+  });
+
+  it("parses natural due dates for manual commitments", () => {
+    const dueDate = parseCommitmentDueDate("tomorrow before 5 PM", new Date("2026-07-08T10:00:00+05:30"));
+
+    expect(dueDate).toBeInstanceOf(Date);
+    expect(dueDate?.getDate()).toBe(9);
+  });
+
+  it("detects completion language without auto-completing", () => {
+    const result = detectCompletionSignalFromMessage(message({
+      subject: "Proposal sent",
+      snippet: "Attached is the final proposal. Done from my side.",
+    }));
+
+    expect(result).not.toBeNull();
+    expect(result?.confidence).toBeGreaterThanOrEqual(70);
+  });
   it("ignores no-reply and verification messages", () => {
     const result = detectCommitmentFromMessage(message({
       from_email: "no-reply@example.com",

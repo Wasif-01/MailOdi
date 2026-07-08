@@ -1,6 +1,6 @@
 # Mailodi Project State
 
-Last updated: 2026-07-07
+Last updated: 2026-07-08
 
 ## Executive Summary
 
@@ -33,7 +33,7 @@ Public pages:
 Authenticated/product pages:
 
 - `/dashboard` command center with priority inbox, setup path, latest arrivals, follow-up radar, daily digest, feedback controls, reviewed/removed state, reply drafts, and a separate commitments panel
-- `/commitments` commitment intelligence page
+- `/commitments` Commitment Intelligence v1 page with manual create, edit, archive restore, due-state counts, and completion confirmation suggestions
 - `/profile` profile and plan usage view
 - `/settings` Gmail controls, preferences, privacy/data controls
 
@@ -146,7 +146,7 @@ Implemented:
 - Settings/preferences v0
 - Profile page
 - Pricing/legal/contact pages
-- Commitments v0 table, detection using the shared rule engine, dashboard widget, page, and state actions
+- Commitment Intelligence v1: shared-rule detection, due-state counts, manual create/edit, archive restore, completion suggestions, dashboard widget, page, and state actions
 - Background jobs admin monitor for queue health, failed jobs, retrying jobs, stale running jobs, payloads, and errors
 - Production build passed at commit `a193c3d`
 
@@ -155,7 +155,7 @@ Implemented:
 - Gmail Pub/Sub push: route/watch foundation exists; reliability depends on Pub/Sub setup, renewal, and monitoring.
 - Scheduled sync: API route, daily Vercel Cron recovery, and 15-minute GitHub Actions fallback schedule exist.
 - Notifications: outside-app notification work is paused/removed.
-- Commitments: rule-based only; no LLM extraction or completion detection from sent replies.
+- Commitments: deterministic v1 exists; completion detection is suggestion-based and still asks the user before clearing work.
 - Preferences: stored but not deeply applied to scoring.
 - Pricing: displayed, but no payment checkout or entitlement enforcement.
 - Admin: query-secret protected, not role-based.
@@ -536,3 +536,12 @@ not_important from "Not important" to "Ignore" so the button and saved-feedback 
 - Commitment detection now reuses shared commitment/deadline rules.
 - Added tests/rules-v0.test.ts; current verification covers priority scoring, sender trust, commitments, deadline/category detection, scam risk, reply blocking, and API helper bounds.
 - Verification before commit 07988cd: npm test -- --run, npm run lint, and npm run build passed.
+
+## Update Log - 2026-07-08 Commitment Intelligence v1
+- Added manual commitment creation at `/api/commitments` and inline editing at `/api/commitments/[id]/edit`.
+- Expanded `/commitments` from v0 detection view into a v1 worklist with You Owe, Waiting On Others, archive restore, due-state badges, and completion confirmation suggestions.
+- Added deterministic due-state summary counts: overdue, due today, due tomorrow, due soon, completed, and dismissed.
+- Added rule-based completion-signal detection for later emails with phrases such as attached, sent, submitted, shared, completed, done, returned, paid, and confirmed.
+- Kept completion behavior conservative: Mailodi asks the user before marking a commitment complete.
+- No AI API or LLM token usage was added.
+- Verification: `npm test -- --run`, `npm run lint`, and `npm run build` passed.

@@ -64,8 +64,15 @@ export async function GET(request: Request) {
     readDashboardValue("Commitments", () => getCachedCommitmentSummary(user.id), {
       myCommitments: [],
       waitingOnOthers: [],
+      recentInactive: [],
+      completionSuggestions: [],
       openCount: 0,
       dueSoonCount: 0,
+      overdueCount: 0,
+      dueTodayCount: 0,
+      dueTomorrowCount: 0,
+      completedCount: 0,
+      dismissedCount: 0,
     }),
   ]);
 

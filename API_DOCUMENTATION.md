@@ -1,6 +1,6 @@
 # Mailodi API Documentation
 
-Last updated: 2026-07-07
+Last updated: 2026-07-08
 
 ## Notes
 
@@ -35,19 +35,19 @@ Authentication: public, rate-limited.
 
 Request body:
 
-`json
+```json
 {
   "email": "user@example.com"
 }
-`
+```
 
 Response:
 
-`json
+```json
 {
   "ok": true
 }
-`
+```
 
 ## Gmail Routes
 
@@ -157,11 +157,11 @@ Authentication: Clerk user required, rate-limited.
 
 Request body:
 
-`json
+```json
 {
   "action": "reviewed"
 }
-`
+```
 
 Allowed actions: reviewed, resolved, active.
 
@@ -175,11 +175,11 @@ Authentication: Clerk user required, rate-limited.
 
 Request body:
 
-`json
+```json
 {
   "feedback": "correct"
 }
-`
+```
 
 Allowed feedback: correct, too_high, too_low, not_important, risky_sender.
 
@@ -205,7 +205,7 @@ Behavior:
 
 Response shape:
 
-`json
+```json
 {
   "latestArrivals": [],
   "priorityInbox": [],
@@ -214,9 +214,42 @@ Response shape:
   "digest": {},
   "lastUpdated": "2026-07-07T00:00:00.000Z"
 }
-`
+```
 
 ## Commitments
+
+### POST /api/commitments
+
+Status: implemented.
+
+Authentication: Clerk user required, rate-limited.
+
+Request form fields:
+
+- title: required
+- kind: user_owes or waiting_on_other
+- counterparty: optional
+- dueDate: optional natural date such as tomorrow, Friday, or 2026-07-12
+- note: optional
+- redirectTo: optional local path
+
+Behavior: creates a manual commitment using the existing commitments table. No AI API is used.
+
+### POST /api/commitments/[id]/edit
+
+Status: implemented.
+
+Authentication: Clerk user required, rate-limited.
+
+Request form fields:
+
+- title: required
+- kind: user_owes or waiting_on_other
+- counterparty: optional
+- dueDate: optional date
+- redirectTo: optional local path
+
+Behavior: updates title, kind, counterparty, and due date for a user-owned commitment.
 
 ### POST /api/commitments/[id]/state
 
@@ -226,11 +259,11 @@ Authentication: Clerk user required, rate-limited.
 
 Request body:
 
-`json
+```json
 {
   "status": "completed"
 }
-`
+```
 
 Allowed status values: open, completed, dismissed, waiting.
 

@@ -1,11 +1,13 @@
+import * as chrono from "chrono-node";
 import { getSql } from "./db";
-import { detectCommitmentRule } from "./rules/commitment-score";
+import { detectCommitmentRule, inferCommitmentTitle } from "./rules/commitment-score";
 import { detectDeadline } from "./rules/deadline-score";
-import { includesAny } from "./rules/utils";
+import { getMessageText, includesAny } from "./rules/utils";
 import type { GmailMessage, SavedGmailMessage } from "./gmail-messages";
 
 export type CommitmentKind = "user_owes" | "waiting_on_other";
 export type CommitmentStatus = "open" | "completed" | "dismissed" | "waiting";
+export type CommitmentDueState = "overdue" | "today" | "tomorrow" | "this_week" | "later" | "none";
 
 export type Commitment = {
   id: number;
@@ -26,7 +28,7 @@ export type Commitment = {
 
 type CommitmentInput = {
   userId: number;
-  gmailMessageId: number;
+  gmailMessageId: number | null;
   kind: CommitmentKind;
   title: string;
   counterparty: string | null;
@@ -36,11 +38,33 @@ type CommitmentInput = {
   sourceSnippet: string | null;
 };
 
+export type CommitmentCompletionSuggestion = {
+  commitment: Commitment;
+  message: Pick<GmailMessage, "id" | "subject" | "from_name" | "from_email" | "snippet" | "received_at" | "created_at">;
+  reason: string;
+};
+
 export type CommitmentSummary = {
   myCommitments: Commitment[];
   waitingOnOthers: Commitment[];
+  recentInactive: Commitment[];
+  completionSuggestions: CommitmentCompletionSuggestion[];
   openCount: number;
   dueSoonCount: number;
+  overdueCount: number;
+  dueTodayCount: number;
+  dueTomorrowCount: number;
+  completedCount: number;
+  dismissedCount: number;
+};
+
+export type ManualCommitmentInput = {
+  userId: number;
+  kind: CommitmentKind;
+  title: string;
+  counterparty: string | null;
+  dueDate: Date | null;
+  sourceSnippet: string | null;
 };
 
 let commitmentsTableReady: Promise<void> | null = null;
@@ -98,10 +122,38 @@ export async function ensureCommitmentsTable() {
   return commitmentsTableReady;
 }
 
-function addDays(date: Date, days: number) {
-  const next = new Date(date);
-  next.setDate(next.getDate() + days);
-  return next;
+
+function startOfDay(date: Date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+function nullableText(value: string | null | undefined) {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed.slice(0, 500) : null;
+}
+
+export function parseCommitmentDueDate(value: string | null | undefined, referenceDate = new Date()) {
+  const trimmed = value?.trim();
+  if (!trimmed) return null;
+
+  const parsed = chrono.parseDate(trimmed, referenceDate, { forwardDate: true });
+  return parsed ?? null;
+}
+
+export function getCommitmentDueState(value: string | Date | null, referenceDate = new Date()): CommitmentDueState {
+  if (!value) return "none";
+
+  const due = startOfDay(value instanceof Date ? value : new Date(value));
+  if (Number.isNaN(due.getTime())) return "none";
+
+  const today = startOfDay(referenceDate);
+  const diffDays = Math.round((due.getTime() - today.getTime()) / (24 * 60 * 60 * 1000));
+
+  if (diffDays < 0) return "overdue";
+  if (diffDays === 0) return "today";
+  if (diffDays === 1) return "tomorrow";
+  if (diffDays <= 7) return "this_week";
+  return "later";
 }
 
 function shouldIgnoreForCommitments(message: GmailMessage | SavedGmailMessage, text: string) {
@@ -131,6 +183,64 @@ function shouldIgnoreForCommitments(message: GmailMessage | SavedGmailMessage, t
     "gambling",
     "stake.com",
   ]);
+}
+
+const completionTerms = [
+  "attached",
+  "sent",
+  "submitted",
+  "shared",
+  "completed",
+  "done",
+  "finished",
+  "uploaded",
+  "delivered",
+  "returned",
+  "paid",
+  "confirmed",
+];
+
+function hasCompletionLanguage(message: GmailMessage | SavedGmailMessage) {
+  return includesAny(getMessageText({
+    subject: message.subject,
+    fromEmail: message.from_email,
+    fromName: message.from_name,
+    snippet: message.snippet,
+    labelIds: message.label_ids ?? [],
+  }), completionTerms);
+}
+
+export function detectCompletionSignalFromMessage(message: GmailMessage | SavedGmailMessage) {
+  const text = getMessageText({
+    subject: message.subject,
+    fromEmail: message.from_email,
+    fromName: message.from_name,
+    snippet: message.snippet,
+    labelIds: message.label_ids ?? [],
+  });
+
+  if (!hasCompletionLanguage(message)) {
+    return null;
+  }
+
+  return {
+    title: inferCommitmentTitle(text, message.subject),
+    confidence: includesAny(text, ["attached", "submitted", "sent", "done", "completed"]) ? 78 : 65,
+    reason: "Later email contains completion language",
+  };
+}
+
+function commitmentMatchesCompletion(commitment: Commitment, message: GmailMessage) {
+  const signal = detectCompletionSignalFromMessage(message);
+  if (!signal) return false;
+
+  const counterparty = commitment.counterparty?.toLowerCase() ?? "";
+  const sender = `${message.from_name ?? ""} ${message.from_email ?? ""}`.toLowerCase();
+  if (counterparty && sender.includes(counterparty)) return true;
+
+  const titleTokens = commitment.title.toLowerCase().split(/\W+/).filter((token) => token.length >= 4);
+  const messageText = `${message.subject ?? ""} ${message.snippet ?? ""}`.toLowerCase();
+  return titleTokens.some((token) => messageText.includes(token));
 }
 
 export function detectCommitmentFromMessage(message: GmailMessage | SavedGmailMessage): CommitmentInput | null {
@@ -229,35 +339,134 @@ export async function upsertCommitmentsFromMessages(messages: SavedGmailMessage[
   return savedCommitments;
 }
 
+function buildCompletionSuggestions(activeRows: Commitment[], messages: GmailMessage[]): CommitmentCompletionSuggestion[] {
+  const userOwes = activeRows.filter((commitment) => commitment.kind === "user_owes");
+  const suggestions: CommitmentCompletionSuggestion[] = [];
+  const seen = new Set<number>();
+
+  for (const commitment of userOwes) {
+    const message = messages.find((candidate) => commitmentMatchesCompletion(commitment, candidate));
+    if (message && !seen.has(commitment.id)) {
+      seen.add(commitment.id);
+      suggestions.push({
+        commitment,
+        message,
+        reason: "A later email looks like this task may be done.",
+      });
+    }
+  }
+
+  return suggestions.slice(0, 5);
+}
+
+function summarizeCommitments(activeRows: Commitment[], inactiveRows: Commitment[], recentMessages: GmailMessage[]): CommitmentSummary {
+  const myCommitments = activeRows.filter((commitment) => commitment.kind === "user_owes");
+  const waitingOnOthers = activeRows.filter((commitment) => commitment.kind === "waiting_on_other");
+  const dueStates = activeRows.map((commitment) => getCommitmentDueState(commitment.due_date));
+
+  return {
+    myCommitments,
+    waitingOnOthers,
+    recentInactive: inactiveRows,
+    completionSuggestions: buildCompletionSuggestions(activeRows, recentMessages),
+    openCount: activeRows.length,
+    dueSoonCount: dueStates.filter((state) => state === "overdue" || state === "today" || state === "tomorrow").length,
+    overdueCount: dueStates.filter((state) => state === "overdue").length,
+    dueTodayCount: dueStates.filter((state) => state === "today").length,
+    dueTomorrowCount: dueStates.filter((state) => state === "tomorrow").length,
+    completedCount: inactiveRows.filter((commitment) => commitment.status === "completed").length,
+    dismissedCount: inactiveRows.filter((commitment) => commitment.status === "dismissed").length,
+  };
+}
+
 export async function getCommitmentSummary(userId: number): Promise<CommitmentSummary> {
   await ensureCommitmentsTable();
   const sql = getSql();
 
-  const rows = (await sql`
+  const activeRows = (await sql`
     SELECT id, user_id, gmail_message_id, kind, title, counterparty, due_date, status, confidence, source_subject, source_snippet, completed_at, created_at, updated_at
     FROM commitments
     WHERE user_id = ${userId}
       AND status IN ('open', 'waiting')
     ORDER BY due_date NULLS LAST, confidence DESC, created_at DESC
+    LIMIT 50
+  `) as Commitment[];
+
+  const inactiveRows = (await sql`
+    SELECT id, user_id, gmail_message_id, kind, title, counterparty, due_date, status, confidence, source_subject, source_snippet, completed_at, created_at, updated_at
+    FROM commitments
+    WHERE user_id = ${userId}
+      AND status IN ('completed', 'dismissed')
+    ORDER BY updated_at DESC
     LIMIT 20
   `) as Commitment[];
 
-  const myCommitments = rows.filter((commitment) => commitment.kind === "user_owes");
-  const waitingOnOthers = rows.filter((commitment) => commitment.kind === "waiting_on_other");
-  const now = new Date();
-  const nextTwoDays = addDays(now, 2).getTime();
-  const dueSoonCount = rows.filter((commitment) => {
-    if (!commitment.due_date) return false;
-    const due = new Date(commitment.due_date).getTime();
-    return due <= nextTwoDays;
-  }).length;
+  const recentMessages = (await sql`
+    SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+    FROM gmail_messages
+    WHERE user_id = ${userId}
+    ORDER BY COALESCE(received_at, internal_date, created_at) DESC, id DESC
+    LIMIT 30
+  `) as GmailMessage[];
 
-  return {
-    myCommitments,
-    waitingOnOthers,
-    openCount: rows.length,
-    dueSoonCount,
-  };
+  return summarizeCommitments(activeRows, inactiveRows, recentMessages);
+}
+
+export async function createManualCommitment(input: ManualCommitmentInput) {
+  await ensureCommitmentsTable();
+  const title = nullableText(input.title);
+  if (!title) return null;
+
+  const status: CommitmentStatus = input.kind === "waiting_on_other" ? "waiting" : "open";
+  const sql = getSql();
+  const [commitment] = (await sql`
+    INSERT INTO commitments (user_id, gmail_message_id, kind, title, counterparty, due_date, status, confidence, source_subject, source_snippet)
+    VALUES (${input.userId}, NULL, ${input.kind}, ${title}, ${nullableText(input.counterparty)}, ${input.dueDate}, ${status}, 100, 'Manual commitment', ${nullableText(input.sourceSnippet)})
+    RETURNING id, user_id, gmail_message_id, kind, title, counterparty, due_date, status, confidence, source_subject, source_snippet, completed_at, created_at, updated_at
+  `) as Commitment[];
+
+  return commitment ?? null;
+}
+
+export async function updateCommitmentDetails({
+  userId,
+  commitmentId,
+  title,
+  counterparty,
+  dueDate,
+  kind,
+}: {
+  userId: number;
+  commitmentId: number;
+  title: string;
+  counterparty: string | null;
+  dueDate: Date | null;
+  kind: CommitmentKind;
+}) {
+  await ensureCommitmentsTable();
+  const cleanTitle = nullableText(title);
+  if (!cleanTitle) return null;
+
+  const sql = getSql();
+  const [commitment] = (await sql`
+    UPDATE commitments
+    SET title = ${cleanTitle},
+        counterparty = ${nullableText(counterparty)},
+        due_date = ${dueDate},
+        kind = ${kind},
+        status = CASE
+          WHEN status IN ('completed', 'dismissed') THEN status
+          WHEN ${kind} = 'waiting_on_other' THEN 'waiting'
+          ELSE 'open'
+        END,
+        confidence = 100,
+        updated_at = NOW()
+    WHERE id = ${commitmentId}
+      AND user_id = ${userId}
+    RETURNING id, user_id, gmail_message_id, kind, title, counterparty, due_date, status, confidence, source_subject, source_snippet, completed_at, created_at, updated_at
+  `) as Commitment[];
+
+  return commitment ?? null;
 }
 
 export async function updateCommitmentStatus(userId: number, commitmentId: number, status: CommitmentStatus) {
@@ -277,36 +486,34 @@ export async function updateCommitmentStatus(userId: number, commitmentId: numbe
   return commitment ?? null;
 }
 
-
-
-
-
 export async function getCachedCommitmentSummary(userId: number): Promise<CommitmentSummary> {
   const sql = getSql();
 
-  const rows = (await sql`
+  const activeRows = (await sql`
     SELECT id, user_id, gmail_message_id, kind, title, counterparty, due_date, status, confidence, source_subject, source_snippet, completed_at, created_at, updated_at
     FROM commitments
     WHERE user_id = ${userId}
       AND status IN ('open', 'waiting')
     ORDER BY due_date NULLS LAST, confidence DESC, created_at DESC
+    LIMIT 50
+  `) as Commitment[];
+
+  const inactiveRows = (await sql`
+    SELECT id, user_id, gmail_message_id, kind, title, counterparty, due_date, status, confidence, source_subject, source_snippet, completed_at, created_at, updated_at
+    FROM commitments
+    WHERE user_id = ${userId}
+      AND status IN ('completed', 'dismissed')
+    ORDER BY updated_at DESC
     LIMIT 20
   `) as Commitment[];
 
-  const myCommitments = rows.filter((commitment) => commitment.kind === "user_owes");
-  const waitingOnOthers = rows.filter((commitment) => commitment.kind === "waiting_on_other");
-  const now = new Date();
-  const nextTwoDays = addDays(now, 2).getTime();
-  const dueSoonCount = rows.filter((commitment) => {
-    if (!commitment.due_date) return false;
-    const due = new Date(commitment.due_date).getTime();
-    return due <= nextTwoDays;
-  }).length;
+  const recentMessages = (await sql`
+    SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+    FROM gmail_messages
+    WHERE user_id = ${userId}
+    ORDER BY COALESCE(received_at, internal_date, created_at) DESC, id DESC
+    LIMIT 30
+  `) as GmailMessage[];
 
-  return {
-    myCommitments,
-    waitingOnOthers,
-    openCount: rows.length,
-    dueSoonCount,
-  };
+  return summarizeCommitments(activeRows, inactiveRows, recentMessages);
 }

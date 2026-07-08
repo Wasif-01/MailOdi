@@ -13,8 +13,15 @@ import { getCurrentMailodiUser, getPlanLabel, getSyncAllowance } from "@/lib/use
 const emptyCommitmentSummary: CommitmentSummary = {
   myCommitments: [],
   waitingOnOthers: [],
+  recentInactive: [],
+  completionSuggestions: [],
   openCount: 0,
   dueSoonCount: 0,
+  overdueCount: 0,
+  dueTodayCount: 0,
+  dueTomorrowCount: 0,
+  completedCount: 0,
+  dismissedCount: 0,
 };
 
 type SearchParams = Promise<{
@@ -656,7 +663,7 @@ export default async function DashboardPage({
                   <p className="dashboardEyebrow">Commitments</p>
                   <strong>{commitmentSummary.openCount > 0 ? `${commitmentSummary.openCount} active` : "No open items"}</strong>
                 </div>
-                <span>{commitmentSummary.dueSoonCount} due soon</span>
+                <span>{commitmentSummary.overdueCount > 0 ? `${commitmentSummary.overdueCount} overdue` : `${commitmentSummary.dueSoonCount} due soon`}</span>
               </div>
               {commitmentSummary.openCount > 0 ? (
                 <>

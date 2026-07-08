@@ -9619,3 +9619,117 @@ h1,
     grid-column: 1 / -1;
   }
 }
+
+/* Commitment Intelligence v1 */
+.commitmentCreatePanel {
+  margin-bottom: 1rem;
+}
+
+.commitmentEditForm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  align-items: end;
+}
+
+.commitmentEditForm label {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.commitmentEditForm input,
+.commitmentEditForm select {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  padding: 0.65rem 0.75rem;
+  font: inherit;
+}
+
+.commitmentFormWide {
+  grid-column: 1 / -1;
+}
+
+.commitmentCardTopline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.55rem;
+}
+
+.commitmentDue {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  border-radius: 999px;
+  padding: 0.3rem 0.55rem;
+  background: #eef4ff;
+  color: #2451c7;
+  font-size: 0.72rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.commitmentDue.overdue {
+  background: #ffe5e5;
+  color: #b42318;
+}
+
+.commitmentDue.today,
+.commitmentDue.tomorrow {
+  background: #fff1c7;
+  color: #a35200;
+}
+
+.commitmentDue.this_week {
+  background: #e7fff2;
+  color: #057647;
+}
+
+.commitmentEditDetails {
+  border-top: 1px solid var(--line);
+  padding-top: 0.85rem;
+}
+
+.commitmentEditDetails summary {
+  cursor: pointer;
+  color: #2563eb;
+  font-weight: 900;
+  margin-bottom: 0.75rem;
+}
+
+.commitmentSuggestion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: center;
+  border: 1px solid #b7d4ff;
+  border-radius: 14px;
+  background: #f4f9ff;
+  padding: 1rem;
+}
+
+.commitmentSuggestion strong {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.commitmentSuggestion p {
+  margin: 0;
+  color: var(--muted);
+}
+
+@media (max-width: 760px) {
+  .commitmentEditForm,
+  .commitmentSuggestion {
+    grid-template-columns: 1fr;
+  }
+}

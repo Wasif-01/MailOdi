@@ -1,6 +1,6 @@
 # Mailodi Database Schema
 
-Last updated: 2026-07-07
+Last updated: 2026-07-08
 
 ## Notes
 
@@ -349,3 +349,9 @@ Suggested future schema additions:
 - The new internal fields confidenceScore, category, deadline, commitment, scamRisk, sender, and replyBlocking are computed in application code and are not currently persisted as separate columns.
 - Commitment detection still writes to the existing commitments table.
 - Future schema option: persist category, confidence_score, deadline_phrase, scam_risk_score, and reply_block_reason if analytics or user-facing filters need them.
+
+## Update Log - 2026-07-08 Commitment Intelligence v1
+- No schema changes.
+- Manual commitments use existing `commitments` columns with `gmail_message_id` set to NULL and `source_subject` set to Manual commitment.
+- Edit, archive restore, due-state counts, and completion suggestions are implemented in application logic using existing `commitments` and `gmail_messages` data.
+- Future schema option: add `commitment_events` for a full lifecycle timeline if auditability becomes important.
