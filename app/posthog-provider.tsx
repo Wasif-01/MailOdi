@@ -7,6 +7,15 @@ import { Suspense, useEffect } from "react";
 
 const posthogKey = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 const posthogHost = process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com";
+const isDevelopment = process.env.NODE_ENV === "development";
+
+if (typeof window !== "undefined" && isDevelopment) {
+  console.info("Mailodi PostHog diagnostics", {
+    hasPublicKey: Boolean(posthogKey),
+    hasHost: Boolean(posthogHost),
+    hostIsUsPostHog: posthogHost === "https://us.i.posthog.com",
+  });
+}
 
 if (typeof window !== "undefined" && posthogKey && !posthog.__loaded) {
   posthog.init(posthogKey, {
@@ -15,8 +24,14 @@ if (typeof window !== "undefined" && posthogKey && !posthog.__loaded) {
     autocapture: false,
     disable_session_recording: true,
     loaded: (client) => {
-      if (process.env.NODE_ENV === "development") {
+      if (isDevelopment) {
         client.debug(false);
+        console.info("Mailodi PostHog initialized", {
+          hasPublicKey: true,
+          hostIsUsPostHog: posthogHost === "https://us.i.posthog.com",
+          autocaptureEnabled: false,
+          sessionRecordingEnabled: false,
+        });
       }
     },
   });
@@ -38,6 +53,14 @@ function PostHogPageView() {
       path: pathname,
       url,
     });
+
+    if (isDevelopment) {
+      console.info("Mailodi PostHog pageview queued", {
+        event: "$pageview",
+        path: pathname,
+        hasQueryString: Boolean(queryString),
+      });
+    }
   }, [pathname, searchParams]);
 
   return null;
