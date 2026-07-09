@@ -1,4 +1,5 @@
-﻿import { createSetupRequiredInboxConnection } from "@/lib/inboxes";
+import { createSetupRequiredInboxConnection } from "@/lib/inboxes";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { getCurrentMailodiUser } from "@/lib/users";
 import { NextResponse } from "next/server";
 
@@ -48,6 +49,18 @@ export async function GET(request: Request) {
     return NextResponse.redirect(new URL("/sign-in", request.url));
   }
 
+  const rateLimit = await enforceRateLimit({
+    request,
+    scope: "gmail-connect",
+    userId: user.id,
+    limit: 10,
+    windowSeconds: 60 * 10,
+  });
+
+  if (!rateLimit.allowed) {
+    return NextResponse.redirect(new URL("/dashboard?gmail=rate-limited", request.url));
+  }
+
   await createSetupRequiredInboxConnection(user);
 
   const clientId = process.env.GOOGLE_CLIENT_ID;
@@ -68,4 +81,3 @@ export async function GET(request: Request) {
 
   return NextResponse.redirect(authUrl);
 }
-

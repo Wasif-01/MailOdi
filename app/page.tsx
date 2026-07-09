@@ -30,12 +30,12 @@ const steps = [
   {
     number: "01",
     title: "Connect your inbox",
-    text: "One-click Gmail or Outlook OAuth. No passwords stored. Mailodi reads your threads securely and learns which people and deals matter.",
+    text: "One-click Gmail or Outlook OAuth. No passwords stored. MailOdi uses read-only access to analyze what needs attention.",
   },
   {
     number: "02",
     title: "Wake up to priorities",
-    text: "Every morning, Mailodi delivers the conversations that need action, the replies that are overdue, and the threads you can ignore.",
+    text: "Every morning, MailOdi delivers the conversations that need action, the replies that are overdue, and the threads you can ignore.",
   },
   {
     number: "03",
@@ -57,7 +57,7 @@ const plans = [
   {
     name: "Free",
     price: "\u20B90",
-    desc: "Perfect for students, casual users, and anyone testing Mailodi with one Gmail account.",
+    desc: "Perfect for students, casual users, and anyone testing MailOdi with one Gmail account.",
     items: ["1 Gmail connection", "10 analyzed emails/day", "100 AI credits/month", "Priority scoring", "Basic reply drafts", "Daily digest"],
     featured: true,
     status: "Available now",
@@ -92,7 +92,7 @@ export default function Home() {
   return (
     <main>
       <nav className="nav">
-        <Link href="/" className="logo" aria-label="Mailodi home">
+        <Link href="/" className="logo" aria-label="MailOdi home">
           <MailodiLogo priority />
         </Link>
 
@@ -110,25 +110,25 @@ export default function Home() {
           <p className="eyebrow">AI Email Chief of Staff</p>
           <h1>Your inbox.<br /><em>Thinks</em> for you.</h1>
           <p className="heroText">
-            Mailodi reads your email, tracks every commitment, and tells you exactly what needs your attention before a deal, client, or relationship gets missed.
+            MailOdi uses read-only Gmail access to analyze your email, track commitments, and show what needs attention before a deal, client, or relationship gets missed.
           </p>
           <div className="heroActions">
             <a href="/dashboard" className="primaryBtn">Open Dashboard</a>
             <a href="#how" className="ghostBtn">See how it works &rarr;</a>
           </div>
-          <div className="trustStrip" aria-label="Mailodi benefits">
+          <div className="trustStrip" aria-label="MailOdi benefits">
             <span>No card required</span>
             <span>Private beta</span>
-            <span>Built for deal-driven inboxes</span>
+            <span>Cannot send, delete, or modify Gmail</span>
           </div>
         </div>
 
-        <div className="inboxPreview" aria-label="Mailodi daily digest preview">
+        <div className="inboxPreview" aria-label="MailOdi daily digest preview">
           <div className="inboxHeader">
             <span className="dot red"></span>
             <span className="dot yellow"></span>
             <span className="dot green"></span>
-            <span className="inboxTitle">MAILODI - DAILY DIGEST</span>
+            <span className="inboxTitle">MailOdi - Daily Digest</span>
           </div>
           <div className="inboxBody">
             <div className="digestTopline">
@@ -149,7 +149,7 @@ export default function Home() {
               ))}
             </div>
             <div className="aiInsight">
-              <strong>Mailodi says:</strong> Rahul has not replied in 4 days. Based on his past pattern, he is still interested. Send a brief nudge today before he goes cold.
+              <strong>MailOdi says:</strong> Rahul has not replied in 4 days. Based on his past pattern, he is still interested. Send a brief nudge today before he goes cold.
             </div>
           </div>
         </div>
@@ -167,7 +167,7 @@ export default function Home() {
           <p className="sectionEyebrow">How It Works</p>
           <h2 className="sectionHeading">Set up in minutes. Works while you sleep.</h2>
           <p className="sectionText">
-            Mailodi turns your inbox into an action list, then gives you the context and draft needed to move fast without sounding careless.
+            MailOdi turns your inbox into an action list, then gives you the context and draft needed to move fast without sounding careless.
           </p>
         </div>
         <div className="workflowPanel">
@@ -195,7 +195,7 @@ export default function Home() {
           <p className="sectionEyebrow">Features</p>
           <h2 className="sectionHeading">Not just faster email. Smarter decisions.</h2>
           <p className="sectionText">
-            Tools help you write faster. Mailodi thinks about what to write, who needs attention, and when to follow up.
+            Tools help you write faster. MailOdi thinks about what to write, who needs attention, and when to follow up.
           </p>
           <div className="featuresGrid">
             {features.map(([title, text, icon]) => (
@@ -211,7 +211,7 @@ export default function Home() {
 
       <section id="pricing" className="section pricingSection">
         <p className="sectionEyebrow">Pricing</p>
-        <h2 className="sectionHeading">Start free. Upgrade when Mailodi saves real time.</h2>
+        <h2 className="sectionHeading">Start free. Upgrade when MailOdi saves real time.</h2>
         <p className="sectionText">
           Free is available now for beta users. Standard, Pro, and Business plans are coming soon after payment and usage limits are ready.
         </p>
@@ -235,7 +235,7 @@ export default function Home() {
         <h2 className="sectionHeading">Built for people whose inbox is revenue.</h2>
         <p className="sectionText">Consultants, brokers, and founders cannot afford to let important relationships slip through a crowded inbox.</p>
         <div className="testimonialsGrid">
-          <article className="testimonialCard"><p>&quot;I was losing deals because I would forget to follow up. Mailodi gives me the exact conversations that need attention before they go cold.&quot;</p><div className="testimonialAuthor"><span>RK</span><div><strong>Rohit K.</strong><small>Business Broker, Mumbai</small></div></div></article>
+          <article className="testimonialCard"><p>&quot;I was losing deals because I would forget to follow up. MailOdi gives me the exact conversations that need attention before they go cold.&quot;</p><div className="testimonialAuthor"><span>RK</span><div><strong>Rohit K.</strong><small>Business Broker, Mumbai</small></div></div></article>
           <article className="testimonialCard"><p>&quot;The daily digest feels like having someone read everything overnight and hand me only what matters.&quot;</p><div className="testimonialAuthor"><span>SM</span><div><strong>Sneha M.</strong><small>Strategy Consultant, Bangalore</small></div></div></article>
           <article className="testimonialCard"><p>&quot;The relationship audit catches important people I forgot to reply to before damage is done.&quot;</p><div className="testimonialAuthor"><span>AV</span><div><strong>Arjun V.</strong><small>Founder, B2B SaaS, Delhi</small></div></div></article>
         </div>
@@ -245,16 +245,16 @@ export default function Home() {
         <div className="ctaInner">
           <p className="ctaEyebrow">Get Early Access</p>
           <h2>Stop losing deals to a cluttered inbox.</h2>
-          <p>Join the Mailodi beta and get a daily AI brief of what to reply to, who to follow up with, and which relationships need attention now.</p>
+          <p>Join the MailOdi beta and get a daily AI brief of what to reply to, who to follow up with, and which relationships need attention now.</p>
           <WaitlistForm />
           <small>Private beta &middot; No credit card required &middot; We will email access details</small>
         </div>
       </section>
 
       <footer className="footer">
-        <Link href="/" className="footerLogo" aria-label="Mailodi home"><MailodiLogo /></Link>
-        <p>&copy; 2026 Mailodi. All rights reserved.</p>
-        <div><a href="/pricing">Pricing</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/refund">Refunds</a><a href="/contact">Contact</a></div>
+        <Link href="/" className="footerLogo" aria-label="MailOdi home"><MailodiLogo /></Link>
+        <p>&copy; 2026 MailOdi. All rights reserved.</p>
+        <div><a href="/pricing">Pricing</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/refund">Refunds</a><a href="/data-deletion">Data Deletion</a><a href="/contact">Contact</a></div>
       </footer>
     </main>
   );

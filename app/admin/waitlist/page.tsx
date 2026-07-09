@@ -44,7 +44,7 @@ export default async function WaitlistAdminPage({
           <p className="adminEyebrow">Private</p>
           <h1>Waitlist admin is locked.</h1>
           <p>Sign in with an admin email or open this page with your private admin key.</p>
-          <Link href="/">Back to Mailodi</Link>
+          <Link href="/">Back to MailOdi</Link>
         </section>
       </main>
     );
@@ -84,7 +84,7 @@ export default async function WaitlistAdminPage({
       <section className="adminShell">
         <div className="adminHeader">
           <div>
-            <p className="adminEyebrow">Mailodi Admin</p>
+            <p className="adminEyebrow">MailOdi Admin</p>
             <h1>Waitlist subscribers</h1>
             <p>Track beta signups from your live landing page.</p>
           </div>

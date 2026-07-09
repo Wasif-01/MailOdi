@@ -1,4 +1,4 @@
-# Mailodi Database Schema
+# MailOdi Database Schema
 
 Last updated: 2026-07-08
 
@@ -51,7 +51,7 @@ Columns:
 
 | Column | Type | Constraints | Notes |
 |---|---|---|---|
-| id | BIGSERIAL | PRIMARY KEY | Mailodi user id |
+| id | BIGSERIAL | PRIMARY KEY | MailOdi user id |
 | clerk_user_id | TEXT | NOT NULL UNIQUE | Clerk user id |
 | email | TEXT | NOT NULL | Current primary email |
 | first_name | TEXT | nullable | From Clerk |
@@ -339,7 +339,7 @@ Suggested future schema additions:
 
 
 ## Update Log - 2026-07-02 Formal Baseline Migration
-- Added `migrations/0001_baseline.sql` covering the current Mailodi schema and indexes.
+- Added `migrations/0001_baseline.sql` covering the current MailOdi schema and indexes.
 - Added `schema_migrations` for applied migration tracking.
 - Added `npm run db:migrate`, which applied `0001_baseline` to the configured Neon database.
 

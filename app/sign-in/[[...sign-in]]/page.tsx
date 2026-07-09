@@ -7,7 +7,7 @@ export default function Page() {
     <main className="authPage">
       <section className="authShell">
         <div className="authCopy">
-          <Link href="/" className="authLogo" aria-label="Mailodi home">
+          <Link href="/" className="authLogo" aria-label="MailOdi home">
             <MailodiLogo priority />
           </Link>
           <p className="authEyebrow">Welcome back</p>

@@ -71,7 +71,7 @@ export function LatestArrivals({ messages }: LatestArrivalsProps) {
       ) : (
         <div className="latestArrivalEmpty">
           <strong>No new arrivals today</strong>
-          <p>Mailodi will show today&apos;s new Gmail arrivals here as they are saved to Neon.</p>
+          <p>MailOdi will show today&apos;s new Gmail arrivals here as they are saved to Neon.</p>
         </div>
       )}
 
@@ -91,7 +91,7 @@ export function LatestArrivals({ messages }: LatestArrivalsProps) {
               <span>{getScoreLabel(selected.score)}</span>
               {selected.suggestedAction ? <span>{selected.suggestedAction}</span> : null}
             </div>
-            {selected.priorityReason ? <p><strong>Mailodi:</strong> {selected.priorityReason}.</p> : null}
+            {selected.priorityReason ? <p><strong>MailOdi:</strong> {selected.priorityReason}.</p> : null}
             {selected.trustReason ? <p><strong>Trust:</strong> {selected.trustReason}.</p> : null}
           </section>
         </div>

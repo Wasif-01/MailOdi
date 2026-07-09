@@ -31,7 +31,7 @@ async function readDashboardValue<T>(label: string, load: () => Promise<T>, fall
   try {
     return { value: await load(), failed: false, label };
   } catch (error) {
-    console.warn(`Mailodi dashboard cached read failed: ${label}`, error);
+    console.warn(`MailOdi dashboard cached read failed: ${label}`, error);
     return { value: fallback, failed: true, label };
   }
 }
@@ -45,7 +45,7 @@ function getGmailNotice(gmail?: string, detail?: string, newCount?: string) {
   }
 
   if (gmail === "connected-synced") {
-    return `Gmail connected and Mailodi scanned ${detail ?? "your latest"} emails automatically.`;
+    return `Gmail connected and MailOdi scanned ${detail ?? "your latest"} emails automatically.`;
   }
 
   if (gmail === "connected-sync-error") {
@@ -53,7 +53,7 @@ function getGmailNotice(gmail?: string, detail?: string, newCount?: string) {
   }
 
   if (gmail === "watch-started") {
-    return "Background Gmail watch is active. New incoming mail can now trigger Mailodi through Pub/Sub.";
+    return "Background Gmail watch is active. New incoming mail can now trigger MailOdi through Pub/Sub.";
   }
 
   if (gmail === "watch-missing-topic") {
@@ -65,7 +65,7 @@ function getGmailNotice(gmail?: string, detail?: string, newCount?: string) {
   }
 
   if (gmail === "rescored") {
-    return `Mailodi rescored ${detail ?? "recent"} saved emails with the latest priority rules.`;
+    return `MailOdi rescored ${detail ?? "recent"} saved emails with the latest priority rules.`;
   }
 
   if (gmail === "synced") {
@@ -146,7 +146,7 @@ function getMessageStateNotice(state?: string) {
 
 
   if (state === "feedback") {
-    return "Feedback saved. Mailodi will use this signal in future scoring improvements.";
+    return "Feedback saved. MailOdi will use this signal in future scoring improvements.";
   }
 
   if (state === "invalid-feedback") {
@@ -365,24 +365,24 @@ export default async function DashboardPage({
   const watchActive = inboxConnection?.gmail_watch_expires_at ? new Date(inboxConnection.gmail_watch_expires_at).getTime() > new Date().getTime() : false;
   const gmailNeedsReconnect = gmailStatus === "needs_reconnect";
   const watchText = watchActive
-    ? "Background watch is active. Pub/Sub can notify Mailodi when new Gmail arrives."
-    : "Start background watch after Pub/Sub is configured, then Gmail can notify Mailodi on new arrivals.";
+    ? "Background watch is active. Pub/Sub can notify MailOdi when new Gmail arrives."
+    : "Start background watch after Pub/Sub is configured, then Gmail can notify MailOdi on new arrivals.";
   const gmailSetupNote = inboxConnection
     ? gmailStatus === "connected"
       ? `Gmail connected for ${inboxConnection.provider_account_email ?? "your account"}. Analyzed usage: ${syncAllowance?.dailySyncUsed ?? 0}/${syncAllowance?.dailySyncLimit ?? 20} today. ${watchText}`
       : gmailNeedsReconnect
-        ? `Gmail needs reconnect for ${inboxConnection.provider_account_email ?? "your account"}. Google expired or revoked the token, so Mailodi paused automatic sync.`
+        ? `Gmail needs reconnect for ${inboxConnection.provider_account_email ?? "your account"}. Google expired or revoked the token, so MailOdi paused automatic sync.`
         : `Connection row #${inboxConnection.id} is ready in Neon. Real Google OAuth is next.`
-    : "Connect Gmail once. Mailodi will scan the latest inbox automatically after permission is approved.";
+    : "Connect Gmail once. MailOdi will scan the latest inbox automatically after permission is approved.";
   const headlineCopy = gmailNeedsReconnect
-    ? "Reconnect Gmail so Mailodi can resume automatic inbox updates."
+    ? "Reconnect Gmail so MailOdi can resume automatic inbox updates."
     : hasSyncedMessages
     ? `Your AI email chief of staff has ${headlinePriorityCount} priority actions ready.`
     : hasInboxHistory
       ? "Your active inbox is clear. Removed items are tucked away."
       : gmailStatus === "connected"
-        ? "Gmail is connected. Mailodi will show important arrivals as they appear."
-        : "Connect Gmail once. Mailodi will scan, rank, and summarize your inbox automatically.";
+        ? "Gmail is connected. MailOdi will show important arrivals as they appear."
+        : "Connect Gmail once. MailOdi will scan, rank, and summarize your inbox automatically.";
   const gmailPrimaryAction = gmailStatus === "connected"
     ? { href: "/api/gmail/sync", label: "Check new Gmail" }
     : { href: "/api/gmail/connect", label: gmailNeedsReconnect ? "Reconnect Gmail" : "Connect Gmail" };
@@ -391,7 +391,7 @@ export default async function DashboardPage({
     <main className="dashboardPage referenceDashboard">
       <DashboardAutoRefresh enabled={gmailStatus === "connected"} lastUpdated={dashboardLastUpdated} />
       <aside className="dashboardSidebar">
-        <Link href="/" className="dashboardLogo" aria-label="Mailodi home">
+        <Link href="/" className="dashboardLogo" aria-label="MailOdi home">
           <MailodiLogo priority />
         </Link>
         <nav className="dashboardNav" aria-label="Dashboard navigation">
@@ -425,7 +425,7 @@ export default async function DashboardPage({
       <section className="dashboardMain">
         <header className="dashboardHeader">
           <div>
-            <p className="dashboardEyebrow">Mailodi Command Center</p>
+            <p className="dashboardEyebrow">MailOdi Command Center</p>
             <h1>Good evening, {firstName}.</h1>
             <p>{headlineCopy}</p>
             <span className="userSyncPill">{planLabel} plan - User #{user?.id}</span>
@@ -446,20 +446,20 @@ export default async function DashboardPage({
         ) : null}
 
         {!hasInboxHistory ? (
-          <section className="onboardingPanel" aria-label="Mailodi onboarding checklist">
+          <section className="onboardingPanel" aria-label="MailOdi onboarding checklist">
             <div className="onboardingIntro">
               <p className="dashboardEyebrow">Onboarding v0</p>
               <h2>Get your first AI inbox brief in minutes.</h2>
-              <p>Mailodi connects with read-only Gmail access, scans only what it needs, then turns new arrivals into priorities, sender-risk signals, and editable reply drafts.</p>
+              <p>MailOdi connects with read-only Gmail access, scans only what it needs, then turns new arrivals into priorities, sender-risk signals, and editable reply drafts.</p>
               <div className="onboardingActions">
                 <a className="connectButton" href={gmailPrimaryAction.href}>{gmailPrimaryAction.label}</a>
                 <a className="connectButton subtle" href="/settings">Open settings</a>
               </div>
             </div>
             <div className="onboardingChecklist">
-              <div className={user ? "done" : ""}><span>1</span><strong>Sign in</strong><small>{user ? "Account synced to Neon." : "Create your Mailodi account."}</small></div>
+              <div className={user ? "done" : ""}><span>1</span><strong>Sign in</strong><small>{user ? "Account synced to Neon." : "Create your MailOdi account."}</small></div>
               <div className={gmailStatus === "connected" ? "done" : ""}><span>2</span><strong>Connect Gmail</strong><small>Approve read-only Gmail access with the same email.</small></div>
-              <div className={hasSyncedMessages ? "done" : ""}><span>3</span><strong>Scan latest mail</strong><small>Mailodi ranks urgent, risky, useful, and noisy emails.</small></div>
+              <div className={hasSyncedMessages ? "done" : ""}><span>3</span><strong>Scan latest mail</strong><small>MailOdi ranks urgent, risky, useful, and noisy emails.</small></div>
               <div className={watchActive ? "done" : ""}><span>4</span><strong>Keep watch active</strong><small>New arrivals can refresh the dashboard automatically.</small></div>
             </div>
             <div className="onboardingNext">
@@ -473,8 +473,8 @@ export default async function DashboardPage({
           </section>
         ) : null}
 
-        <section className="safetyStrip" aria-label="Mailodi safety rules">
-          <div><strong>Read-only Gmail</strong><span>Mailodi scans messages but cannot send, delete, or change your inbox.</span></div>
+        <section className="safetyStrip" aria-label="MailOdi safety rules">
+          <div><strong>Read-only Gmail</strong><span>MailOdi scans messages but cannot send, delete, or change your inbox.</span></div>
           <div><strong>Approve every draft</strong><span>Reply drafts open in compose. You review and send manually.</span></div>
           <div><strong>Verify risky senders</strong><span>Free-email deals, distress messages, and money requests get extra caution.</span></div>
         </section>
@@ -534,7 +534,7 @@ export default async function DashboardPage({
                       <p>{message.snippet ?? "No snippet available."}</p>
                       <small>{message.from_name ?? message.from_email ?? "Unknown sender"}</small>
                       {message.priority_reason ? (
-                        <small className="priorityReason">Mailodi: {message.priority_reason}.</small>
+                        <small className="priorityReason">MailOdi: {message.priority_reason}.</small>
                       ) : null}
                       {message.sender_trust_reason ? (
                         <small className="senderTrustLine">Trust: {message.sender_trust_reason}.</small>
@@ -562,7 +562,7 @@ export default async function DashboardPage({
                           </>
                         )}
                       </form>
-                      <form className={`messageFeedbackActions ${getVisibleFeedback(message, feedbackMessageId, params.feedback) ? "isSaved" : ""}`} action={`/api/gmail/messages/${message.id}/feedback`} method="post" aria-label="Improve Mailodi priority">
+                      <form className={`messageFeedbackActions ${getVisibleFeedback(message, feedbackMessageId, params.feedback) ? "isSaved" : ""}`} action={`/api/gmail/messages/${message.id}/feedback`} method="post" aria-label="Improve MailOdi priority">
                         <input type="hidden" name="redirectTo" value={showResolved ? "/dashboard?view=resolved#priorities" : "/dashboard#priorities"} />
                         <span>{getVisibleFeedback(message, feedbackMessageId, params.feedback) ? `Thanks, saved: ${getFeedbackLabel(getVisibleFeedback(message, feedbackMessageId, params.feedback) ?? undefined)}` : "Correct priority?"}</span>
                         <button className={getVisibleFeedback(message, feedbackMessageId, params.feedback) === "correct" ? "saved" : ""} type="submit" name="feedback" value="correct">Correct</button>
@@ -580,7 +580,7 @@ export default async function DashboardPage({
               <div className="dashboardEmptyState">
                 <span>01</span>
                 <strong>{showResolved ? "No removed emails yet" : hasInboxHistory ? "Active inbox is clear" : "No synced Gmail yet"}</strong>
-                <p>{showResolved ? "Remove an email and it will appear here." : hasInboxHistory ? "Everything active has been handled. Use Show removed when you need to bring something back." : "Approve Gmail access once. Mailodi immediately scans your latest inbox, ranks what matters, and keeps watching for important new arrivals."}</p>
+                <p>{showResolved ? "Remove an email and it will appear here." : hasInboxHistory ? "Everything active has been handled. Use Show removed when you need to bring something back." : "Approve Gmail access once. MailOdi immediately scans your latest inbox, ranks what matters, and keeps watching for important new arrivals."}</p>
                 {gmailStatus === "connected" ? (
                   <a href="/api/gmail/sync">Scan latest Gmail</a>
                 ) : (
@@ -635,7 +635,7 @@ export default async function DashboardPage({
           <section id="followups" className="dashboardPanel followupPanel">
             <p className="dashboardEyebrow">Follow-up Radar</p>
             <h2>{dailyDigest.followUpCount > 0 ? `${dailyDigest.followUpCount} follow-ups detected` : "No follow-ups due"}</h2>
-            <p>{dailyDigest.followUpCount > 0 ? "Mailodi found relationship threads that may need a response or a nudge." : "No relationship follow-up risk was found in the latest sync."}</p>
+            <p>{dailyDigest.followUpCount > 0 ? "MailOdi found relationship threads that may need a response or a nudge." : "No relationship follow-up risk was found in the latest sync."}</p>
             <div className="digestSummaryGrid">
               <div><span>Follow-ups</span><strong>{dailyDigest.followUpCount}</strong></div>
               <div><span>Urgent</span><strong>{dailyDigest.urgentCount}</strong></div>
@@ -680,7 +680,7 @@ export default async function DashboardPage({
 
           <section className="dashboardPanel relationshipPanel">
             <p className="dashboardEyebrow">Relationships at Risk</p>
-            <h2>{hasSyncedMessages ? "People to check" : "How Mailodi works"}</h2>
+            <h2>{hasSyncedMessages ? "People to check" : "How MailOdi works"}</h2>
             {hasSyncedMessages ? (
               <div className="followupRows">
                 {dailyDigest.followUps.length > 0 ? dailyDigest.followUps.map((item, index) => (
@@ -697,7 +697,7 @@ export default async function DashboardPage({
                     <span className="followupIndex">OK</span>
                     <div>
                       <strong>No relationships at risk</strong>
-                      <small>Mailodi did not find relationship risk in the latest sync.</small>
+                      <small>MailOdi did not find relationship risk in the latest sync.</small>
                     </div>
                     <b>Clear</b>
                   </div>
@@ -706,7 +706,7 @@ export default async function DashboardPage({
             ) : (
               <div className="howItWorksGrid">
                 <div><span>1</span><strong>Connect Gmail</strong><p>Approve read-only access with the same Gmail used to sign in.</p></div>
-                <div><span>2</span><strong>Automatic scan</strong><p>Mailodi ranks urgent, risky, useful, and noisy emails immediately.</p></div>
+                <div><span>2</span><strong>Automatic scan</strong><p>MailOdi ranks urgent, risky, useful, and noisy emails immediately.</p></div>
                 <div><span>3</span><strong>Watch mode</strong><p>New important arrivals appear automatically in the dashboard.</p></div>
               </div>
             )}

@@ -1,6 +1,6 @@
 ﻿{
-  "name": "Mailodi - AI Email Chief of Staff",
-  "short_name": "Mailodi",
+  "name": "MailOdi - AI Email Chief of Staff",
+  "short_name": "MailOdi",
   "description": "AI email chief of staff for Gmail priority, sender trust, follow-ups, and reply drafts.",
   "start_url": "/",
   "display": "standalone",

@@ -184,7 +184,7 @@ export default async function CommitmentsPage({ searchParams }: { searchParams: 
   return (
     <main className="dashboardPage commitmentsPage">
       <aside className="dashboardSidebar">
-        <Link href="/" className="dashboardLogo" aria-label="Mailodi home">
+        <Link href="/" className="dashboardLogo" aria-label="MailOdi home">
           <MailodiLogo priority />
         </Link>
         <nav className="dashboardNav" aria-label="Dashboard navigation">
@@ -202,7 +202,7 @@ export default async function CommitmentsPage({ searchParams }: { searchParams: 
           <div>
             <p className="dashboardEyebrow">Commitment Intelligence v1</p>
             <h1>Things your inbox says you owe.</h1>
-            <p>Mailodi detects requests, due dates, and promises from new Gmail arrivals, then lets you edit, restore, and clear them like a real worklist.</p>
+            <p>MailOdi detects requests, due dates, and promises from new Gmail arrivals, then lets you edit, restore, and clear them like a real worklist.</p>
             <div className="commitmentHeroActions">
               <Link className="connectButton" href="/dashboard">Back to dashboard</Link>
               <Link className="connectButton secondary" href={inboxConnection?.status === "connected" ? "/api/gmail/sync" : "/api/gmail/connect"}>
@@ -232,7 +232,7 @@ export default async function CommitmentsPage({ searchParams }: { searchParams: 
             <div className="panelHeader compact">
               <div>
                 <p className="dashboardEyebrow">Looks Completed?</p>
-                <h2>Confirm before Mailodi clears these</h2>
+                <h2>Confirm before MailOdi clears these</h2>
               </div>
               <span className="liveStatus">{summary.completionSuggestions.length}</span>
             </div>
@@ -311,14 +311,14 @@ export default async function CommitmentsPage({ searchParams }: { searchParams: 
           <section className="dashboardPanel commitmentEmpty commitmentEmptyWorkspace">
             <div>
               <p className="dashboardEyebrow">No commitments yet</p>
-              <h2>Mailodi will build this list as new email arrives.</h2>
+              <h2>MailOdi will build this list as new email arrives.</h2>
               <p>Try sending a test email like: &quot;Can you send the proposal by Friday?&quot; After the next sync, it should appear here with a due date and confidence score.</p>
               <Link className="connectButton" href={inboxConnection?.status === "connected" ? "/api/gmail/sync" : "/api/gmail/connect"}>
                 {inboxConnection?.status === "connected" ? "Check new Gmail" : "Connect Gmail"}
               </Link>
             </div>
             <div className="commitmentEmptyGuide" aria-label="How commitments are created">
-              <div><span>01</span><strong>New request arrives</strong><small>Mailodi looks for promises, asks, and due dates.</small></div>
+              <div><span>01</span><strong>New request arrives</strong><small>MailOdi looks for promises, asks, and due dates.</small></div>
               <div><span>02</span><strong>Commitment appears</strong><small>Only confident items become open tasks.</small></div>
               <div><span>03</span><strong>You clear the list</strong><small>Mark done, dismiss, edit, or restore later.</small></div>
             </div>

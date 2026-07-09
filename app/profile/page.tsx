@@ -8,7 +8,7 @@ import { getCurrentMailodiUser, getPlanLabel, getSyncAllowance } from "@/lib/use
 
 export const metadata: Metadata = {
   title: "Profile",
-  description: "View your Mailodi profile, account identity, plan, and connected Gmail summary.",
+  description: "View your MailOdi profile, account identity, plan, and connected Gmail summary.",
 };
 
 function formatIndiaDate(value: string | null | undefined) {
@@ -36,7 +36,7 @@ export default async function ProfilePage() {
   return (
     <main className="dashboardPage settingsPage">
       <aside className="dashboardSidebar">
-        <Link href="/" className="dashboardLogo" aria-label="Mailodi home">
+        <Link href="/" className="dashboardLogo" aria-label="MailOdi home">
           <MailodiLogo priority />
         </Link>
         <nav className="dashboardNav" aria-label="Profile navigation">
@@ -63,7 +63,7 @@ export default async function ProfilePage() {
         <header className="dashboardHeader settingsHeader">
           <div>
             <p className="dashboardEyebrow">Profile</p>
-            <h1>Your Mailodi identity.</h1>
+            <h1>Your MailOdi identity.</h1>
             <p>View your account identity, plan, Gmail connection, and beta usage summary.</p>
             <span className="userSyncPill">{planLabel} plan - User #{user?.id}</span>
           </div>

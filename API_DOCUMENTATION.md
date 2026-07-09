@@ -1,10 +1,10 @@
-# Mailodi API Documentation
+# MailOdi API Documentation
 
 Last updated: 2026-07-08
 
 ## Notes
 
-Mailodi is a Next.js App Router application. API route handlers live under app/api.
+MailOdi is a Next.js App Router application. API route handlers live under app/api.
 
 The upgraded deterministic v0 rules engine is not exposed as a standalone public API. It runs inside Gmail sync/rescore flows through:
 
@@ -59,7 +59,7 @@ Authentication: Clerk user required.
 
 Behavior:
 
-- Ensures a Mailodi user row.
+- Ensures a MailOdi user row.
 - Creates or updates a Gmail inbox connection as setup-required.
 - Redirects to Google OAuth.
 
@@ -285,7 +285,7 @@ Status: implemented.
 
 Authentication: Clerk user required, rate-limited.
 
-Behavior: exports user data from Mailodi-owned tables.
+Behavior: exports user data from MailOdi-owned tables.
 
 ### POST /api/privacy/delete
 
@@ -293,7 +293,7 @@ Status: implemented.
 
 Authentication: Clerk user required, rate-limited.
 
-Behavior: deletes Mailodi-owned user data and writes a deletion audit row.
+Behavior: deletes MailOdi-owned user data and writes a deletion audit row.
 
 ## Background Jobs And Cron
 

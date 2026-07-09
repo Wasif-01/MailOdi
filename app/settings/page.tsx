@@ -5,10 +5,11 @@ import { MailodiLogo } from "@/components/mailodi-logo";
 import { getInboxConnection } from "@/lib/inboxes";
 import { getCurrentMailodiUser, getPlanLabel, getSyncAllowance } from "@/lib/users";
 import { defaultFocusCategories, focusCategoryLabels, getUserPreferences, prioritySensitivityLabels } from "@/lib/preferences";
+import { ConfirmSubmitButton } from "./confirm-submit-button";
 
 export const metadata: Metadata = {
   title: "Settings",
-  description: "Configure Mailodi login, Gmail sync, plan, privacy, and support settings.",
+  description: "Configure MailOdi login, Gmail sync, plan, privacy, and support settings.",
 };
 
 function formatIndiaDate(value: string | null | undefined) {
@@ -33,7 +34,7 @@ function getPreferencesNotice(state: string | undefined) {
   }
 
   if (state === "saved") {
-    return "Preferences saved. Mailodi will use these controls in future scoring upgrades.";
+    return "Preferences saved. MailOdi will use these controls in future scoring upgrades.";
   }
 
   return null;
@@ -41,11 +42,11 @@ function getPreferencesNotice(state: string | undefined) {
 
 function getGmailNotice(state: string | undefined) {
   if (state === "disconnected") {
-    return "Gmail disconnected. Mailodi removed stored Gmail tokens and paused background watch for this account.";
+    return "Gmail disconnected. MailOdi removed stored Gmail tokens and paused background watch for this account.";
   }
 
   if (state === "not-connected") {
-    return "No connected Gmail was found for this Mailodi account.";
+    return "No connected Gmail was found for this MailOdi account.";
   }
 
   return null;
@@ -75,7 +76,7 @@ export default async function SettingsPage({
   return (
     <main className="dashboardPage settingsPage">
       <aside className="dashboardSidebar">
-        <Link href="/" className="dashboardLogo" aria-label="Mailodi home">
+        <Link href="/" className="dashboardLogo" aria-label="MailOdi home">
           <MailodiLogo priority />
         </Link>
         <nav className="dashboardNav" aria-label="Settings navigation">
@@ -112,7 +113,7 @@ export default async function SettingsPage({
         <header className="dashboardHeader settingsHeader">
           <div>
             <p className="dashboardEyebrow">Settings</p>
-            <h1>Configure Mailodi.</h1>
+            <h1>Configure MailOdi.</h1>
             <p>Control account access, synced Gmail, plan limits, privacy requests, and support from one place.</p>
             <span className="userSyncPill">{planLabel} plan - {syncAllowance?.dailySyncUsed ?? 0}/{syncAllowance?.dailySyncLimit ?? 10} emails today</span>
           </div>
@@ -127,7 +128,7 @@ export default async function SettingsPage({
               <div><p className="dashboardEyebrow">Login and account</p><h2>Account controls</h2></div>
               <span className="settingsStatusPill">Clerk</span>
             </div>
-            <p className="settingsBodyText">Mailodi uses Clerk for login, logout, profile details, password/passkey options, and connected sign-in methods. For Google login changes, open Google Security and review sign-in methods or linked apps.</p>
+            <p className="settingsBodyText">MailOdi uses Clerk for login, logout, profile details, password/passkey options, and connected sign-in methods. For Google login changes, open Google Security and review sign-in methods or linked apps.</p>
             <div className="settingsActions twoColumnActions">
               <Link href="/profile" className="connectButton">View profile</Link>
               <a className="connectButton secondary" href="https://myaccount.google.com/security" target="_blank" rel="noreferrer">Open Google security</a>
@@ -154,7 +155,7 @@ export default async function SettingsPage({
                   <Link href="/api/gmail/connect" className="connectButton secondary">Change synced Gmail</Link>
                   <Link href="/api/gmail/watch" className="connectButton subtle">{watchActive ? "Renew background watch" : "Start background watch"}</Link>
                   <form action="/api/gmail/disconnect" method="post" className="settingsInlineForm">
-                    <button type="submit" className="connectButton subtle settingsButtonReset">Disconnect Gmail</button>
+                    <ConfirmSubmitButton className="connectButton subtle settingsButtonReset" confirmMessage="Disconnect Gmail from MailOdi? New Gmail messages will stop syncing until you reconnect.">Disconnect Gmail</ConfirmSubmitButton>
                   </form>
                 </>
               ) : (
@@ -177,7 +178,7 @@ export default async function SettingsPage({
 
           <section id="preferences" className="dashboardPanel settingsCard supportSettingsCard preferencesCard">
             <div className="panelHeader compact">
-              <div><p className="dashboardEyebrow">Preferences v0</p><h2>Mailodi behavior</h2></div>
+              <div><p className="dashboardEyebrow">Preferences v0</p><h2>MailOdi behavior</h2></div>
               <span className="settingsStatusPill">Saved in Neon</span>
             </div>
             {preferencesNotice ? <p className={params.preferences === "rate-limited" ? "settingsWarning" : "settingsSuccess"}>{preferencesNotice}</p> : null}
@@ -225,16 +226,17 @@ export default async function SettingsPage({
           </section>
           <section id="privacy" className="dashboardPanel settingsCard">
             <div className="panelHeader compact"><div><p className="dashboardEyebrow">Privacy and data</p><h2>Data controls</h2></div><span className="settingsStatusPill">Read-only</span></div>
-            <p className="settingsBodyText">Mailodi currently uses read-only Gmail access. It cannot send, delete, forward, or modify emails. Reply drafts must be reviewed and sent by you.</p>
+            <p className="settingsBodyText">MailOdi uses read-only Gmail access to rank priority, detect commitments, flag sender risk, and prepare editable drafts. It cannot send, delete, forward, modify labels, or change your Gmail mailbox.</p>
             <div className="settingsActions twoColumnActions">
               <Link href="/privacy" className="connectButton subtle">Privacy policy</Link>
+              <Link href="/data-deletion" className="connectButton subtle">Data deletion</Link>
               <Link href="/terms" className="connectButton subtle">Terms</Link>
               <a className="connectButton subtle" href="/api/privacy/export">Export my data</a>
               <form action="/api/privacy/delete" method="post" className="settingsInlineForm" aria-describedby="delete-account-warning">
-                <button type="submit" className="connectButton subtle settingsButtonReset dangerSettingsButton">Delete Mailodi data</button>
+                <ConfirmSubmitButton className="connectButton subtle settingsButtonReset dangerSettingsButton" confirmMessage="Delete MailOdi-held messages, commitments, preferences, Gmail tokens, and your MailOdi user row? This cannot be undone.">Delete MailOdi data</ConfirmSubmitButton>
               </form>
             </div>
-            <p id="delete-account-warning" className="settingsDangerText">Deletes Mailodi-held messages, commitments, preferences, Gmail tokens, and your local Mailodi user row. This does not delete your Google account or Gmail mailbox.</p>
+            <p id="delete-account-warning" className="settingsDangerText">Deletes MailOdi-held messages, commitments, preferences, Gmail tokens, and your local MailOdi user row. This does not delete your Google account or Gmail mailbox.</p>
           </section>
 
           <section id="support" className="dashboardPanel settingsCard supportSettingsCard">
@@ -245,6 +247,7 @@ export default async function SettingsPage({
               <Link href="/pricing" className="connectButton subtle">Pricing</Link>
               <Link href="/contact" className="connectButton subtle">Contact page</Link>
               <Link href="/refund" className="connectButton subtle">Refund policy</Link>
+              <Link href="/data-deletion" className="connectButton subtle">Data deletion</Link>
               <Link href="/privacy" className="connectButton subtle">Privacy</Link>
             </div>
           </section>

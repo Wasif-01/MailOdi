@@ -57,7 +57,7 @@ export default async function UsersAdminPage({
           <p className="adminEyebrow">Private</p>
           <h1>Users admin is locked.</h1>
           <p>Sign in with an admin email or open this page with your private admin key.</p>
-          <Link href="/">Back to Mailodi</Link>
+          <Link href="/">Back to MailOdi</Link>
         </section>
       </main>
     );
@@ -88,7 +88,7 @@ export default async function UsersAdminPage({
       <section className="adminShell">
         <div className="adminHeader">
           <div>
-            <p className="adminEyebrow">Mailodi Admin</p>
+            <p className="adminEyebrow">MailOdi Admin</p>
             <h1>App users</h1>
             <p>Track signed-in Clerk users synced into Neon.</p>
           </div>

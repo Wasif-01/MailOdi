@@ -1,10 +1,10 @@
-# Mailodi Project State
+# MailOdi Project State
 
 Last updated: 2026-07-08
 
 ## Executive Summary
 
-Mailodi is a Next.js 16 App Router app deployed on Vercel. It uses Clerk for authentication, Neon Postgres for persistence, Google OAuth/Gmail APIs for inbox access, Sentry for error monitoring, PostHog for privacy-conscious product analytics, and deterministic v0 intelligence for priority scoring, sender trust, deadline detection, category detection, scam-risk checks, reply blocking, reply drafting, daily digest, feedback, and commitment detection.
+MailOdi is a Next.js 16 App Router app deployed on Vercel. It uses Clerk for authentication, Neon Postgres for persistence, Google OAuth/Gmail APIs for inbox access, Sentry for error monitoring, PostHog for privacy-conscious product analytics, and deterministic v0 intelligence for priority scoring, sender trust, deadline detection, category detection, scam-risk checks, reply blocking, reply drafting, daily digest, feedback, and commitment detection.
 
 The product is a functional v0. It can onboard users, connect Gmail with read-only OAuth, sync new Gmail messages, score and display priorities, flag risky senders, generate editable reply draft templates, collect feedback, track reviewed/removed state, disconnect Gmail, detect basic commitments, and enqueue durable Gmail background sync jobs. It is not production-complete yet for paid subscriptions, real scheduler configuration, true LLM intelligence, user-facing notifications, enterprise controls, or full Google OAuth verification.
 
@@ -240,8 +240,8 @@ Paused/unused:
 
 1. User signs in/signs up through Clerk.
 2. `proxy.ts` protects `/dashboard`, `/profile`, `/settings`.
-3. Server routes/pages call `getCurrentMailodiUser()`.
-4. The helper reads current Clerk user, extracts email, upserts into `users`, and returns the Mailodi user row.
+3. Server routes/pages call `getCurrentMailOdiUser()`.
+4. The helper reads current Clerk user, extracts email, upserts into `users`, and returns the MailOdi user row.
 5. Admin pages use `?key=ADMIN_SECRET`, not Clerk roles.
 6. `/commitments` is protected by Clerk middleware/proxy alongside dashboard, profile, and settings.
 
@@ -530,7 +530,7 @@ not_important from "Not important" to "Ignore" so the button and saved-feedback 
 ## Update Log - 2026-07-03 Security Privacy Rate Limits
 - Added DB-backed hashed rate limiting via rate_limits and lib/rate-limit.ts.
 - Added Clerk admin allowlist support via ADMIN_EMAILS, with ADMIN_SECRET retained as a beta fallback.
-- Added Mailodi data export and deletion endpoints under /api/privacy/export and /api/privacy/delete.
+- Added MailOdi data export and deletion endpoints under /api/privacy/export and /api/privacy/delete.
 - Added deletion audit table data_deletion_requests while avoiding raw IP storage in rate limits.
 - Applied migrations/0002_security_privacy_rate_limits.sql to Neon.
 - Added rate limits to Gmail sync, live sync, watch renewal, rescore, disconnect, dashboard polling, preferences, waitlist, feedback, message state, and commitment state routes.
@@ -551,7 +551,7 @@ not_important from "Not important" to "Ignore" so the button and saved-feedback 
 - Expanded `/commitments` from v0 detection view into a v1 worklist with You Owe, Waiting On Others, archive restore, due-state badges, and completion confirmation suggestions.
 - Added deterministic due-state summary counts: overdue, due today, due tomorrow, due soon, completed, and dismissed.
 - Added rule-based completion-signal detection for later emails with phrases such as attached, sent, submitted, shared, completed, done, returned, paid, and confirmed.
-- Kept completion behavior conservative: Mailodi asks the user before marking a commitment complete.
+- Kept completion behavior conservative: MailOdi asks the user before marking a commitment complete.
 - No AI API or LLM token usage was added.
 - Verification: `npm test -- --run`, `npm run lint`, and `npm run build` passed.
 ## Update Log - 2026-07-08 Monitoring

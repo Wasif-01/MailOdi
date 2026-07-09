@@ -8,7 +8,7 @@ export function MailodiLogo({ priority = false }: MailodiLogoProps) {
   return (
     <Image
       src="/mailodi-logo.png"
-      alt="Mailodi"
+      alt="MailOdi"
       width={180}
       height={64}
       priority={priority}

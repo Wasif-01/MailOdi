@@ -55,13 +55,13 @@ export function createDailyDigest(messages: GmailMessage[]): DailyDigest {
   if (messages.length === 0) {
     return {
       headline: "Connect Gmail to unlock your first digest.",
-      brief: "Mailodi will summarize urgent emails, follow-ups, and low-priority noise after Gmail is connected and scanned.",
+      brief: "MailOdi will summarize urgent emails, follow-ups, and low-priority noise after Gmail is connected and scanned.",
       urgent: [],
       followUps: [],
       urgentCount: 0,
       followUpCount: 0,
       ignoredCount: 0,
-      nextAction: "Connect Gmail once. Mailodi will scan automatically.",
+      nextAction: "Connect Gmail once. MailOdi will scan automatically.",
     };
   }
 
@@ -81,7 +81,7 @@ export function createDailyDigest(messages: GmailMessage[]): DailyDigest {
       : "No urgent email pressure right now.";
 
   const brief = topSubject
-    ? `Start with "${topSubject}" from ${getSender(topMessage)}. Mailodi ranked it highest from your latest ${messages.length} synced emails.`
+    ? `Start with "${topSubject}" from ${getSender(topMessage)}. MailOdi ranked it highest from your latest ${messages.length} synced emails.`
     : "Your latest synced emails are ranked and ready to review.";
 
   const nextAction = urgentMessages[0]

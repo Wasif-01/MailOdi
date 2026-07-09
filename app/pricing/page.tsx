@@ -4,14 +4,14 @@ import { MailodiLogo } from "@/components/mailodi-logo";
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "Mailodi beta pricing plans for AI Gmail priority, sender trust, follow-ups, and reply drafts.",
+  description: "MailOdi beta pricing plans for AI Gmail priority, sender trust, follow-ups, and reply drafts.",
 };
 
 const plans = [
   {
     name: "Free",
     price: "\u20B90",
-    detail: "Perfect for students, casual users, and anyone testing Mailodi with one Gmail account.",
+    detail: "Perfect for students, casual users, and anyone testing MailOdi with one Gmail account.",
     features: ["1 Gmail connection", "10 analyzed emails/day", "100 AI credits/month", "Priority scoring", "Basic reply drafts", "Daily digest"],
     status: "Available now",
     action: "Start Free",
@@ -69,7 +69,7 @@ export default function PricingPage() {
       <section className="policySection">
         <h2>Billing notes</h2>
         <p>Free is the only active plan right now. Paid plans are roadmap pricing and may change before launch. Any paid launch will show the final amount, billing cycle, refund policy, and cancellation terms before checkout.</p>
-        <p>No payment is collected through Mailodi until the payment gateway is approved and checkout is enabled.</p>
+        <p>No payment is collected through MailOdi until the payment gateway is approved and checkout is enabled.</p>
       </section>
     </main>
   );

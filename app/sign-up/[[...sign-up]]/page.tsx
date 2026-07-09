@@ -7,12 +7,12 @@ export default function Page() {
     <main className="authPage">
       <section className="authShell">
         <div className="authCopy">
-          <Link href="/" className="authLogo" aria-label="Mailodi home">
+          <Link href="/" className="authLogo" aria-label="MailOdi home">
             <MailodiLogo priority />
           </Link>
           <p className="authEyebrow">Create account</p>
           <h1>Start building your AI email command center.</h1>
-          <p>Create your Mailodi account. Gmail connection comes next.</p>
+          <p>Create your MailOdi account. Gmail connection comes next.</p>
         </div>
         <SignUp routing="path" path="/sign-up" signInUrl="/sign-in" />
       </section>

@@ -73,7 +73,7 @@ export default async function JobsAdminPage({
           <p className="adminEyebrow">Private</p>
           <h1>Jobs admin is locked.</h1>
           <p>Sign in with an admin email or open this page with your private admin key.</p>
-          <Link href="/">Back to Mailodi</Link>
+          <Link href="/">Back to MailOdi</Link>
         </section>
       </main>
     );
@@ -93,7 +93,7 @@ export default async function JobsAdminPage({
       <section className="adminShell">
         <div className="adminHeader">
           <div>
-            <p className="adminEyebrow">Mailodi Admin</p>
+            <p className="adminEyebrow">MailOdi Admin</p>
             <h1>Background jobs</h1>
             <p>Monitor Gmail sync, Pub/Sub recovery, retries, and Gmail watch renewal.</p>
           </div>

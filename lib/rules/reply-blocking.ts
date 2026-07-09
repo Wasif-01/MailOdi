@@ -18,11 +18,11 @@ export function assessReplyBlocking({
   const text = getMessageText(message);
 
   if (sender.isNoReply || includesAny(text, automatedTerms)) {
-    return { shouldBlockReply: true, reason: "This looks like an automated or no-reply email. Mailodi will not draft a reply to it." };
+    return { shouldBlockReply: true, reason: "This looks like an automated or no-reply email. MailOdi will not draft a reply to it." };
   }
 
   if (includesAny(text, temporaryCodeTerms)) {
-    return { shouldBlockReply: true, reason: "This looks like a temporary verification message. Mailodi will not draft a reply to it." };
+    return { shouldBlockReply: true, reason: "This looks like a temporary verification message. MailOdi will not draft a reply to it." };
   }
 
   if (scamRisk.riskLabel === "high") {
@@ -34,7 +34,7 @@ export function assessReplyBlocking({
   }
 
   if (category.category === "promotion/noise") {
-    return { shouldBlockReply: true, reason: "This looks promotional or low-priority. Mailodi will not draft a reply unless you choose to review it." };
+    return { shouldBlockReply: true, reason: "This looks promotional or low-priority. MailOdi will not draft a reply unless you choose to review it." };
   }
 
   return { shouldBlockReply: false, reason: null };

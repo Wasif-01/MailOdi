@@ -1,4 +1,4 @@
-# Mailodi Production TODO
+# MailOdi Production TODO
 
 Last updated: 2026-07-08
 

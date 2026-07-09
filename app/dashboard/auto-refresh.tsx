@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -55,7 +55,7 @@ export function DashboardAutoRefresh({ enabled, lastUpdated }: { enabled: boolea
 
         setStatus("idle");
       } catch (error) {
-        console.warn("Mailodi dashboard DB poll skipped", error);
+        console.warn("MailOdi dashboard DB poll skipped", error);
         setStatus("error");
       } finally {
         isPollingRef.current = false;
@@ -86,7 +86,7 @@ export function DashboardAutoRefresh({ enabled, lastUpdated }: { enabled: boolea
 
   return (
     <span className={`dashboardLiveStatus ${status}`} aria-live="polite">
-      {status === "checking" ? "Checking Mailodi DB" : status === "updated" ? "Dashboard updated" : status === "error" ? "Live check delayed" : "Live from Neon"}
+      {status === "checking" ? "Checking MailOdi DB" : status === "updated" ? "Dashboard updated" : status === "error" ? "Live check delayed" : "Live from Neon"}
     </span>
   );
 }

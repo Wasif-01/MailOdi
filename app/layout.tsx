@@ -22,20 +22,20 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 const siteUrl = "https://mail-odi.vercel.app";
-const siteTitle = "Mailodi - AI Email Chief of Staff";
+const siteTitle = "MailOdi - AI Email Chief of Staff";
 const siteDescription =
-  "Mailodi connects to Gmail, ranks important emails, flags risky senders, drafts replies, and keeps follow-ups from slipping through the cracks.";
+  "MailOdi connects to Gmail, ranks important emails, flags risky senders, drafts replies, and keeps follow-ups from slipping through the cracks.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  applicationName: "Mailodi",
+  applicationName: "MailOdi",
   title: {
     default: siteTitle,
-    template: "%s | Mailodi",
+    template: "%s | MailOdi",
   },
   description: siteDescription,
   keywords: [
-    "Mailodi",
+    "MailOdi",
     "AI email assistant",
     "Gmail productivity",
     "email priority inbox",
@@ -43,9 +43,9 @@ export const metadata: Metadata = {
     "AI reply drafts",
     "sender trust",
   ],
-  authors: [{ name: "Mailodi" }],
-  creator: "Mailodi",
-  publisher: "Mailodi",
+  authors: [{ name: "MailOdi" }],
+  creator: "MailOdi",
+  publisher: "MailOdi",
   alternates: {
     canonical: "/",
   },
@@ -61,13 +61,13 @@ export const metadata: Metadata = {
     title: siteTitle,
     description: siteDescription,
     url: "/",
-    siteName: "Mailodi",
+    siteName: "MailOdi",
     images: [
       {
         url: "/mailodi-og.png",
         width: 1200,
         height: 630,
-        alt: "Mailodi AI email chief of staff",
+        alt: "MailOdi AI email chief of staff",
       },
     ],
     locale: "en_US",

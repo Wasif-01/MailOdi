@@ -1,6 +1,7 @@
 import { encryptSecret } from "@/lib/crypto";
 import { isGmailReconnectRequiredError, syncGmailConnection } from "@/lib/gmail-sync";
 import { getInboxConnection, markInboxConnectionConnected, markInboxNeedsReconnect } from "@/lib/inboxes";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { getCurrentMailodiUser } from "@/lib/users";
 import { NextResponse } from "next/server";
 
@@ -122,6 +123,18 @@ export async function GET(request: Request) {
 
   if (!user) {
     return NextResponse.redirect(new URL("/sign-in", request.url));
+  }
+
+  const rateLimit = await enforceRateLimit({
+    request,
+    scope: "gmail-callback",
+    userId: user.id,
+    limit: 10,
+    windowSeconds: 60 * 10,
+  });
+
+  if (!rateLimit.allowed) {
+    return NextResponse.redirect(new URL("/dashboard?gmail=rate-limited", request.url));
   }
 
   if (error) {

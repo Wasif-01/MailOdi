@@ -18,7 +18,7 @@ export default function DashboardLoading() {
       <section className="dashboardMain dashboardSkeletonMain">
         <header className="dashboardHeader dashboardSkeletonHeader">
           <div>
-            <p className="dashboardEyebrow">Mailodi command center</p>
+            <p className="dashboardEyebrow">MailOdi command center</p>
             <div className="skeletonTitle" />
             <div className="skeletonLine skeletonHeaderSub" />
             <div className="skeletonBadgeRow">

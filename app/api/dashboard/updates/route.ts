@@ -18,7 +18,7 @@ async function readDashboardValue<T>(label: string, load: () => Promise<T>, fall
   try {
     return { value: await load(), failed: false, label };
   } catch (error) {
-    console.warn(`Mailodi dashboard update read failed: ${label}`, error);
+    console.warn(`MailOdi dashboard update read failed: ${label}`, error);
     return { value: fallback, failed: true, label };
   }
 }

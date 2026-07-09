@@ -308,7 +308,7 @@ function buildDraftResult(message: ReplyDraftMessage): DraftResult {
       shouldDraft: false,
       label,
       tone: "Blocked",
-      blockReason: "This looks like an automated or no-reply email. Mailodi will not draft a reply to it.",
+      blockReason: "This looks like an automated or no-reply email. MailOdi will not draft a reply to it.",
     };
   }
 
@@ -338,7 +338,7 @@ function buildDraftResult(message: ReplyDraftMessage): DraftResult {
       shouldDraft: false,
       label,
       tone: "Blocked",
-      blockReason: "This looks promotional or sponsored. Mailodi will not spend your reply attention here.",
+      blockReason: "This looks promotional or sponsored. MailOdi will not spend your reply attention here.",
     };
   }
 
