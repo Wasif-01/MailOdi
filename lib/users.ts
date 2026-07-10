@@ -49,7 +49,7 @@ async function setupUsersTable() {
       last_name TEXT,
       image_url TEXT,
       plan TEXT NOT NULL DEFAULT 'free',
-      daily_sync_limit INTEGER NOT NULL DEFAULT 10,
+      daily_sync_limit INTEGER NOT NULL DEFAULT 20,
       daily_sync_used INTEGER NOT NULL DEFAULT 0,
       sync_usage_date TEXT,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -59,9 +59,9 @@ async function setupUsersTable() {
 
   await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS plan TEXT NOT NULL DEFAULT 'free'`;
   await sql`ALTER TABLE users ALTER COLUMN plan SET DEFAULT 'free'`;
-  await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS daily_sync_limit INTEGER NOT NULL DEFAULT 10`;
-  await sql`ALTER TABLE users ALTER COLUMN daily_sync_limit SET DEFAULT 10`;
-  await sql`UPDATE users SET plan = 'free', daily_sync_limit = 10, updated_at = NOW() WHERE plan = 'basic'`;
+  await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS daily_sync_limit INTEGER NOT NULL DEFAULT 20`;
+  await sql`ALTER TABLE users ALTER COLUMN daily_sync_limit SET DEFAULT 20`;
+  await sql`UPDATE users SET plan = 'free', daily_sync_limit = 20, updated_at = NOW() WHERE plan = 'basic'`;
   await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS daily_sync_used INTEGER NOT NULL DEFAULT 0`;
   await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS sync_usage_date TEXT`;
 

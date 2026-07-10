@@ -97,9 +97,9 @@ export default async function ProfilePage() {
           <section className="dashboardPanel settingsCard">
             <div className="panelHeader compact"><div><p className="dashboardEyebrow">Plan</p><h2>{planLabel}</h2></div><span className="settingsStatusPill active">Active</span></div>
             <div className="usageMeter" aria-label="Daily sync usage">
-              <div><span>Today</span><strong>{syncAllowance?.dailySyncUsed ?? 0}/{syncAllowance?.dailySyncLimit ?? 10}</strong></div>
-              <progress value={syncAllowance?.dailySyncUsed ?? 0} max={syncAllowance?.dailySyncLimit ?? 10} />
-              <small>{syncAllowance?.remainingSyncs ?? 10} analyzed emails remaining today.</small>
+              <div><span>Today</span><strong>{syncAllowance?.dailySyncUsed ?? 0}/{syncAllowance?.dailySyncLimit ?? 20}</strong></div>
+              <progress value={syncAllowance?.dailySyncUsed ?? 0} max={syncAllowance?.dailySyncLimit ?? 20} />
+              <small>{syncAllowance?.remainingSyncs ?? 20} analyzed emails remaining today.</small>
             </div>
             <div className="settingsActions"><Link href="/pricing" className="connectButton">View pricing</Link></div>
           </section>

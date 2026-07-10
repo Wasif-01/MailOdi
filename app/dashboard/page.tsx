@@ -436,7 +436,7 @@ export default async function DashboardPage({
             <a className="mobileGmailAction" href={gmailPrimaryAction.href}>{gmailPrimaryAction.label}</a>
             <div className="planSnapshot">
               <strong>{planLabel} plan</strong>
-              <span>{syncAllowance ? `${syncAllowance.dailySyncLimit} emails/day - 100 AI credits/month` : "10 emails/day - 100 AI credits/month"}</span>
+              <span>{syncAllowance ? `${syncAllowance.dailySyncLimit} emails/day - 100 AI credits/month` : "20 emails/day - 100 AI credits/month"}</span>
             </div>
           </div>
           <UserButton />

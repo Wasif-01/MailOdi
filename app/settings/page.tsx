@@ -115,7 +115,7 @@ export default async function SettingsPage({
             <p className="dashboardEyebrow">Settings</p>
             <h1>Configure MailOdi.</h1>
             <p>Control account access, synced Gmail, plan limits, privacy requests, and support from one place.</p>
-            <span className="userSyncPill">{planLabel} plan - {syncAllowance?.dailySyncUsed ?? 0}/{syncAllowance?.dailySyncLimit ?? 10} emails today</span>
+            <span className="userSyncPill">{planLabel} plan - {syncAllowance?.dailySyncUsed ?? 0}/{syncAllowance?.dailySyncLimit ?? 20} emails today</span>
           </div>
           <UserButton />
         </header>
@@ -166,9 +166,9 @@ export default async function SettingsPage({
           <section id="plan" className="dashboardPanel settingsCard">
             <div className="panelHeader compact"><div><p className="dashboardEyebrow">Plan</p><h2>{planLabel}</h2></div><span className="settingsStatusPill active">Active</span></div>
             <div className="usageMeter" aria-label="Daily sync usage">
-              <div><span>Daily usage</span><strong>{syncAllowance?.dailySyncUsed ?? 0}/{syncAllowance?.dailySyncLimit ?? 10}</strong></div>
-              <progress value={syncAllowance?.dailySyncUsed ?? 0} max={syncAllowance?.dailySyncLimit ?? 10} />
-              <small>{syncAllowance?.remainingSyncs ?? 10} analyzed emails remaining today. Free includes 100 AI credits/month.</small>
+              <div><span>Daily usage</span><strong>{syncAllowance?.dailySyncUsed ?? 0}/{syncAllowance?.dailySyncLimit ?? 20}</strong></div>
+              <progress value={syncAllowance?.dailySyncUsed ?? 0} max={syncAllowance?.dailySyncLimit ?? 20} />
+              <small>{syncAllowance?.remainingSyncs ?? 20} analyzed emails remaining today. Free includes 100 AI credits/month.</small>
             </div>
             <div className="settingsActions">
               <Link href="/pricing" className="connectButton">Change plan</Link>

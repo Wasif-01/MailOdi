@@ -58,7 +58,7 @@ Columns:
 | last_name | TEXT | nullable | From Clerk |
 | image_url | TEXT | nullable | From Clerk |
 | plan | TEXT | NOT NULL DEFAULT 'free' | `basic` is migrated to `free` |
-| daily_sync_limit | INTEGER | NOT NULL DEFAULT 10 | Free default is 10 |
+| daily_sync_limit | INTEGER | NOT NULL DEFAULT 20 | Free default is 20 for current testing window |
 | daily_sync_used | INTEGER | NOT NULL DEFAULT 0 | Usage count for usage date |
 | sync_usage_date | TEXT | nullable | Asia/Kolkata date string |
 | created_at | TIMESTAMPTZ | NOT NULL DEFAULT NOW() | Created time |
