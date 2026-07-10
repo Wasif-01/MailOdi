@@ -19,13 +19,20 @@ type GmailListResponse = {
 type GmailHistoryResponse = {
   history?: Array<{
     id?: string;
+    messages?: GmailHistoryMessageRef[];
     messagesAdded?: Array<{
-      message?: { id?: string; threadId?: string; labelIds?: string[] };
+      message?: GmailHistoryMessageRef;
+    }>;
+    labelsAdded?: Array<{
+      message?: GmailHistoryMessageRef;
+      labelIds?: string[];
     }>;
   }>;
   historyId?: string;
   nextPageToken?: string;
 };
+
+type GmailHistoryMessageRef = { id?: string; threadId?: string; labelIds?: string[] };
 
 type GmailMessageResponse = {
   id: string;
@@ -274,6 +281,45 @@ async function fetchGmailMessagesByRefs(
   return messages.filter((message): message is GmailMessageResponse => Boolean(message));
 }
 
+function addGmailHistoryMessageRef(
+  refs: Map<string, { id: string; threadId?: string | null }>,
+  message: GmailHistoryMessageRef | undefined,
+  maxRefs: number,
+) {
+  if (!message?.id || refs.size >= maxRefs) {
+    return;
+  }
+
+  refs.set(message.id, {
+    id: message.id,
+    threadId: message.threadId ?? null,
+  });
+}
+
+export function collectGmailHistoryMessageRefs(historyData: GmailHistoryResponse, maxRefs: number) {
+  const refs = new Map<string, { id: string; threadId?: string | null }>();
+
+  for (const event of historyData.history ?? []) {
+    for (const added of event.messagesAdded ?? []) {
+      addGmailHistoryMessageRef(refs, added.message, maxRefs);
+    }
+
+    for (const message of event.messages ?? []) {
+      addGmailHistoryMessageRef(refs, message, maxRefs);
+    }
+
+    for (const added of event.labelsAdded ?? []) {
+      addGmailHistoryMessageRef(refs, added.message, maxRefs);
+    }
+
+    if (refs.size >= maxRefs) {
+      break;
+    }
+  }
+
+  return Array.from(refs.values());
+}
+
 async function fetchGmailHistoryMessages(accessToken: string, startHistoryId: string, maxResults: number) {
   const uniqueRefs = new Map<string, { id: string; threadId?: string | null }>();
   let nextPageToken: string | undefined;
@@ -302,41 +348,19 @@ async function fetchGmailHistoryMessages(accessToken: string, startHistoryId: st
     const historyData = (await historyResponse.json()) as GmailHistoryResponse;
     latestHistoryId = historyData.historyId ?? latestHistoryId;
 
-    for (const event of historyData.history ?? []) {
-      for (const added of event.messagesAdded ?? []) {
-        const message = added.message;
-
-        if (!message?.id) {
-          continue;
-        }
-
-        if (message.labelIds && !message.labelIds.includes("INBOX")) {
-          continue;
-        }
-
-        uniqueRefs.set(message.id, {
-          id: message.id,
-          threadId: message.threadId ?? null,
-        });
-
-        if (uniqueRefs.size >= maxResults) {
-          nextPageToken = undefined;
-          break;
-        }
-      }
-
-      if (uniqueRefs.size >= maxResults) {
-        break;
-      }
+    for (const messageRef of collectGmailHistoryMessageRefs(historyData, maxResults * 3)) {
+      uniqueRefs.set(messageRef.id, messageRef);
     }
 
     nextPageToken = uniqueRefs.size >= maxResults ? undefined : historyData.nextPageToken;
   } while (nextPageToken);
 
-  const messageRefs = Array.from(uniqueRefs.values()).slice(0, maxResults);
+  const candidateRefs = Array.from(uniqueRefs.values()).slice(0, maxResults * 3);
+  const messages = await fetchGmailMessagesByRefs(accessToken, candidateRefs);
+  const inboxMessages = messages.filter((message) => message.labelIds?.includes("INBOX")).slice(0, maxResults);
 
   return {
-    messages: await fetchGmailMessagesByRefs(accessToken, messageRefs),
+    messages: inboxMessages,
     historyId: latestHistoryId,
   };
 }
