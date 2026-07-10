@@ -1,5 +1,6 @@
+import { isGmailReconnectRequiredError } from "@/lib/gmail-sync";
 import { renewGmailWatchForConnection } from "@/lib/gmail-watch";
-import { getInboxConnection } from "@/lib/inboxes";
+import { getInboxConnection, markInboxNeedsReconnect } from "@/lib/inboxes";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { getCurrentMailodiUser } from "@/lib/users";
 import { NextResponse } from "next/server";
@@ -49,6 +50,16 @@ export async function GET(request: Request) {
 
     return redirectToDashboard(request, "watch-started");
   } catch (error) {
+    if (isGmailReconnectRequiredError(error)) {
+      const connection = await getInboxConnection(user.id);
+
+      if (connection) {
+        await markInboxNeedsReconnect(connection.id);
+      }
+
+      return redirectToDashboard(request, "needs-reconnect", "Reconnect Gmail and approve read-only access before renewing background watch.");
+    }
+
     const message = error instanceof Error ? error.message : "Gmail watch setup failed.";
     return redirectToDashboard(request, "error", message);
   }

@@ -80,6 +80,10 @@ function getGmailNotice(gmail?: string, detail?: string, newCount?: string) {
     return "Connect Gmail before running inbox sync.";
   }
 
+  if (gmail === "needs-reconnect") {
+    return detail ?? "Reconnect Gmail and approve read-only access so MailOdi can resume syncing.";
+  }
+
   if (gmail === "limit-reached") {
     return "Daily sync limit reached for your current plan. New syncs open again tomorrow.";
   }

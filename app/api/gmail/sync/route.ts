@@ -1,5 +1,5 @@
-import { syncGmailConnection } from "@/lib/gmail-sync";
-import { getInboxConnection } from "@/lib/inboxes";
+import { isGmailReconnectRequiredError, syncGmailConnection } from "@/lib/gmail-sync";
+import { getInboxConnection, markInboxNeedsReconnect } from "@/lib/inboxes";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { getCurrentMailodiUser } from "@/lib/users";
 import { NextResponse } from "next/server";
@@ -51,6 +51,16 @@ export async function GET(request: Request) {
       new URL(`/dashboard?gmail=synced&count=${result.savedCount}&new=${result.newMessageCount}`, request.url),
     );
   } catch (error) {
+    if (isGmailReconnectRequiredError(error)) {
+      const connection = await getInboxConnection(user.id);
+
+      if (connection) {
+        await markInboxNeedsReconnect(connection.id);
+      }
+
+      return redirectWithReason(request, "needs-reconnect", "Reconnect Gmail and approve read-only access to resume syncing.");
+    }
+
     const message = error instanceof Error ? error.message : "Gmail sync failed.";
     return NextResponse.redirect(
       new URL(`/dashboard?gmail=error&reason=${encodeURIComponent(message)}`, request.url),

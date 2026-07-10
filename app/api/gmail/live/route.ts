@@ -1,5 +1,5 @@
-import { syncGmailConnection } from "@/lib/gmail-sync";
-import { getInboxConnection } from "@/lib/inboxes";
+import { isGmailReconnectRequiredError, syncGmailConnection } from "@/lib/gmail-sync";
+import { getInboxConnection, markInboxNeedsReconnect } from "@/lib/inboxes";
 import { enforceRateLimit, rateLimitResponse } from "@/lib/rate-limit";
 import { getCurrentMailodiUser } from "@/lib/users";
 
@@ -43,6 +43,19 @@ export async function GET(request: Request) {
       limitReached: result.limitReached,
     });
   } catch (error) {
+    if (isGmailReconnectRequiredError(error)) {
+      const latestConnection = await getInboxConnection(user.id);
+
+      if (latestConnection) {
+        await markInboxNeedsReconnect(latestConnection.id);
+      }
+
+      return Response.json(
+        { ok: false, reason: "gmail-needs-reconnect", message: "Reconnect Gmail and approve read-only access to resume syncing." },
+        { status: 409 },
+      );
+    }
+
     const message = error instanceof Error ? error.message : "Live Gmail sync failed.";
     return Response.json({ ok: false, reason: message }, { status: 500 });
   }

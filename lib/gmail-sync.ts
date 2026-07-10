@@ -30,6 +30,7 @@ type GmailHistoryResponse = {
 type GmailMessageResponse = {
   id: string;
   threadId?: string;
+  historyId?: string;
   labelIds?: string[];
   snippet?: string;
   internalDate?: string;
@@ -230,6 +231,20 @@ async function fetchLatestGmailMessages(accessToken: string, maxResults: number)
   return messages.filter((message): message is GmailMessageResponse => Boolean(message));
 }
 
+async function fetchCurrentGmailHistoryId(accessToken: string) {
+  const profileResponse = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/profile", {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+
+  if (!profileResponse.ok) {
+    const errorText = await profileResponse.text();
+    throw new Error(`Could not read Gmail profile (${profileResponse.status}): ${errorText}`);
+  }
+
+  const profileData = (await profileResponse.json()) as { historyId?: string };
+  return profileData.historyId;
+}
+
 async function fetchGmailMessagesByRefs(
   accessToken: string,
   messageRefs: Array<{ id: string; threadId?: string | null }>,
@@ -359,9 +374,11 @@ export async function syncGmailConnection({
     } catch (error) {
       console.warn("Gmail history sync failed; falling back to latest inbox window.", error);
       gmailMessages = await fetchLatestGmailMessages(accessToken, maxMessages);
+      nextHistoryId = await fetchCurrentGmailHistoryId(accessToken);
     }
   } else {
     gmailMessages = await fetchLatestGmailMessages(accessToken, maxMessages);
+    nextHistoryId = await fetchCurrentGmailHistoryId(accessToken);
   }
   const messageInputs: GmailMessageInput[] = gmailMessages.map((message) => {
     const subject = parseHeader(message, "Subject");
