@@ -4,6 +4,8 @@ import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 
+const DEFAULT_DUE_QUEUED_ALERT_THRESHOLD = 25;
+
 function isAuthorized(request: Request) {
   const cronSecret = process.env.CRON_SECRET;
   const authHeader = request.headers.get("authorization");
@@ -82,12 +84,22 @@ export async function GET(request: Request) {
 
   const failedJobs = recentJobs.filter((job) => job.status === "failed").map(summarizeJob);
   const staleRunningJobs = recentJobs.filter(isStaleRunningJob).map(summarizeJob);
-  const unhealthy = stats.failed > 0 || stats.staleRunning > 0 || inboxHealth.needsReconnect > 0 || inboxHealth.watchExpired > 0;
+  const dueQueuedThreshold = Number(process.env.JOB_ALERT_DUE_QUEUED_THRESHOLD ?? DEFAULT_DUE_QUEUED_ALERT_THRESHOLD);
+  const dueQueuedLimit = Number.isFinite(dueQueuedThreshold) ? dueQueuedThreshold : DEFAULT_DUE_QUEUED_ALERT_THRESHOLD;
+  const unhealthy =
+    stats.failed > 0 ||
+    stats.staleRunning > 0 ||
+    stats.dueQueued > dueQueuedLimit ||
+    inboxHealth.needsReconnect > 0 ||
+    inboxHealth.watchExpired > 0;
 
   const payload = {
     ok: !unhealthy,
     checkedAt: new Date().toISOString(),
     stats,
+    thresholds: {
+      dueQueued: dueQueuedLimit,
+    },
     inboxHealth,
     failedJobs,
     staleRunningJobs,

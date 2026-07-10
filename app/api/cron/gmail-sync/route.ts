@@ -47,7 +47,7 @@ export async function GET(request: Request) {
   }
 
   const results = await processQueuedJobs({
-    limit: Math.min(10, Math.max(1, enqueuedJobs.length + enqueuedWatchRenewals.length)),
+    limit: 25,
     workerId: "cron-gmail-sync",
   });
 

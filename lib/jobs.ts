@@ -71,11 +71,15 @@ export type ProcessedJobResult = {
 export type BackgroundJobStats = {
   total: number;
   queued: number;
+  dueQueued: number;
   running: number;
   completed: number;
   failed: number;
   retrying: number;
   staleRunning: number;
+  oldestDueQueuedAt: string | null;
+  oldestDueQueuedAgeMinutes: number | null;
+  lastWorkerRunAt: string | null;
 };
 class NonRetryableJobError extends Error {
   constructor(message: string) {
@@ -159,6 +163,7 @@ export async function getBackgroundJobStats(): Promise<BackgroundJobStats> {
     SELECT
       COUNT(*)::int AS total,
       COUNT(*) FILTER (WHERE status = 'queued')::int AS queued,
+      COUNT(*) FILTER (WHERE status = 'queued' AND run_after <= NOW())::int AS due_queued,
       COUNT(*) FILTER (WHERE status = 'running')::int AS running,
       COUNT(*) FILTER (WHERE status = 'completed')::int AS completed,
       COUNT(*) FILTER (WHERE status = 'failed')::int AS failed,
@@ -167,26 +172,37 @@ export async function getBackgroundJobStats(): Promise<BackgroundJobStats> {
         WHERE status = 'running'
           AND locked_at IS NOT NULL
           AND locked_at < NOW() - INTERVAL '10 minutes'
-      )::int AS stale_running
+      )::int AS stale_running,
+      MIN(run_after) FILTER (WHERE status = 'queued' AND run_after <= NOW()) AS oldest_due_queued_at,
+      FLOOR(EXTRACT(EPOCH FROM (NOW() - MIN(run_after) FILTER (WHERE status = 'queued' AND run_after <= NOW()))) / 60)::int AS oldest_due_queued_age_minutes,
+      MAX(COALESCE(completed_at, locked_at)) FILTER (WHERE status IN ('completed', 'running')) AS last_worker_run_at
     FROM background_jobs
   `) as Array<{
     total: number;
     queued: number;
+    due_queued: number;
     running: number;
     completed: number;
     failed: number;
     retrying: number;
     stale_running: number;
+    oldest_due_queued_at: string | null;
+    oldest_due_queued_age_minutes: number | null;
+    last_worker_run_at: string | null;
   }>;
 
   return {
     total: row?.total ?? 0,
     queued: row?.queued ?? 0,
+    dueQueued: row?.due_queued ?? 0,
     running: row?.running ?? 0,
     completed: row?.completed ?? 0,
     failed: row?.failed ?? 0,
     retrying: row?.retrying ?? 0,
     staleRunning: row?.stale_running ?? 0,
+    oldestDueQueuedAt: row?.oldest_due_queued_at ?? null,
+    oldestDueQueuedAgeMinutes: row?.oldest_due_queued_age_minutes ?? null,
+    lastWorkerRunAt: row?.last_worker_run_at ?? null,
   };
 }
 

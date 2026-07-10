@@ -37,12 +37,33 @@ function getStatusLabel(job: BackgroundJob) {
   return job.status;
 }
 
-function getHealthLabel({ failed, staleRunning }: { failed: number; staleRunning: number }) {
-  if (failed > 0 || staleRunning > 0) {
+function getHealthLabel({ dueQueued, failed, staleRunning }: { dueQueued: number; failed: number; staleRunning: number }) {
+  if (failed > 0 || staleRunning > 0 || dueQueued > 25) {
     return "Needs attention";
   }
 
   return "Healthy";
+}
+
+function formatAge(minutes: number | null) {
+  if (minutes === null) {
+    return "None due";
+  }
+
+  if (minutes < 60) {
+    return `${minutes}m`;
+  }
+
+  const hours = Math.floor(minutes / 60);
+  const remainingMinutes = minutes % 60;
+
+  if (hours < 24) {
+    return remainingMinutes > 0 ? `${hours}h ${remainingMinutes}m` : `${hours}h`;
+  }
+
+  const days = Math.floor(hours / 24);
+  const remainingHours = hours % 24;
+  return remainingHours > 0 ? `${days}d ${remainingHours}h` : `${days}d`;
 }
 
 export default async function JobsAdminPage({
@@ -114,6 +135,10 @@ export default async function JobsAdminPage({
             <strong>{stats.queued}</strong>
           </div>
           <div className="adminMetric">
+            <span>Due queued</span>
+            <strong>{stats.dueQueued}</strong>
+          </div>
+          <div className="adminMetric">
             <span>Failed</span>
             <strong>{stats.failed}</strong>
           </div>
@@ -133,12 +158,26 @@ export default async function JobsAdminPage({
             <strong>{stats.running}</strong>
           </div>
           <div className="adminMetric">
+            <span>Oldest due age</span>
+            <strong>{formatAge(stats.oldestDueQueuedAgeMinutes)}</strong>
+          </div>
+          <div className="adminMetric adminMetricWide">
+            <span>Last worker run</span>
+            <strong>{formatDate(stats.lastWorkerRunAt)}</strong>
+          </div>
+        </div>
+        <div className="adminStatsGrid adminStatsGridFour">
+          <div className="adminMetric">
             <span>Retrying</span>
             <strong>{stats.retrying}</strong>
           </div>
-          <div className="adminMetric adminMetricWide">
+          <div className="adminMetric">
             <span>Stale running</span>
             <strong>{stats.staleRunning}</strong>
+          </div>
+          <div className="adminMetric adminMetricWide">
+            <span>Oldest due job</span>
+            <strong>{formatDate(stats.oldestDueQueuedAt)}</strong>
           </div>
         </div>
         <div className="adminStatsGrid adminStatsGridFour">

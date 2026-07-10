@@ -9,7 +9,7 @@ function getRequestedLimit(request: Request) {
 
   return getBoundedIntegerParam({
     value: url.searchParams.get("limit"),
-    defaultValue: 10,
+    defaultValue: 25,
     min: 1,
     max: 25,
   });
