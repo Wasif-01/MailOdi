@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 
-type ReplyDraftMessage = {
+export type ReplyDraftMessage = {
   subject: string | null;
   fromEmail: string | null;
   fromName: string | null;
@@ -14,7 +14,7 @@ type ReplyDraftMessage = {
   suggestedAction: string | null;
 };
 
-type ReplyCategory =
+export type ReplyCategory =
   | "business"
   | "legal"
   | "security_alert"
@@ -29,7 +29,7 @@ type ReplyCategory =
   | "verification_code"
   | "unknown";
 
-type DraftResult = {
+export type DraftResult = {
   category: ReplyCategory;
   shouldDraft: boolean;
   label: string;
@@ -97,7 +97,7 @@ function looksNoReply(message: ReplyDraftMessage, text: string) {
   );
 }
 
-function detectCategory(message: ReplyDraftMessage): ReplyCategory {
+export function detectReplyDraftCategory(message: ReplyDraftMessage): ReplyCategory {
   const text = compactText(message);
   const domain = getDomain(message.fromEmail);
   const sender = `${message.fromName ?? ""} ${message.fromEmail ?? ""}`.toLowerCase();
@@ -228,14 +228,31 @@ function detectCategory(message: ReplyDraftMessage): ReplyCategory {
     return "business";
   }
 
-  const healthTerms = ["doctor", "medical", "clinic", "appointment", "report", "prescription", "lab test", "medicine"];
-  if (includesAny(text, healthTerms)) {
-    return "healthcare";
-  }
-
-  const studentTerms = ["exam", "assignment", "college", "class", "semester", "scholarship", "internship", "placement", "admission"];
+  const studentTerms = [
+    "project report",
+    "final project",
+    "final report",
+    "assignment",
+    "homework",
+    "school",
+    "college",
+    "class",
+    "semester",
+    "scholarship",
+    "internship",
+    "placement",
+    "admission",
+    "submit",
+    "submission",
+    "deadline",
+  ];
   if (includesAny(text, studentTerms)) {
     return "student";
+  }
+
+  const healthTerms = ["doctor", "medical", "clinic", "prescription", "lab test", "medicine", "medical report", "test report", "health report"];
+  if (includesAny(text, healthTerms)) {
+    return "healthcare";
   }
 
   const financeTerms = ["bank", "refund", "transaction", "receipt", "emi", "tax", "salary", "balance", "statement"];
@@ -249,6 +266,28 @@ function detectCategory(message: ReplyDraftMessage): ReplyCategory {
   }
 
   return "unknown";
+}
+
+function describeStudentDeliverable(text: string) {
+  if (text.includes("final project report")) return "the final project report";
+  if (text.includes("project report")) return "the project report";
+  if (text.includes("final report")) return "the final report";
+  if (text.includes("assignment")) return "the assignment";
+  if (text.includes("homework")) return "the homework";
+  if (text.includes("report")) return "the report";
+  return "the requested work";
+}
+
+function describeDeadline(text: string) {
+  if (text.includes("tomorrow evening")) return "by tomorrow evening";
+  if (text.includes("tomorrow morning")) return "by tomorrow morning";
+  if (text.includes("tomorrow")) return "by tomorrow";
+  if (text.includes("today evening")) return "by this evening";
+  if (text.includes("today")) return "today";
+  if (text.includes("friday")) return "by Friday";
+  if (text.includes("monday")) return "by Monday";
+  if (text.includes("deadline") || text.includes("due")) return "by the deadline";
+  return "on time";
 }
 
 function makeDraft(message: ReplyDraftMessage, category: ReplyCategory) {
@@ -284,7 +323,22 @@ function makeDraft(message: ReplyDraftMessage, category: ReplyCategory) {
   }
 
   if (category === "student") {
-    return `Hi ${name},\n\nThanks for the information. I will check the details, deadline, and required next step so I do not miss anything.\n\nPlease send any documents or links I need to review.`;
+    const deliverable = describeStudentDeliverable(text);
+    const deadline = describeDeadline(text);
+
+    if (includesAny(text, ["please send", "send me", "submit", "submission", "by tomorrow", "deadline", "due"])) {
+      return `Hi ${name},
+
+Thanks for the reminder. I will send ${deliverable} ${deadline}.
+
+I will let you know if I need any extra details.`;
+    }
+
+    return `Hi ${name},
+
+Thanks for the information. I will check the details, deadline, and required next step so I do not miss anything.
+
+Please send any documents or links I need to review.`;
   }
 
   if (category === "finance") {
@@ -298,8 +352,8 @@ function makeDraft(message: ReplyDraftMessage, category: ReplyCategory) {
   return `Hi ${name},\n\nThanks for your email. I received it and will review the details. If there is a specific action you need from me, please send the deadline and the key context.\n\nI will get back to you soon.`;
 }
 
-function buildDraftResult(message: ReplyDraftMessage): DraftResult {
-  const category = detectCategory(message);
+export function buildDraftResult(message: ReplyDraftMessage): DraftResult {
+  const category = detectReplyDraftCategory(message);
   const label = CATEGORY_LABELS[category];
 
   if (category === "noreply") {
