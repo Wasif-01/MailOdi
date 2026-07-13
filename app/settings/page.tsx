@@ -226,7 +226,7 @@ export default async function SettingsPage({
           </section>
           <section id="privacy" className="dashboardPanel settingsCard">
             <div className="panelHeader compact"><div><p className="dashboardEyebrow">Privacy and data</p><h2>Data controls</h2></div><span className="settingsStatusPill">Read-only</span></div>
-            <p className="settingsBodyText">MailOdi uses read-only Gmail access to rank priority, detect commitments, flag sender risk, and prepare editable drafts. It cannot send, delete, forward, modify labels, or change your Gmail mailbox.</p>
+            <p className="settingsBodyText">MailOdi uses read-only Gmail access to list and read messages for priority, commitments, follow-ups, sender-risk checks, and editable reply drafts. It cannot send, delete, forward, archive, label, modify, or otherwise change your Gmail mailbox.</p>
             <div className="settingsActions twoColumnActions">
               <Link href="/privacy" className="connectButton subtle">Privacy policy</Link>
               <Link href="/data-deletion" className="connectButton subtle">Data deletion</Link>
@@ -242,7 +242,7 @@ export default async function SettingsPage({
           <section id="support" className="dashboardPanel settingsCard supportSettingsCard">
             <div><p className="dashboardEyebrow">Support</p><h2>Help and policies</h2><p className="settingsBodyText">Use these links for support, product questions, billing readiness, and policy review.</p></div>
             <div className="settingsActions twoColumnActions">
-              <a className="connectButton" href="mailto:iamwasifali9734@gmail.com">Email support</a>
+              <a className="connectButton" href="mailto:support@mailodi.com">Email support</a>
               <Link href="/dashboard" className="connectButton secondary">Back to dashboard</Link>
               <Link href="/pricing" className="connectButton subtle">Pricing</Link>
               <Link href="/contact" className="connectButton subtle">Contact page</Link>

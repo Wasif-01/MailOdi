@@ -103,7 +103,7 @@ export async function GET(request: Request) {
     inboxHealth,
     failedJobs,
     staleRunningJobs,
-    adminUrl: `${process.env.NEXT_PUBLIC_APP_URL ?? "https://mail-odi.vercel.app"}/admin/jobs`,
+    adminUrl: `${process.env.NEXT_PUBLIC_APP_URL ?? "https://www.mailodi.com"}/admin/jobs`,
   };
 
   const webhook = unhealthy ? await sendWebhookAlert(payload) : { sent: false, reason: "healthy" };

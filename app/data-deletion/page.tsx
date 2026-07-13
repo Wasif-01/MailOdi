@@ -23,7 +23,7 @@ export default function DataDeletionPage() {
       <section className="policySection">
         <h2>Delete MailOdi account data</h2>
         <p>Signed-in users can open MailOdi settings and use the privacy/data controls to delete MailOdi-held data. This deletion removes MailOdi user records, encrypted Gmail tokens, Gmail message records stored by MailOdi, commitments, preferences, feedback, and related app data from MailOdi systems.</p>
-        <p>If you cannot access your account, email <a href="mailto:iamwasifali9734@gmail.com">iamwasifali9734@gmail.com</a> from the Gmail address connected to MailOdi and request account deletion.</p>
+        <p>If you cannot access your account, email <a href="mailto:support@mailodi.com">support@mailodi.com</a> from the Gmail address connected to MailOdi and request account deletion.</p>
       </section>
       <section className="policySection">
         <h2>What deletion does not do</h2>

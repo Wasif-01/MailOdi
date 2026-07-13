@@ -21,7 +21,7 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ["400", "500"],
 });
 
-const siteUrl = "https://mail-odi.vercel.app";
+const siteUrl = "https://www.mailodi.com";
 const siteTitle = "MailOdi - AI Email Chief of Staff";
 const siteDescription =
   "MailOdi connects to Gmail, ranks important emails, flags risky senders, drafts replies, and keeps follow-ups from slipping through the cracks.";
