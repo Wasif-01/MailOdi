@@ -17,6 +17,7 @@ type BillingRow = {
   cancel_at_period_end: boolean | null;
   latest_event_type: string | null;
   latest_event_at: string | null;
+  emails_processed_today: number;
 };
 
 export const dynamic = "force-dynamic";
@@ -73,6 +74,16 @@ async function getBillingRows() {
       FROM billing_events
       WHERE provider = 'razorpay'
       ORDER BY user_id, processed_at DESC, id DESC
+    ),
+    today_usage AS (
+      SELECT
+        user_id,
+        COALESCE(SUM(amount), 0)::int AS emails_processed_today
+      FROM usage_ledger
+      WHERE usage_type = 'emails_processed'
+        AND created_at >= ((NOW() AT TIME ZONE 'Asia/Kolkata')::date AT TIME ZONE 'Asia/Kolkata')
+        AND created_at < (((NOW() AT TIME ZONE 'Asia/Kolkata')::date + INTERVAL '1 day') AT TIME ZONE 'Asia/Kolkata')
+      GROUP BY user_id
     )
     SELECT
       users.id AS user_id,
@@ -86,11 +97,13 @@ async function getBillingRows() {
       latest_subscription.grace_period_until,
       latest_subscription.cancel_at_period_end,
       latest_event.event_type AS latest_event_type,
-      latest_event.processed_at AS latest_event_at
+      latest_event.processed_at AS latest_event_at,
+      COALESCE(today_usage.emails_processed_today, 0)::int AS emails_processed_today
     FROM users
     LEFT JOIN latest_override ON latest_override.user_id = users.id
     LEFT JOIN latest_subscription ON latest_subscription.user_id = users.id
     LEFT JOIN latest_event ON latest_event.user_id = users.id
+    LEFT JOIN today_usage ON today_usage.user_id = users.id
     ORDER BY users.updated_at DESC
     LIMIT 200
   `) as BillingRow[];
@@ -173,6 +186,7 @@ export default async function BillingAdminPage({ searchParams }: { searchParams:
                 <th>Status</th>
                 <th>Period end</th>
                 <th>Grace</th>
+                <th>Usage</th>
                 <th>Latest event</th>
               </tr>
             </thead>
@@ -186,11 +200,12 @@ export default async function BillingAdminPage({ searchParams }: { searchParams:
                   <td>{row.cancel_at_period_end ? `${row.subscription_status ?? "none"} - cancelling` : row.subscription_status ?? "none"}</td>
                   <td>{formatDate(row.current_period_end)}</td>
                   <td>{formatDate(row.grace_period_until)}</td>
+                  <td>{row.emails_processed_today}/day</td>
                   <td>{row.latest_event_type ? `${row.latest_event_type} - ${formatDate(row.latest_event_at)}` : "No event"}</td>
                 </tr>
               ))}
               {rows.length === 0 ? (
-                <tr><td colSpan={8}><div className="adminEmptyState"><strong>No billing users yet.</strong><span>Users and billing events appear here after sign-in or checkout.</span></div></td></tr>
+                <tr><td colSpan={9}><div className="adminEmptyState"><strong>No billing users yet.</strong><span>Users and billing events appear here after sign-in or checkout.</span></div></td></tr>
               ) : null}
             </tbody>
           </table>
