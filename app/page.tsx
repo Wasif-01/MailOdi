@@ -58,23 +58,23 @@ const plans = [
     name: "Free",
     price: "\u20B90",
     desc: "Perfect for students, casual users, and anyone testing MailOdi with one Gmail account.",
-    items: ["1 Gmail connection", "10 analyzed emails/day", "100 AI credits/month", "Priority scoring", "Basic reply drafts", "Daily digest"],
+    items: ["1 Gmail connection", "20 processed emails/day", "Deterministic Priority v0", "Commitment Intelligence v1", "Reply Draft v0", "Sender trust and scam checks"],
     featured: true,
     status: "Available now",
   },
   {
     name: "Standard",
-    price: "\u20B9299",
-    desc: "For freelancers and professionals who want consistent inbox help.",
-    items: ["50 analyzed emails/day", "1,000 AI credits/month", "Commitment detection", "Follow-up reminders", "Better reply drafts", "Weekly insights"],
+    price: "\u20B9149",
+    desc: "Founding Member Price for users who need more daily capacity and the first paid MailOdi intelligence tier as it rolls out.",
+    items: ["50 processed emails/day", "Everything in Free", "AI Priority v1 when implemented", "AI Reply v1 when implemented", "Higher usage and reply limits"],
     featured: false,
-    status: "Coming soon",
+    status: "Founding Member Price",
   },
   {
     name: "Pro",
     price: "\u20B9799",
     desc: "For founders, consultants, recruiters, and salespeople who live inside email.",
-    items: ["100 analyzed emails/day", "5,000 AI credits/month", "Relationship tracking", "Meeting extraction", "Advanced AI drafting", "Inbox summaries", "Opportunity alerts"],
+    items: ["Higher processed email limits", "Relationship tracking", "Meeting extraction", "Advanced drafting", "Inbox summaries", "Opportunity alerts"],
     featured: false,
     status: "Coming soon",
   },
@@ -82,7 +82,7 @@ const plans = [
     name: "Business",
     price: "Custom",
     desc: "For teams that need custom rules, shared inboxes, and integrations.",
-    items: ["Custom models", "Custom rules", "Team dashboard", "Shared inbox", "CRM integrations", "Slack alerts", "API access"],
+    items: ["Custom rules", "Team dashboard", "Shared inbox", "CRM integrations", "Slack alerts", "API access"],
     featured: false,
     status: "Coming soon",
   },
@@ -213,7 +213,7 @@ export default function Home() {
         <p className="sectionEyebrow">Pricing</p>
         <h2 className="sectionHeading">Start free. Upgrade when MailOdi saves real time.</h2>
         <p className="sectionText">
-          Free is available now for beta users. Standard, Pro, and Business plans are coming soon after payment and usage limits are ready.
+          Free and Standard are the first MailOdi plans. Standard launches at the founding member price before the regular ₹199/month price.
         </p>
         <div className="pricingGrid">
           {plans.map((plan) => (
@@ -221,10 +221,10 @@ export default function Home() {
               <span className={`priceBadge ${plan.status === "Coming soon" ? "mutedBadge" : ""}`}>{plan.status}</span>
               <p className="priceLabel">{plan.name}</p>
               <h3>{plan.price}</h3>
-              <p className="pricePeriod">{plan.price === "\u20B90" ? "Free during beta" : plan.price === "Custom" ? "Usage-based team pricing" : "/month - coming soon"}</p>
+              <p className="pricePeriod">{plan.name === "Standard" ? "/month - Regular price ₹199/month" : plan.price === "\u20B90" ? "Free during beta" : plan.price === "Custom" ? "Usage-based team pricing" : "/month - coming soon"}</p>
               <p className="priceDesc">{plan.desc}</p>
               <ul>{plan.items.map((item) => <li key={item}>{item}</li>)}</ul>
-              {plan.price === "\u20B90" ? <a href="/dashboard" className="priceButton priceButtonDark">Start Free</a> : <span className={`priceButton ${plan.featured ? "priceButtonDark" : "priceButtonLight"} disabledPriceButton`}>Coming Soon</span>}
+              {plan.price === "\u20B90" ? <a href="/dashboard" className="priceButton priceButtonDark">Start Free</a> : <span className={`priceButton ${plan.featured ? "priceButtonDark" : "priceButtonLight"} disabledPriceButton`}>{plan.name === "Standard" ? "Upgrade coming soon" : "Coming Soon"}</span>}
             </article>
           ))}
         </div>

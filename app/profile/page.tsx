@@ -4,7 +4,8 @@ import Link from "next/link";
 import { AvatarImage } from "@/components/avatar-image";
 import { MailodiLogo } from "@/components/mailodi-logo";
 import { getInboxConnection } from "@/lib/inboxes";
-import { getCurrentMailodiUser, getPlanLabel, getSyncAllowance } from "@/lib/users";
+import { getUserEntitlements } from "@/lib/billing";
+import { getCurrentMailodiUser, getSyncAllowanceFromEntitlements } from "@/lib/users";
 
 export const metadata: Metadata = {
   title: "Profile",
@@ -28,9 +29,11 @@ function formatIndiaDate(value: string | null | undefined) {
 
 export default async function ProfilePage() {
   const user = await getCurrentMailodiUser();
-  const inboxConnection = user ? await getInboxConnection(user.id) : null;
-  const syncAllowance = user ? getSyncAllowance(user) : null;
-  const planLabel = syncAllowance ? getPlanLabel(syncAllowance.plan) : "Free";
+  const [inboxConnection, entitlements] = user
+    ? await Promise.all([getInboxConnection(user.id), getUserEntitlements(user.id)])
+    : [null, null];
+  const syncAllowance = entitlements ? getSyncAllowanceFromEntitlements(entitlements) : null;
+  const planLabel = entitlements?.planName ?? "Free";
   const fullName = [user?.first_name, user?.last_name].filter(Boolean).join(" ") || "No name yet";
 
   return (
@@ -65,7 +68,7 @@ export default async function ProfilePage() {
             <p className="dashboardEyebrow">Profile</p>
             <h1>Your MailOdi identity.</h1>
             <p>View your account identity, plan, Gmail connection, and beta usage summary.</p>
-            <span className="userSyncPill">{planLabel} plan - User #{user?.id}</span>
+            <span className="userSyncPill">{planLabel} plan - {entitlements?.source === "admin_override" ? "Admin override" : `User #${user?.id}`}</span>
           </div>
           <UserButton />
         </header>

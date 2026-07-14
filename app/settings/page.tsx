@@ -3,9 +3,11 @@ import { SignOutButton, UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 import { MailodiLogo } from "@/components/mailodi-logo";
 import { getInboxConnection } from "@/lib/inboxes";
-import { getCurrentMailodiUser, getPlanLabel, getSyncAllowance } from "@/lib/users";
+import { getUserEntitlements } from "@/lib/billing";
+import { getCurrentMailodiUser, getSyncAllowanceFromEntitlements } from "@/lib/users";
 import { defaultFocusCategories, focusCategoryLabels, getUserPreferences, prioritySensitivityLabels } from "@/lib/preferences";
 import { ConfirmSubmitButton } from "./confirm-submit-button";
+import { RazorpayStandardCheckoutButton } from "./razorpay-checkout-button";
 
 export const metadata: Metadata = {
   title: "Settings",
@@ -40,6 +42,22 @@ function getPreferencesNotice(state: string | undefined) {
   return null;
 }
 
+function getBillingNotice(state: string | undefined) {
+  if (state === "processing") {
+    return "Payment received in Razorpay Test Mode. MailOdi will show Standard after the verified webhook confirms the subscription.";
+  }
+
+  if (state === "cancel-scheduled") {
+    return "Cancellation scheduled. Standard stays active until the current billing period ends.";
+  }
+
+  if (state === "no-subscription") {
+    return "No active Razorpay subscription was found for this account.";
+  }
+
+  return null;
+}
+
 function getGmailNotice(state: string | undefined) {
   if (state === "disconnected") {
     return "Gmail disconnected. MailOdi removed stored Gmail tokens and paused background watch for this account.";
@@ -60,17 +78,18 @@ function statusLabel(status: string | undefined) {
 export default async function SettingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ preferences?: string; gmail?: string }>;
+  searchParams: Promise<{ preferences?: string; gmail?: string; billing?: string }>;
 }) {
   const params = await searchParams;
   const user = await getCurrentMailodiUser();
-  const [inboxConnection, preferences] = user
-    ? await Promise.all([getInboxConnection(user.id), getUserPreferences(user.id)])
-    : [null, null];
-  const syncAllowance = user ? getSyncAllowance(user) : null;
-  const planLabel = syncAllowance ? getPlanLabel(syncAllowance.plan) : "Free";
+  const [inboxConnection, preferences, entitlements] = user
+    ? await Promise.all([getInboxConnection(user.id), getUserPreferences(user.id), getUserEntitlements(user.id)])
+    : [null, null, null];
+  const syncAllowance = entitlements ? getSyncAllowanceFromEntitlements(entitlements) : null;
+  const planLabel = entitlements?.planName ?? "Free";
   const gmailNotice = getGmailNotice(params.gmail);
   const preferencesNotice = getPreferencesNotice(params.preferences);
+  const billingNotice = getBillingNotice(params.billing);
   const watchActive = inboxConnection?.gmail_watch_expires_at ? new Date(inboxConnection.gmail_watch_expires_at).getTime() > new Date().getTime() : false;
 
   return (
@@ -121,6 +140,7 @@ export default async function SettingsPage({
         </header>
 
         {gmailNotice ? <div className="dashboardNotice">{gmailNotice}</div> : null}
+        {billingNotice ? <div className="dashboardNotice">{billingNotice}</div> : null}
 
         <div className="settingsGrid">
           <section id="account" className="dashboardPanel settingsCard profileSettingsCard">
@@ -164,16 +184,37 @@ export default async function SettingsPage({
           </section>
 
           <section id="plan" className="dashboardPanel settingsCard">
-            <div className="panelHeader compact"><div><p className="dashboardEyebrow">Plan</p><h2>{planLabel}</h2></div><span className="settingsStatusPill active">Active</span></div>
+            <div className="panelHeader compact">
+              <div><p className="dashboardEyebrow">Plan</p><h2>{planLabel}</h2></div>
+              <span className="settingsStatusPill active">{entitlements?.source === "admin_override" ? "Admin override" : entitlements?.subscriptionStatus ?? "Free"}</span>
+            </div>
             <div className="usageMeter" aria-label="Daily sync usage">
               <div><span>Daily usage</span><strong>{syncAllowance?.dailySyncUsed ?? 0}/{syncAllowance?.dailySyncLimit ?? 20}</strong></div>
               <progress value={syncAllowance?.dailySyncUsed ?? 0} max={syncAllowance?.dailySyncLimit ?? 20} />
-              <small>{syncAllowance?.remainingSyncs ?? 20} analyzed emails remaining today. Free includes 100 AI credits/month.</small>
+              <small>{syncAllowance?.remainingSyncs ?? 20} processed emails remaining today. AI model credits are not active yet.</small>
             </div>
-            <div className="settingsActions">
-              <Link href="/pricing" className="connectButton">Change plan</Link>
-              <span className="connectButton subtle disabledSettingsAction">Paid upgrades coming soon</span>
+            <div className="settingsRows billingRows">
+              <div><span>Entitlement source</span><strong>{entitlements?.source === "admin_override" ? "Founder/admin entitlement" : entitlements?.source === "subscription" ? "Razorpay subscription" : "Free fallback"}</strong></div>
+              <div><span>Subscription status</span><strong>{entitlements?.subscriptionStatus ?? "none"}</strong></div>
+              <div><span>Current period ends</span><strong>{formatIndiaDate(entitlements?.currentPeriodEnd)}</strong></div>
+              <div><span>Grace period until</span><strong>{formatIndiaDate(entitlements?.gracePeriodUntil)}</strong></div>
+              <div><span>Cancel at period end</span><strong>{entitlements?.cancelAtPeriodEnd ? "Yes" : "No"}</strong></div>
             </div>
+            {entitlements?.source === "admin_override" ? (
+              <p className="settingsSuccess">Founder access is active. Razorpay checkout is disabled for this account.</p>
+            ) : entitlements?.upgradeCta ? (
+              <RazorpayStandardCheckoutButton />
+            ) : entitlements?.source === "subscription" ? (
+              <div className="settingsActions twoColumnActions">
+                <Link href="/pricing" className="connectButton subtle">View plans</Link>
+                <form action="/api/billing/cancel" method="post" className="settingsInlineForm">
+                  <ConfirmSubmitButton className="connectButton subtle settingsButtonReset dangerSettingsButton" confirmMessage="Cancel Standard at the end of the current billing period? You will keep access until the period ends.">Cancel at period end</ConfirmSubmitButton>
+                </form>
+              </div>
+            ) : (
+              <Link href="/pricing" className="connectButton">View plans</Link>
+            )}
+            <p className="settingsBodyText">Test Mode only. Frontend checkout success does not activate Standard; MailOdi waits for a verified Razorpay webhook.</p>
           </section>
 
           <section id="preferences" className="dashboardPanel settingsCard supportSettingsCard preferencesCard">

@@ -1,5 +1,6 @@
 ﻿import { currentUser } from "@clerk/nextjs/server";
 import { getSql } from "./db";
+import { getBillingUsageDate, recordUsage, type UserEntitlements } from "./billing";
 
 export type MailodiPlan = "free" | "standard" | "pro" | "business" | "basic";
 
@@ -29,12 +30,7 @@ export type SyncAllowance = {
 let usersTableReady: Promise<void> | null = null;
 
 function getUsageDate() {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Kolkata",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
+  return getBillingUsageDate();
 }
 
 async function setupUsersTable() {
@@ -94,6 +90,16 @@ export function getSyncAllowance(user: MailodiUser): SyncAllowance {
 }
 
 
+export function getSyncAllowanceFromEntitlements(entitlements: UserEntitlements): SyncAllowance {
+  return {
+    plan: entitlements.plan,
+    dailySyncLimit: entitlements.dailyEmailLimit,
+    dailySyncUsed: entitlements.usage.emailsProcessedToday,
+    remainingSyncs: entitlements.usageRemaining.emailsToday,
+    usageDate: getUsageDate(),
+  };
+}
+
 export function getPlanLabel(plan: MailodiPlan) {
   if (plan === "basic") {
     return "Free";
@@ -109,6 +115,8 @@ export async function recordSyncUsage(userId: number, count: number) {
   await ensureUsersTable();
   const sql = getSql();
   const usageDate = getUsageDate();
+
+  await recordUsage(userId, "emails_processed", count, "gmail_sync");
 
   await sql`
     UPDATE users

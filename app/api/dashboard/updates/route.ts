@@ -3,7 +3,8 @@ import { emptyCommitmentSummary, getCachedCommitmentSummary, normalizeCommitment
 import { countCachedResolvedGmailMessages, getCachedLatestGmailMessages, getCachedRecentGmailMessages, type GmailMessage } from "@/lib/gmail-messages";
 import { getCachedInboxConnection } from "@/lib/inboxes";
 import { enforceRateLimit, rateLimitResponse } from "@/lib/rate-limit";
-import { getCurrentMailodiUser, getPlanLabel, getSyncAllowance } from "@/lib/users";
+import { getUserEntitlements } from "@/lib/billing";
+import { getCurrentMailodiUser, getSyncAllowanceFromEntitlements } from "@/lib/users";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -67,7 +68,8 @@ export async function GET(request: Request) {
   const priorityInbox = priorityRead.value;
   const latestArrivals = latestRead.value;
   const digest = createDailyDigest(priorityInbox);
-  const syncAllowance = getSyncAllowance(user);
+  const entitlements = await getUserEntitlements(user.id);
+  const syncAllowance = getSyncAllowanceFromEntitlements(entitlements);
   const connection = connectionRead.value;
   const failedCards = [connectionRead, priorityRead, latestRead, resolvedRead, commitmentRead]
     .filter((read) => read.failed)
@@ -80,7 +82,9 @@ export async function GET(request: Request) {
     failedCards,
     usage: {
       plan: syncAllowance.plan,
-      planLabel: getPlanLabel(syncAllowance.plan),
+      planLabel: entitlements.planName,
+      entitlementSource: entitlements.source,
+      upgradeCta: entitlements.upgradeCta,
       dailySyncLimit: syncAllowance.dailySyncLimit,
       dailySyncUsed: syncAllowance.dailySyncUsed,
       priorityActions: priorityInbox.filter((message) => (message.priority_score ?? 0) >= 55).length,

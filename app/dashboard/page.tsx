@@ -8,7 +8,8 @@ import { emptyCommitmentSummary, getCachedCommitmentSummary, normalizeCommitment
 import { createDailyDigest } from "@/lib/digest";
 import { countCachedResolvedGmailMessages, getCachedLatestGmailMessages, getCachedRecentGmailMessages, type GmailMessage } from "@/lib/gmail-messages";
 import { getCachedInboxConnection } from "@/lib/inboxes";
-import { getCurrentMailodiUser, getPlanLabel, getSyncAllowance } from "@/lib/users";
+import { getUserEntitlements } from "@/lib/billing";
+import { getCurrentMailodiUser, getSyncAllowanceFromEntitlements } from "@/lib/users";
 
 type SearchParams = Promise<{
   gmail?: string;
@@ -327,13 +328,14 @@ export default async function DashboardPage({
   const user = await getCurrentMailodiUser();
   const showResolved = params.view === "resolved";
   const messageVisibility = showResolved ? "resolved" : "active";
-  const [inboxConnectionRead, syncedMessagesRead, latestMessagesRead, resolvedCountRead, commitmentSummaryRead] = user
+  const [inboxConnectionRead, syncedMessagesRead, latestMessagesRead, resolvedCountRead, commitmentSummaryRead, entitlementsRead] = user
     ? await Promise.all([
         readDashboardValue("Gmail connection", () => getCachedInboxConnection(user.id), null),
         readDashboardValue("Priority inbox", () => getCachedRecentGmailMessages(user.id, 10, messageVisibility), [] as GmailMessage[]),
         readDashboardValue("Latest arrivals", () => getCachedLatestGmailMessages(user.id, 30, messageVisibility), [] as GmailMessage[]),
         readDashboardValue("Removed email count", () => countCachedResolvedGmailMessages(user.id), 0),
         readDashboardValue("Commitments", () => getCachedCommitmentSummary(user.id), emptyCommitmentSummary),
+        readDashboardValue("Entitlements", () => getUserEntitlements(user.id), null),
       ])
     : [
         { value: null, failed: false, label: "Gmail connection" },
@@ -341,8 +343,9 @@ export default async function DashboardPage({
         { value: [] as GmailMessage[], failed: false, label: "Latest arrivals" },
         { value: 0, failed: false, label: "Removed email count" },
         { value: emptyCommitmentSummary, failed: false, label: "Commitments" },
+        { value: null, failed: false, label: "Entitlements" },
       ];
-  const dashboardReadErrors = [inboxConnectionRead, syncedMessagesRead, latestMessagesRead, resolvedCountRead, commitmentSummaryRead]
+  const dashboardReadErrors = [inboxConnectionRead, syncedMessagesRead, latestMessagesRead, resolvedCountRead, commitmentSummaryRead, entitlementsRead]
     .filter((read) => read.failed)
     .map((read) => read.label);
   const inboxConnection = inboxConnectionRead.value;
@@ -353,8 +356,9 @@ export default async function DashboardPage({
   const commitmentSummary = normalizeCommitmentSummary(commitmentSummaryRead.value);
   const dailyDigest = createDailyDigest(syncedMessages);
   const dashboardLastUpdated = getDashboardLastUpdated([...syncedMessages, ...latestMessages]);
-  const syncAllowance = user ? getSyncAllowance(user) : null;
-  const planLabel = syncAllowance ? getPlanLabel(syncAllowance.plan) : "Free";
+  const entitlements = entitlementsRead.value;
+  const syncAllowance = entitlements ? getSyncAllowanceFromEntitlements(entitlements) : null;
+  const planLabel = entitlements?.planName ?? "Free";
   const firstName = user?.first_name ?? "Founder";
   const gmailNotice = getGmailNotice(params.gmail, params.count ?? params.reason, params.new);
   const stateNotice = getMessageStateNotice(params.state);
@@ -432,11 +436,11 @@ export default async function DashboardPage({
             <p className="dashboardEyebrow">MailOdi Command Center</p>
             <h1>Good evening, {firstName}.</h1>
             <p>{headlineCopy}</p>
-            <span className="userSyncPill">{planLabel} plan - User #{user?.id}</span>
+            <span className="userSyncPill">{planLabel} plan - {entitlements?.source === "admin_override" ? "Admin override" : `User #${user?.id}`}</span>
             <a className="mobileGmailAction" href={gmailPrimaryAction.href}>{gmailPrimaryAction.label}</a>
             <div className="planSnapshot">
               <strong>{planLabel} plan</strong>
-              <span>{syncAllowance ? `${syncAllowance.dailySyncLimit} emails/day - 100 AI credits/month` : "20 emails/day - 100 AI credits/month"}</span>
+              <span>{syncAllowance ? `${syncAllowance.dailySyncLimit} emails/day - deterministic v0 included` : "20 emails/day - deterministic v0 included"}</span>
             </div>
           </div>
           <UserButton />

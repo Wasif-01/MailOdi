@@ -9,7 +9,8 @@ import {
 } from "./inboxes";
 import { scoreEmailPriority } from "./priority";
 import { assessSenderTrust } from "./sender-trust";
-import { getSyncAllowance, recordSyncUsage, type MailodiUser } from "./users";
+import { getUserEntitlements } from "./billing";
+import { recordSyncUsage, type MailodiUser } from "./users";
 
 type GmailListResponse = {
   messages?: Array<{ id: string; threadId: string }>;
@@ -372,9 +373,9 @@ export async function syncGmailConnection({
   user: MailodiUser;
   connection: InboxConnection;
 }) {
-  const allowance = getSyncAllowance(user);
+  const entitlements = await getUserEntitlements(user.id);
 
-  if (allowance.remainingSyncs <= 0) {
+  if (entitlements.usageRemaining.emailsToday <= 0) {
     return {
       checkedCount: 0,
       savedCount: 0,
@@ -386,7 +387,7 @@ export async function syncGmailConnection({
   const accessToken = await getUsableAccessToken(connection);
   const syncStartedAt = new Date();
   const cursorDate = connection.last_sync_at ? new Date(connection.last_sync_at) : new Date(connection.created_at);
-  const maxMessages = Math.min(20, allowance.remainingSyncs);
+  const maxMessages = Math.min(20, entitlements.usageRemaining.emailsToday);
   let nextHistoryId: string | undefined;
   let gmailMessages: GmailMessageResponse[];
 
