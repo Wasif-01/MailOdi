@@ -220,7 +220,6 @@ export async function createStandardRazorpaySubscription({ userId, customerId }:
     method: "POST",
     body: JSON.stringify({
       plan_id: getStandardPlanId(),
-      customer_id: customerId,
       total_count: 120,
       quantity: 1,
       customer_notify: true,

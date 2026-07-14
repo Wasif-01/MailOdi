@@ -12,6 +12,7 @@ type RazorpayCheckoutResponse = {
     description: string;
     testMode: true;
   };
+  error?: string;
   message?: string;
   reason?: string;
 };
@@ -66,10 +67,13 @@ export function RazorpayStandardCheckoutButton() {
 
     try {
       const response = await fetch("/api/billing/standard/checkout", { method: "POST" });
-      const data = (await response.json()) as RazorpayCheckoutResponse;
+      const contentType = response.headers.get("content-type") ?? "";
+      const data = contentType.includes("application/json")
+        ? ((await response.json().catch(() => null)) as RazorpayCheckoutResponse | null)
+        : null;
 
-      if (!response.ok || !data.ok || !data.checkout) {
-        throw new Error(data.message ?? "Could not start checkout.");
+      if (!response.ok || !data?.ok || !data.checkout) {
+        throw new Error(data?.error ?? data?.message ?? `Could not start checkout. Server returned ${response.status}.`);
       }
 
       await loadRazorpayCheckout();
