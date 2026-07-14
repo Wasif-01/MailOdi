@@ -69,6 +69,28 @@ export type UserEntitlements = {
   };
 };
 
+export function formatBillingDisplayDate(value: string | null | undefined) {
+  if (!value) return null;
+
+  return new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(new Date(value));
+}
+
+export function getPlanDisplayLabel(entitlements: UserEntitlements | null | undefined) {
+  if (!entitlements) return "Free";
+
+  if (entitlements.plan === "standard" && entitlements.source === "subscription" && entitlements.cancelAtPeriodEnd) {
+    const activeUntil = formatBillingDisplayDate(entitlements.currentPeriodEnd);
+    return activeUntil ? `Standard (Active until ${activeUntil})` : "Standard (Active until period end)";
+  }
+
+  return entitlements.planName;
+}
+
 export const FALLBACK_PLANS: Record<BillingPlanCode, BillingPlan> = {
   free: {
     code: "free",
@@ -149,7 +171,14 @@ function isActiveAdminEntitlement(row: AdminEntitlementRow | null | undefined, n
 
 export function isSubscriptionEntitling(row: SubscriptionRow | null | undefined, now = new Date()): row is SubscriptionRow {
   if (!row) return false;
-  if (row.status === "active" || row.status === "trialing") return true;
+  if (row.status === "active" || row.status === "trialing") {
+    if (row.cancel_at_period_end) {
+      const currentPeriodEnd = row.current_period_end ? new Date(row.current_period_end) : null;
+      return Boolean(currentPeriodEnd && currentPeriodEnd.getTime() > now.getTime());
+    }
+
+    return true;
+  }
   if (row.status === "grace_period") {
     const graceUntil = row.grace_period_until ? new Date(row.grace_period_until) : null;
     return Boolean(graceUntil && graceUntil.getTime() > now.getTime());

@@ -1,5 +1,5 @@
 ﻿import { describe, expect, it } from "vitest";
-import { FALLBACK_PLANS, isSubscriptionEntitling, resolveUserEntitlements, type UsageSnapshot } from "@/lib/billing";
+import { FALLBACK_PLANS, getPlanDisplayLabel, isSubscriptionEntitling, resolveUserEntitlements, type UsageSnapshot } from "@/lib/billing";
 
 const emptyUsage: UsageSnapshot = {
   emailsProcessedToday: 0,
@@ -72,6 +72,42 @@ describe("billing entitlements", () => {
 
     expect(entitlements.plan).toBe("standard");
     expect(entitlements.subscriptionStatus).toBe("grace_period");
+  });
+
+  it("keeps cancelled-at-period-end subscription active until current period end", () => {
+    const entitlements = resolveUserEntitlements({
+      subscription: {
+        plan_code: "standard",
+        status: "active",
+        current_period_end: "2026-08-01T00:00:00.000Z",
+        grace_period_until: null,
+        cancel_at_period_end: true,
+      },
+      usage: emptyUsage,
+      now,
+    });
+
+    expect(entitlements.plan).toBe("standard");
+    expect(entitlements.cancelAtPeriodEnd).toBe(true);
+    expect(getPlanDisplayLabel(entitlements)).toContain("Standard (Active until");
+  });
+
+  it("falls back to Free after cancelled-at-period-end subscription period passes", () => {
+    const entitlements = resolveUserEntitlements({
+      subscription: {
+        plan_code: "standard",
+        status: "active",
+        current_period_end: "2026-07-01T00:00:00.000Z",
+        grace_period_until: null,
+        cancel_at_period_end: true,
+      },
+      usage: emptyUsage,
+      now,
+    });
+
+    expect(entitlements.plan).toBe("free");
+    expect(entitlements.source).toBe("free");
+    expect(entitlements.subscriptionStatus).toBe("active");
   });
 
   it("founder receives Standard through override shape", () => {

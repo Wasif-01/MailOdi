@@ -3,7 +3,7 @@ import { SignOutButton, UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 import { MailodiLogo } from "@/components/mailodi-logo";
 import { getInboxConnection } from "@/lib/inboxes";
-import { getUserEntitlements } from "@/lib/billing";
+import { getPlanDisplayLabel, getUserEntitlements } from "@/lib/billing";
 import { getCurrentMailodiUser, getSyncAllowanceFromEntitlements } from "@/lib/users";
 import { defaultFocusCategories, focusCategoryLabels, getUserPreferences, prioritySensitivityLabels } from "@/lib/preferences";
 import { ConfirmSubmitButton } from "./confirm-submit-button";
@@ -86,7 +86,7 @@ export default async function SettingsPage({
     ? await Promise.all([getInboxConnection(user.id), getUserPreferences(user.id), getUserEntitlements(user.id)])
     : [null, null, null];
   const syncAllowance = entitlements ? getSyncAllowanceFromEntitlements(entitlements) : null;
-  const planLabel = entitlements?.planName ?? "Free";
+  const planLabel = getPlanDisplayLabel(entitlements);
   const gmailNotice = getGmailNotice(params.gmail);
   const preferencesNotice = getPreferencesNotice(params.preferences);
   const billingNotice = getBillingNotice(params.billing);

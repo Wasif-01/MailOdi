@@ -3298,6 +3298,12 @@ h1,
   font-weight: 800;
 }
 
+.pricingCurrentPlanStack {
+  margin-top: auto;
+  display: grid;
+  gap: 8px;
+}
+
 .planSnapshot {
   display: inline-flex;
   flex-wrap: wrap;

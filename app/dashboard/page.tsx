@@ -8,7 +8,7 @@ import { emptyCommitmentSummary, getCachedCommitmentSummary, normalizeCommitment
 import { createDailyDigest } from "@/lib/digest";
 import { countCachedResolvedGmailMessages, getCachedLatestGmailMessages, getCachedRecentGmailMessages, type GmailMessage } from "@/lib/gmail-messages";
 import { getCachedInboxConnection } from "@/lib/inboxes";
-import { getUserEntitlements } from "@/lib/billing";
+import { getPlanDisplayLabel, getUserEntitlements } from "@/lib/billing";
 import { getCurrentMailodiUser, getSyncAllowanceFromEntitlements } from "@/lib/users";
 
 type SearchParams = Promise<{
@@ -358,7 +358,7 @@ export default async function DashboardPage({
   const dashboardLastUpdated = getDashboardLastUpdated([...syncedMessages, ...latestMessages]);
   const entitlements = entitlementsRead.value;
   const syncAllowance = entitlements ? getSyncAllowanceFromEntitlements(entitlements) : null;
-  const planLabel = entitlements?.planName ?? "Free";
+  const planLabel = getPlanDisplayLabel(entitlements);
   const firstName = user?.first_name ?? "Founder";
   const gmailNotice = getGmailNotice(params.gmail, params.count ?? params.reason, params.new);
   const stateNotice = getMessageStateNotice(params.state);

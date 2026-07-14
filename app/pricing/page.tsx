@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MailodiLogo } from "@/components/mailodi-logo";
-import { getUserEntitlements } from "@/lib/billing";
+import { getPlanDisplayLabel, getUserEntitlements } from "@/lib/billing";
 import { getCurrentMailodiUser } from "@/lib/users";
 import { RazorpayStandardCheckoutButton } from "@/app/settings/razorpay-checkout-button";
 
@@ -50,14 +50,18 @@ function PlanAction({
   planName,
   isActive,
   userState,
+  currentPlanLabel,
+  cancelAtPeriodEnd,
 }: {
   planName: string;
   isActive?: boolean;
   userState: PricingUserState;
+  currentPlanLabel: string;
+  cancelAtPeriodEnd: boolean;
 }) {
   if (planName === "Free") {
     return userState === "free" ? (
-      <span className="priceButton priceButtonLight currentPlanButton">Current plan</span>
+      <span className="priceButton priceButtonLight currentPlanButton">{currentPlanLabel}</span>
     ) : (
       <Link href="/dashboard" className="priceButton priceButtonDark">Start Free</Link>
     );
@@ -65,7 +69,12 @@ function PlanAction({
 
   if (planName === "Standard") {
     if (userState === "standard" || userState === "admin_override") {
-      return <span className="priceButton priceButtonLight currentPlanButton">Current plan</span>;
+      return (
+        <div className="pricingCurrentPlanStack">
+          <span className="priceButton priceButtonLight currentPlanButton">{currentPlanLabel}</span>
+          {cancelAtPeriodEnd ? <span className="priceButton priceButtonDark disabledPriceButton">Reactivate Subscription</span> : null}
+        </div>
+      );
     }
 
     if (userState === "signed_out") {
@@ -88,6 +97,8 @@ function pricePeriod(plan: (typeof plans)[number]) {
 export default async function PricingPage() {
   const user = await getCurrentMailodiUser();
   const entitlements = user ? await getUserEntitlements(user.id) : null;
+  const currentPlanLabel = getPlanDisplayLabel(entitlements);
+  const cancelAtPeriodEnd = Boolean(entitlements?.cancelAtPeriodEnd);
   const userState: PricingUserState = !user
     ? "signed_out"
     : entitlements?.source === "admin_override"
@@ -116,7 +127,7 @@ export default async function PricingPage() {
             <p className="pricePeriod">{pricePeriod(plan)}</p>
             <p className="priceDesc">{plan.detail}</p>
             <ul>{plan.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
-            <PlanAction planName={plan.name} isActive={plan.active} userState={userState} />
+            <PlanAction planName={plan.name} isActive={plan.active} userState={userState} currentPlanLabel={currentPlanLabel} cancelAtPeriodEnd={cancelAtPeriodEnd} />
           </article>
         ))}
       </section>

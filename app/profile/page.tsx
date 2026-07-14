@@ -4,7 +4,7 @@ import Link from "next/link";
 import { AvatarImage } from "@/components/avatar-image";
 import { MailodiLogo } from "@/components/mailodi-logo";
 import { getInboxConnection } from "@/lib/inboxes";
-import { getUserEntitlements } from "@/lib/billing";
+import { getPlanDisplayLabel, getUserEntitlements } from "@/lib/billing";
 import { getCurrentMailodiUser, getSyncAllowanceFromEntitlements } from "@/lib/users";
 
 export const metadata: Metadata = {
@@ -33,7 +33,7 @@ export default async function ProfilePage() {
     ? await Promise.all([getInboxConnection(user.id), getUserEntitlements(user.id)])
     : [null, null];
   const syncAllowance = entitlements ? getSyncAllowanceFromEntitlements(entitlements) : null;
-  const planLabel = entitlements?.planName ?? "Free";
+  const planLabel = getPlanDisplayLabel(entitlements);
   const fullName = [user?.first_name, user?.last_name].filter(Boolean).join(" ") || "No name yet";
 
   return (
