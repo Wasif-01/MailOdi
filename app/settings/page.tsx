@@ -200,6 +200,11 @@ export default async function SettingsPage({
               <div><span>Grace period until</span><strong>{formatIndiaDate(entitlements?.gracePeriodUntil)}</strong></div>
               <div><span>Cancel at period end</span><strong>{entitlements?.cancelAtPeriodEnd ? "Yes" : "No"}</strong></div>
             </div>
+            {entitlements?.subscriptionStatus === "grace_period" ? (
+              <p className="settingsWarning">Payment needs attention. Standard remains active during the grace period until {formatIndiaDate(entitlements.gracePeriodUntil)}.</p>
+            ) : entitlements?.subscriptionStatus === "past_due" ? (
+              <p className="settingsWarning">Payment is past due. Please update billing to keep Standard active.</p>
+            ) : null}
             {entitlements?.source === "admin_override" ? (
               <p className="settingsSuccess">Founder access is active. Razorpay checkout is disabled for this account.</p>
             ) : entitlements?.upgradeCta ? (

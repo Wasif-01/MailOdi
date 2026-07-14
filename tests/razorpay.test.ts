@@ -96,6 +96,13 @@ describe("Razorpay Test Mode billing", () => {
     expect(isSubscriptionEntitling({ plan_code: "standard", status: "grace_period", current_period_end: null, grace_period_until: patch?.gracePeriodUntil?.toISOString() ?? null }, now)).toBe(true);
   });
 
+  it("maps pending subscription state to a grace period", () => {
+    const patch = mapRazorpayEventToSubscriptionPatch(subscriptionPayload("subscription.pending"), now);
+
+    expect(patch?.status).toBe("grace_period");
+    expect(patch?.gracePeriodUntil?.getTime()).toBe(now.getTime() + 3 * 24 * 60 * 60 * 1000);
+  });
+
   it("keeps Standard after cancellation until current period end", () => {
     const patch = mapRazorpayEventToSubscriptionPatch(subscriptionPayload("subscription.cancelled"), now);
 

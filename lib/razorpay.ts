@@ -166,7 +166,7 @@ export function mapRazorpayEventToSubscriptionPatch(payload: RazorpayWebhookPayl
     return { providerSubscriptionId, providerCustomerId, userId, status: "active", currentPeriodStart, currentPeriodEnd, gracePeriodUntil: null, cancelAtPeriodEnd: false };
   }
 
-  if (event === "payment.failed" || event === "subscription.halted" || event === "subscription.paused") {
+  if (event === "payment.failed" || event === "subscription.pending" || event === "subscription.halted" || event === "subscription.paused") {
     return { providerSubscriptionId, providerCustomerId, userId, status: "grace_period", currentPeriodStart, currentPeriodEnd, gracePeriodUntil: new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000), cancelAtPeriodEnd: false };
   }
 
