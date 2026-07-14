@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MailodiLogo } from "@/components/mailodi-logo";
+import { getUserEntitlements } from "@/lib/billing";
+import { getCurrentMailodiUser } from "@/lib/users";
+import { RazorpayStandardCheckoutButton } from "@/app/settings/razorpay-checkout-button";
 
 export const metadata: Metadata = {
   title: "Pricing",
@@ -10,24 +13,24 @@ export const metadata: Metadata = {
 const plans = [
   {
     name: "Free",
-    price: "\u20B90",
+    price: "₹0",
     detail: "Perfect for students, casual users, and anyone testing MailOdi with one Gmail account.",
     features: ["1 Gmail connection", "20 processed emails/day", "Deterministic Priority v0", "Commitment Intelligence v1", "Reply Draft v0", "Sender trust and scam checks"],
     status: "Available now",
-    action: "Start Free",
     active: true,
   },
   {
     name: "Standard",
-    price: "\u20B9149",
+    price: "₹149",
     detail: "For users who need more daily email capacity and the first paid MailOdi intelligence tier as it rolls out.",
     features: ["50 processed emails/day", "Everything in Free", "AI Priority v1 when implemented", "AI Reply v1 when implemented", "Higher usage and reply limits"],
     status: "Founding Member Price",
     highlighted: true,
+    active: true,
   },
   {
     name: "Pro",
-    price: "\u20B9799",
+    price: "₹799",
     detail: "For founders, consultants, recruiters, and salespeople who live inside email.",
     features: ["Higher processed email limits", "Relationship tracking", "Meeting extraction", "Advanced drafting", "Opportunity alerts"],
     status: "Coming soon",
@@ -41,7 +44,58 @@ const plans = [
   },
 ];
 
-export default function PricingPage() {
+type PricingUserState = "signed_out" | "free" | "standard" | "admin_override";
+
+function PlanAction({
+  planName,
+  isActive,
+  userState,
+}: {
+  planName: string;
+  isActive?: boolean;
+  userState: PricingUserState;
+}) {
+  if (planName === "Free") {
+    return userState === "free" ? (
+      <span className="priceButton priceButtonLight currentPlanButton">Current plan</span>
+    ) : (
+      <Link href="/dashboard" className="priceButton priceButtonDark">Start Free</Link>
+    );
+  }
+
+  if (planName === "Standard") {
+    if (userState === "standard" || userState === "admin_override") {
+      return <span className="priceButton priceButtonLight currentPlanButton">Current plan</span>;
+    }
+
+    if (userState === "signed_out") {
+      return <Link href="/sign-in" className="priceButton priceButtonDark">Sign in to choose Standard</Link>;
+    }
+
+    return <RazorpayStandardCheckoutButton />;
+  }
+
+  return <span className={`priceButton ${isActive ? "priceButtonDark" : "priceButtonLight"} disabledPriceButton`}>Coming Soon</span>;
+}
+
+function pricePeriod(plan: (typeof plans)[number]) {
+  if (plan.name === "Standard") return "/month - Founding Member Price. Regular price ₹199/month";
+  if (plan.price === "₹0") return "Free during beta";
+  if (plan.price === "Custom") return "Usage-based team pricing";
+  return "/month - coming soon";
+}
+
+export default async function PricingPage() {
+  const user = await getCurrentMailodiUser();
+  const entitlements = user ? await getUserEntitlements(user.id) : null;
+  const userState: PricingUserState = !user
+    ? "signed_out"
+    : entitlements?.source === "admin_override"
+      ? "admin_override"
+      : entitlements?.plan === "standard"
+        ? "standard"
+        : "free";
+
   return (
     <main className="policyPage">
       <nav className="policyNav">
@@ -56,20 +110,20 @@ export default function PricingPage() {
       <section className="policyPricingGrid">
         {plans.map((plan) => (
           <article className={`priceCard ${plan.highlighted ? "featuredPrice" : ""}`} key={plan.name}>
-            {plan.highlighted ? <span className="priceBadge">Best next step</span> : <span className="priceBadge mutedBadge">{plan.status}</span>}
+            {plan.highlighted ? <span className="priceBadge">Founding Member Price</span> : <span className="priceBadge mutedBadge">{plan.status}</span>}
             <p className="priceLabel">{plan.name}</p>
             <h3>{plan.price}</h3>
-            <p className="pricePeriod">{plan.name === "Standard" ? "/month - Founding Member Price. Regular price ₹199/month" : plan.price === "\u20B90" ? "Free during beta" : plan.price === "Custom" ? "Usage-based team pricing" : "/month - coming soon"}</p>
+            <p className="pricePeriod">{pricePeriod(plan)}</p>
             <p className="priceDesc">{plan.detail}</p>
             <ul>{plan.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
-            {plan.active ? <Link href="/dashboard" className="priceButton priceButtonDark">Start Free</Link> : <span className={`priceButton ${plan.highlighted ? "priceButtonDark" : "priceButtonLight"} disabledPriceButton`}>{plan.name === "Standard" ? "Upgrade coming soon" : "Coming Soon"}</span>}
+            <PlanAction planName={plan.name} isActive={plan.active} userState={userState} />
           </article>
         ))}
       </section>
       <section className="policySection">
         <h2>Billing notes</h2>
-        <p>Standard is active in the entitlement system. Razorpay Checkout runs in Test Mode first, and Standard access activates only after a verified webhook confirms the subscription.</p>
-        <p>No payment is collected through MailOdi until the payment gateway is approved and checkout is enabled.</p>
+        <p>Razorpay Checkout runs in Test Mode first. Standard access activates only after a verified Razorpay webhook confirms the subscription.</p>
+        <p>Frontend checkout success alone does not change access. Pro and Business remain Coming Soon.</p>
       </section>
     </main>
   );

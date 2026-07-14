@@ -3273,6 +3273,31 @@ h1,
   pointer-events: none;
 }
 
+.priceCard .billingCheckoutBox {
+  margin-top: auto;
+  display: grid;
+  gap: 8px;
+}
+
+.priceCard .billingCheckoutBox .connectButton {
+  width: 100%;
+  justify-content: center;
+}
+
+.priceCard .billingCheckoutBox small {
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.currentPlanButton {
+  cursor: default;
+  pointer-events: none;
+  border-color: #86efac;
+  background: #ecfdf5;
+  color: #047857;
+  font-weight: 800;
+}
+
 .planSnapshot {
   display: inline-flex;
   flex-wrap: wrap;

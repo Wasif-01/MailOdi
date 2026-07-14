@@ -159,7 +159,7 @@ export default function Home() {
         <div className="statItem"><strong>2.5<span>hr</span></strong><p>saved per day on average</p></div>
         <div className="statItem"><strong>0<span>%</span></strong><p>missed follow-ups reported</p></div>
         <div className="statItem"><strong>&#8377;0<span>/mo</span></strong><p>free plan available now</p></div>
-        <div className="statItem"><strong>100<span>AI</span></strong><p>monthly credits on Free</p></div>
+        <div className="statItem"><strong>20<span>/day</span></strong><p>processed emails on Free</p></div>
       </section>
 
       <section id="how" className="section splitSection">
@@ -213,7 +213,7 @@ export default function Home() {
         <p className="sectionEyebrow">Pricing</p>
         <h2 className="sectionHeading">Start free. Upgrade when MailOdi saves real time.</h2>
         <p className="sectionText">
-          Free and Standard are the first MailOdi plans. Standard launches at the founding member price before the regular ₹199/month price.
+          Free and Standard are the first MailOdi plans. Standard launches at the founding member price before the regular Rs. 199/month price.
         </p>
         <div className="pricingGrid">
           {plans.map((plan) => (
@@ -221,10 +221,10 @@ export default function Home() {
               <span className={`priceBadge ${plan.status === "Coming soon" ? "mutedBadge" : ""}`}>{plan.status}</span>
               <p className="priceLabel">{plan.name}</p>
               <h3>{plan.price}</h3>
-              <p className="pricePeriod">{plan.name === "Standard" ? "/month - Regular price ₹199/month" : plan.price === "\u20B90" ? "Free during beta" : plan.price === "Custom" ? "Usage-based team pricing" : "/month - coming soon"}</p>
+              <p className="pricePeriod">{plan.name === "Standard" ? "/month - Founding Member Price. Regular price Rs. 199/month" : plan.price === "\u20B90" ? "Free during beta" : plan.price === "Custom" ? "Usage-based team pricing" : "/month - coming soon"}</p>
               <p className="priceDesc">{plan.desc}</p>
               <ul>{plan.items.map((item) => <li key={item}>{item}</li>)}</ul>
-              {plan.price === "\u20B90" ? <a href="/dashboard" className="priceButton priceButtonDark">Start Free</a> : <span className={`priceButton ${plan.featured ? "priceButtonDark" : "priceButtonLight"} disabledPriceButton`}>{plan.name === "Standard" ? "Upgrade coming soon" : "Coming Soon"}</span>}
+              {plan.price === "\u20B90" ? <a href="/dashboard" className="priceButton priceButtonDark">Start Free</a> : plan.name === "Standard" ? <a href="/pricing" className="priceButton priceButtonDark">Choose Standard</a> : <span className={`priceButton ${plan.featured ? "priceButtonDark" : "priceButtonLight"} disabledPriceButton`}>Coming Soon</span>}
             </article>
           ))}
         </div>
