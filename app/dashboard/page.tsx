@@ -10,6 +10,7 @@ import { countCachedResolvedGmailMessages, getCachedLatestGmailMessages, getCach
 import { getCachedInboxConnection } from "@/lib/inboxes";
 import { getPlanDisplayLabel, getUserEntitlements } from "@/lib/billing";
 import { getCurrentMailodiUser, getSyncAllowanceFromEntitlements } from "@/lib/users";
+import { shouldShowDashboardOnboarding } from "@/lib/dashboard-onboarding";
 
 type SearchParams = Promise<{
   gmail?: string;
@@ -370,6 +371,10 @@ export default async function DashboardPage({
   const headlinePriorityCount = priorityActionCount;
   const hasSyncedMessages = syncedMessages.length > 0;
   const hasInboxHistory = hasSyncedMessages || resolvedCount > 0;
+  const showOnboarding = shouldShowDashboardOnboarding({
+    inboxConnection,
+    connectionReadFailed: inboxConnectionRead.failed,
+  });
   const watchActive = inboxConnection?.gmail_watch_expires_at ? new Date(inboxConnection.gmail_watch_expires_at).getTime() > new Date().getTime() : false;
   const gmailNeedsReconnect = gmailStatus === "needs_reconnect";
   const watchText = watchActive
@@ -453,7 +458,7 @@ export default async function DashboardPage({
           </div>
         ) : null}
 
-        {!hasInboxHistory ? (
+        {showOnboarding ? (
           <section className="onboardingPanel" aria-label="MailOdi onboarding checklist">
             <div className="onboardingIntro">
               <p className="dashboardEyebrow">Onboarding v0</p>
@@ -726,7 +731,6 @@ export default async function DashboardPage({
     </main>
   );
 }
-
 
 
 

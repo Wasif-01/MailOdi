@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { updateGmailMessageState, type GmailMessageStateAction } from "@/lib/gmail-messages";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { getCurrentMailodiUser } from "@/lib/users";
+import { getMessageStateRedirect } from "@/lib/message-state-redirect";
 
 function normalizeAction(value: FormDataEntryValue | null): GmailMessageStateAction {
   if (value === "resolved" || value === "active") {
@@ -9,14 +10,6 @@ function normalizeAction(value: FormDataEntryValue | null): GmailMessageStateAct
   }
 
   return "reviewed";
-}
-
-function appendStateParam(path: string, state: GmailMessageStateAction) {
-  const [basePath, fragment] = path.split("#");
-  const separator = basePath.includes("?") ? "&" : "?";
-  const nextPath = `${basePath}${separator}state=${state}`;
-
-  return fragment ? `${nextPath}#${fragment}` : nextPath;
 }
 
 function normalizeRedirect(value: FormDataEntryValue | null) {
@@ -65,5 +58,5 @@ export async function POST(
     return NextResponse.redirect(new URL("/dashboard?state=missing#priorities", request.url));
   }
 
-  return NextResponse.redirect(new URL(appendStateParam(redirectTo, action), request.url));
+  return NextResponse.redirect(new URL(getMessageStateRedirect({ redirectTo, state: action, messageId }), request.url));
 }
