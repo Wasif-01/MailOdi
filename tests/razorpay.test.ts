@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { FALLBACK_PLANS, isSubscriptionEntitling, resolveUserEntitlements, type UsageSnapshot } from "@/lib/billing";
-import { getBillingEventInsertStatus, mapRazorpayEventToSubscriptionPatch, verifyRazorpayWebhookSignature } from "@/lib/razorpay";
+import { buildRazorpayCustomerRequest, getBillingEventInsertStatus, mapRazorpayEventToSubscriptionPatch, verifyRazorpayWebhookSignature } from "@/lib/razorpay";
 
 const emptyUsage: UsageSnapshot = {
   emailsProcessedToday: 0,
@@ -159,5 +159,11 @@ describe("Razorpay Test Mode billing", () => {
     expect(entitlements.plan).toBe("free");
     expect(entitlements.source).toBe("free");
     expect(entitlements.subscriptionStatus).toBe("created");
+  });
+
+  it("documents idempotent customer creation for an existing merchant customer", () => {
+    const customerRequest = buildRazorpayCustomerRequest({ userId: 567, email: "founder@example.com", name: "Founder" });
+    expect(customerRequest.fail_existing).toBe(0);
+    expect(customerRequest.notes.mailodi_user_id).toBe("567");
   });
 });

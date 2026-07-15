@@ -279,6 +279,7 @@ export default async function SettingsPage({
               <Link href="/terms" className="connectButton subtle">Terms</Link>
               <a className="connectButton subtle" href="/api/privacy/export">Export my data</a>
               <form action="/api/privacy/delete" method="post" className="settingsInlineForm" aria-describedby="delete-account-warning">
+                <input type="hidden" name="confirmation" value="DELETE" />
                 <ConfirmSubmitButton className="connectButton subtle settingsButtonReset dangerSettingsButton" confirmMessage="Delete MailOdi-held messages, commitments, preferences, Gmail tokens, and your MailOdi user row? This cannot be undone.">Delete MailOdi data</ConfirmSubmitButton>
               </form>
             </div>

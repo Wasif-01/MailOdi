@@ -1,7 +1,6 @@
 import { deleteUserData } from "@/lib/privacy";
 import { enforceRateLimit, rateLimitResponse } from "@/lib/rate-limit";
 import { getCurrentMailodiUser } from "@/lib/users";
-import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 
@@ -9,7 +8,12 @@ export async function POST(request: Request) {
   const user = await getCurrentMailodiUser();
 
   if (!user) {
-    return NextResponse.redirect(new URL("/sign-in", request.url));
+    return Response.json({ ok: false, reason: "not-authenticated" }, { status: 401 });
+  }
+
+  const formData = await request.formData().catch(() => null);
+  if (formData?.get("confirmation") !== "DELETE") {
+    return Response.json({ ok: false, reason: "confirmation-required" }, { status: 400 });
   }
 
   const rateLimit = await enforceRateLimit({
@@ -24,7 +28,7 @@ export async function POST(request: Request) {
     return rateLimitResponse(rateLimit, "Data deletion was requested too many times. Please wait and try again.");
   }
 
-  await deleteUserData(user);
+  const requestId = await deleteUserData(user);
 
-  return NextResponse.redirect(new URL("/?account=deleted", request.url));
+  return Response.json({ ok: true, deleted: true, requestId }, { headers: { "Cache-Control": "no-store" } });
 }

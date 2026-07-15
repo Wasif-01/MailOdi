@@ -187,6 +187,15 @@ export function getBillingEventInsertStatus(inserted: boolean) {
   return inserted ? "processed" : "duplicate";
 }
 
+export function buildRazorpayCustomerRequest({ userId, email, name }: { userId: number; email: string; name: string }) {
+  return {
+    name,
+    email,
+    fail_existing: 0,
+    notes: { mailodi_user_id: String(userId) },
+  };
+}
+
 export async function createOrGetRazorpayCustomer({ userId, email, name }: { userId: number; email: string; name: string }) {
   const sql = getSql();
   const existing = (await sql`
@@ -200,7 +209,7 @@ export async function createOrGetRazorpayCustomer({ userId, email, name }: { use
 
   const customer = await razorpayFetch<{ id: string }>("/customers", {
     method: "POST",
-    body: JSON.stringify({ name, email, notes: { mailodi_user_id: String(userId) } }),
+    body: JSON.stringify(buildRazorpayCustomerRequest({ userId, email, name })),
   });
 
   await sql`
@@ -216,6 +225,24 @@ export async function createOrGetRazorpayCustomer({ userId, email, name }: { use
 }
 
 export async function createStandardRazorpaySubscription({ userId, customerId }: { userId: number; customerId: string }) {
+  const sql = getSql();
+  const existing = (await sql`
+    SELECT provider_subscription_id
+    FROM subscriptions
+    WHERE user_id = ${userId}
+      AND provider = 'razorpay'
+      AND plan_code = 'standard'
+      AND status IN ('created', 'authenticated')
+      AND provider_subscription_id IS NOT NULL
+      AND created_at >= NOW() - INTERVAL '1 hour'
+    ORDER BY created_at DESC, id DESC
+    LIMIT 1
+  `) as Array<{ provider_subscription_id: string }>;
+
+  if (existing[0]?.provider_subscription_id) {
+    return existing[0].provider_subscription_id;
+  }
+
   const subscription = await razorpayFetch<{ id: string; status?: string; current_start?: number | null; current_end?: number | null }>("/subscriptions", {
     method: "POST",
     body: JSON.stringify({
@@ -227,7 +254,6 @@ export async function createStandardRazorpaySubscription({ userId, customerId }:
     }),
   });
 
-  const sql = getSql();
   await sql`
     INSERT INTO subscriptions (user_id, plan_code, provider, provider_customer_id, provider_subscription_id, status, current_period_start, current_period_end, metadata)
     VALUES (${userId}, 'standard', 'razorpay', ${customerId}, ${subscription.id}, 'created', ${unixToDate(subscription.current_start ?? null)?.toISOString() ?? null}, ${unixToDate(subscription.current_end ?? null)?.toISOString() ?? null}, ${JSON.stringify({ testMode: true })}::jsonb)
