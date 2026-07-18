@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { buildDraftResult, detectReplyDraftCategory, type ReplyDraftMessage } from "@/app/dashboard/reply-draft";
 
 const baseMessage: ReplyDraftMessage = {
+  gmailMessageId: "msg_123",
+  gmailThreadId: "thread_456",
   subject: "Hello",
   fromEmail: "sender@example.com",
   fromName: "Sender",
@@ -49,5 +51,17 @@ describe("Reply Draft v0", () => {
 
     expect(result.category).toBe("healthcare");
     expect(result.draft).toMatch(/medical details|doctor|clinic/i);
+  });
+
+  it("continues blocking no-reply senders", () => {
+    const result = buildDraftResult({
+      ...baseMessage,
+      fromEmail: "no-reply@example.com",
+      snippet: "This is an automated message. Please do not reply.",
+    });
+
+    expect(result.category).toBe("noreply");
+    expect(result.shouldDraft).toBe(false);
+    expect(result.blockReason).toMatch(/no-reply/i);
   });
 });

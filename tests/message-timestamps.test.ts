@@ -39,6 +39,8 @@ describe("Gmail message timestamps", () => {
     const html = renderToString(createElement(LatestArrivals, {
       messages: [{
         id: 1,
+        gmailMessageId: "msg_123",
+        gmailThreadId: "thread_456",
         subject: "Timezone-safe message",
         sender: "Sender",
         snippet: "Preview",

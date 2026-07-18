@@ -7228,6 +7228,41 @@ h1,
   font-weight: 850;
 }
 
+.gmailHandoffLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  border: 1px solid #d0cec9;
+  border-radius: 7px;
+  background: #fff;
+  color: #1a1a1a;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 8px 12px;
+  text-decoration: none;
+}
+
+.gmailHandoffLink:hover,
+.gmailHandoffLink:focus-visible {
+  border-color: #3b7bf6;
+  color: #2563eb;
+}
+
+.replyDraftFeedback,
+.replyDraftError {
+  color: #64748b;
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .gmailHandoffLink,
+  .replyDraftActions a,
+  .replyDraftActions button {
+    width: 100%;
+  }
+}
+
 .messageStateActions {
   gap: 8px;
 }

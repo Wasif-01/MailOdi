@@ -13,6 +13,7 @@ import { getCurrentMailodiUser, getSyncAllowanceFromEntitlements } from "@/lib/u
 import { shouldShowDashboardOnboarding } from "@/lib/dashboard-onboarding";
 import { getGmailMessageDate } from "@/lib/message-timestamps";
 import { MessageTimestamp } from "./message-timestamp";
+import { OpenInGmail } from "./open-in-gmail";
 
 type SearchParams = Promise<{
   gmail?: string;
@@ -194,6 +195,8 @@ function getPriorityBadge(message: GmailMessage) {
 
 function getReplyDraftMessage(message: GmailMessage) {
   return {
+    gmailMessageId: message.gmail_message_id,
+    gmailThreadId: message.gmail_thread_id,
     subject: message.subject,
     fromEmail: message.from_email,
     fromName: message.from_name,
@@ -271,6 +274,8 @@ function getMessageTimestamp(message: GmailMessage) {
 function toLatestArrivalItem(message: GmailMessage): LatestArrivalItem {
   return {
     id: message.id,
+    gmailMessageId: message.gmail_message_id,
+    gmailThreadId: message.gmail_thread_id,
     priorityReason: message.priority_reason,
     gmailInternalDate: getMessageTimestamp(message),
     score: message.priority_score,
@@ -541,6 +546,7 @@ export default async function DashboardPage({
                     </div>
                     <div className="priorityActions">
                       <button type="button">{getMessageAction(message)}</button>
+                      <OpenInGmail gmailMessageId={message.gmail_message_id} gmailThreadId={message.gmail_thread_id} />
                       <form className="messageStateActions" action={`/api/gmail/messages/${message.id}/state`} method="post">
                         <input type="hidden" name="redirectTo" value={showResolved ? "/dashboard?view=resolved#priorities" : "/dashboard#priorities"} />
                         {message.resolved_at ? (
@@ -708,8 +714,6 @@ export default async function DashboardPage({
     </main>
   );
 }
-
-
 
 
 

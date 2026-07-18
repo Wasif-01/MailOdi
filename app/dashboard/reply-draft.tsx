@@ -1,8 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
+import { buildGmailReplyUrl } from "@/lib/gmail-handoff";
 
 export type ReplyDraftMessage = {
+  gmailMessageId: string | null;
+  gmailThreadId: string | null;
   subject: string | null;
   fromEmail: string | null;
   fromName: string | null;
@@ -433,16 +436,35 @@ export function ReplyDraft({ message }: { message: ReplyDraftMessage }) {
   const initialDraft = result.draft ?? "";
   const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState(initialDraft);
-  const [copied, setCopied] = useState(false);
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [isCopying, setIsCopying] = useState(false);
+  const [isOpening, setIsOpening] = useState(false);
+  const draftPanelId = useId();
 
-  const to = message.fromEmail ?? "";
-  const subject = message.subject?.startsWith("Re:") ? message.subject : `Re: ${message.subject ?? "your email"}`;
-  const mailtoHref = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(draft)}`;
+  const gmailReplyHref = buildGmailReplyUrl({
+    body: draft,
+    gmailThreadId: message.gmailThreadId,
+    recipient: message.fromEmail,
+    subject: message.subject,
+  });
 
   async function copyDraft() {
-    await navigator.clipboard.writeText(draft);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
+    setIsCopying(true);
+    setFeedback(null);
+    try {
+      await navigator.clipboard.writeText(draft);
+      setFeedback("Draft copied to clipboard.");
+    } catch {
+      setFeedback("Could not copy the draft. Select the text and copy it manually.");
+    } finally {
+      setIsCopying(false);
+    }
+  }
+
+  function openReplyInGmail() {
+    setIsOpening(true);
+    setFeedback("Opening an editable reply in Gmail. MailOdi will not send it.");
+    window.setTimeout(() => setIsOpening(false), 1200);
   }
 
   if (!result.shouldDraft) {
@@ -458,22 +480,29 @@ export function ReplyDraft({ message }: { message: ReplyDraftMessage }) {
 
   return (
     <div className="replyDraft">
-      <button type="button" className="replyDraftToggle" onClick={() => setIsOpen((value) => !value)}>
+      <button type="button" className="replyDraftToggle" onClick={() => setIsOpen((value) => !value)} aria-expanded={isOpen} aria-controls={draftPanelId}>
         <span className="replyDraftBadge">{result.label}</span>
-        <span>{isOpen ? "Hide draft" : "Draft reply"}</span>
+        <span>{isOpen ? "Hide draft" : "Generate draft"}</span>
       </button>
 
       {isOpen ? (
-        <div className="replyDraftBox">
+        <div className="replyDraftBox" id={draftPanelId}>
           <div className="replyDraftTopline">
             <span>Reply Draft v0</span>
             <small>{result.tone}</small>
           </div>
-          <textarea value={draft} onChange={(event) => setDraft(event.target.value)} rows={8} />
+          <textarea aria-label="Editable reply draft" value={draft} onChange={(event) => setDraft(event.target.value)} rows={8} />
           <div className="replyDraftActions">
-            <button type="button" onClick={copyDraft}>{copied ? "Copied" : "Copy"}</button>
-            {to ? <a href={mailtoHref}>Open compose</a> : null}
+            <button type="button" onClick={copyDraft} disabled={isCopying}>{isCopying ? "Copying..." : "Copy draft"}</button>
+            {gmailReplyHref ? (
+              <a href={gmailReplyHref} target="_blank" rel="noreferrer" onClick={openReplyInGmail} aria-label="Open this editable reply in Gmail" aria-busy={isOpening}>
+                {isOpening ? "Opening Gmail..." : "Open Reply in Gmail"}
+              </a>
+            ) : (
+              <span className="replyDraftError">Recipient unavailable</span>
+            )}
           </div>
+          <p className="replyDraftFeedback" aria-live="polite">{feedback}</p>
           <p>Review before sending. Direct sending needs a later Gmail send-permission upgrade.</p>
         </div>
       ) : null}

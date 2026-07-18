@@ -3,9 +3,12 @@
 import { useState } from "react";
 import { isGmailTimestampToday, sortByGmailInternalDate } from "@/lib/message-timestamps";
 import { MessageTimestamp, useBrowserHydrated } from "./message-timestamp";
+import { OpenInGmail } from "./open-in-gmail";
 
 export type LatestArrivalItem = {
   id: number;
+  gmailMessageId: string | null;
+  gmailThreadId: string | null;
   subject: string;
   sender: string;
   snippet: string;
@@ -103,6 +106,7 @@ export function LatestArrivals({ messages }: LatestArrivalsProps) {
             <div className="latestDrawerMeta">
               <span>{getScoreLabel(selected.score)}</span>
               {selected.suggestedAction ? <span>{selected.suggestedAction}</span> : null}
+              <OpenInGmail gmailMessageId={selected.gmailMessageId} gmailThreadId={selected.gmailThreadId} />
             </div>
             {selected.priorityReason ? <p><strong>MailOdi:</strong> {selected.priorityReason}.</p> : null}
             {selected.trustReason ? <p><strong>Trust:</strong> {selected.trustReason}.</p> : null}
