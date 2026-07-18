@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { renderToString } from "react-dom/server";
+import { LatestArrivals } from "@/app/dashboard/latest-arrivals";
 import { formatGmailTimestamp, getGmailMessageDate, isGmailTimestampToday, sortByGmailInternalDate } from "@/lib/message-timestamps";
 
 describe("Gmail message timestamps", () => {
@@ -30,6 +33,40 @@ describe("Gmail message timestamps", () => {
     expect(formatGmailTimestamp(value, { now: timezoneNow, timeZone: "America/Los_Angeles" })).toBe("Yesterday, 5:30 PM");
     expect(isGmailTimestampToday(value, { now: timezoneNow, timeZone: "Asia/Kolkata" })).toBe(true);
     expect(isGmailTimestampToday(value, { now: timezoneNow, timeZone: "America/Los_Angeles" })).toBe(false);
+  });
+
+  it("does not classify or format local dates during server rendering", () => {
+    const html = renderToString(createElement(LatestArrivals, {
+      messages: [{
+        id: 1,
+        subject: "Timezone-safe message",
+        sender: "Sender",
+        snippet: "Preview",
+        score: 80,
+        priorityReason: null,
+        trustReason: null,
+        suggestedAction: null,
+        gmailInternalDate: "2026-07-15T15:12:00.000Z",
+      }],
+    }));
+
+    expect(html).toContain("Loading local message times");
+    expect(html).not.toContain("Today,");
+    expect(html).not.toContain("Yesterday,");
+    expect(html).not.toContain("8:42 PM");
+  });
+
+  it("handles midnight boundaries in the browser timezone", () => {
+    const midnightNow = new Date("2026-07-15T07:05:00.000Z");
+    const justBeforeLocalMidnight = "2026-07-15T06:55:00.000Z";
+    expect(isGmailTimestampToday(justBeforeLocalMidnight, {
+      now: midnightNow,
+      timeZone: "America/Los_Angeles",
+    })).toBe(false);
+    expect(formatGmailTimestamp(justBeforeLocalMidnight, {
+      now: midnightNow,
+      timeZone: "America/Los_Angeles",
+    })).toBe("Yesterday, 11:55 PM");
   });
 
   it("orders newest Gmail internal dates first and places null legacy dates last", () => {

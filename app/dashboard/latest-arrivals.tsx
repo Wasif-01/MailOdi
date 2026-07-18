@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { formatGmailTimestamp, isGmailTimestampToday, sortByGmailInternalDate } from "@/lib/message-timestamps";
+import { isGmailTimestampToday, sortByGmailInternalDate } from "@/lib/message-timestamps";
+import { MessageTimestamp, useBrowserHydrated } from "./message-timestamp";
 
 export type LatestArrivalItem = {
   id: number;
@@ -30,9 +31,12 @@ function getShortReason(message: LatestArrivalItem) {
 export function LatestArrivals({ messages }: LatestArrivalsProps) {
   const [visibleCount, setVisibleCount] = useState(5);
   const [selected, setSelected] = useState<LatestArrivalItem | null>(null);
-  const todayMessages = sortByGmailInternalDate(messages
-    .filter((message) => isGmailTimestampToday(message.gmailInternalDate))
-    .map((message) => ({ ...message, gmail_internal_date: message.gmailInternalDate })));
+  const hydrated = useBrowserHydrated();
+  const todayMessages = hydrated
+    ? sortByGmailInternalDate(messages
+        .filter((message) => isGmailTimestampToday(message.gmailInternalDate))
+        .map((message) => ({ ...message, gmail_internal_date: message.gmailInternalDate })))
+    : [];
   const visibleMessages = todayMessages.slice(0, visibleCount);
   const remainingCount = Math.max(todayMessages.length - visibleCount, 0);
   const hasMore = remainingCount > 0;
@@ -47,7 +51,11 @@ export function LatestArrivals({ messages }: LatestArrivalsProps) {
         <span className="liveStatus">Auto refresh</span>
       </div>
 
-      {visibleMessages.length > 0 ? (
+      {!hydrated ? (
+        <div className="latestArrivalEmpty" aria-live="polite">
+          <strong>Loading local message times</strong>
+        </div>
+      ) : visibleMessages.length > 0 ? (
         <>
           <div className="latestArrivalRows">
             {visibleMessages.map((message, index) => (
@@ -60,7 +68,7 @@ export function LatestArrivals({ messages }: LatestArrivalsProps) {
                 </span>
                 <span className="latestArrivalMeta">
                   <b>{getScoreLabel(message.score)}</b>
-                  <small>{formatGmailTimestamp(message.gmailInternalDate) ?? "Details"}</small>
+                  <small><MessageTimestamp value={message.gmailInternalDate} /></small>
                 </span>
               </button>
             ))}
@@ -87,7 +95,7 @@ export function LatestArrivals({ messages }: LatestArrivalsProps) {
                 <p className="dashboardEyebrow">Email detail</p>
                 <h3>{selected.subject}</h3>
                 <span>{selected.sender}</span>
-                {formatGmailTimestamp(selected.gmailInternalDate) ? <time dateTime={selected.gmailInternalDate ?? undefined}>{formatGmailTimestamp(selected.gmailInternalDate)}</time> : null}
+                <MessageTimestamp value={selected.gmailInternalDate} />
               </div>
               <button type="button" onClick={() => setSelected(null)} aria-label="Close email detail">Close</button>
             </div>
