@@ -25,6 +25,8 @@ export type GmailMessage = {
   feedback_at: string | null;
   reviewed_at: string | null;
   resolved_at: string | null;
+  gmail_internal_date: string | null;
+  synced_at: string;
   internal_date: string | null;
   received_at: string | null;
   created_at: string;
@@ -83,6 +85,8 @@ async function setupGmailMessagesTable() {
       feedback_at TIMESTAMPTZ,
       reviewed_at TIMESTAMPTZ,
       resolved_at TIMESTAMPTZ,
+      gmail_internal_date TIMESTAMPTZ,
+      synced_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       internal_date TIMESTAMPTZ,
       received_at TIMESTAMPTZ,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -102,6 +106,14 @@ async function setupGmailMessagesTable() {
   await sql`ALTER TABLE gmail_messages ADD COLUMN IF NOT EXISTS feedback_at TIMESTAMPTZ`;
   await sql`ALTER TABLE gmail_messages ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMPTZ`;
   await sql`ALTER TABLE gmail_messages ADD COLUMN IF NOT EXISTS resolved_at TIMESTAMPTZ`;
+  await sql`ALTER TABLE gmail_messages ADD COLUMN IF NOT EXISTS gmail_internal_date TIMESTAMPTZ`;
+  await sql`ALTER TABLE gmail_messages ADD COLUMN IF NOT EXISTS synced_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`;
+  await sql`UPDATE gmail_messages SET gmail_internal_date = COALESCE(internal_date, received_at) WHERE gmail_internal_date IS NULL`;
+
+  await sql`
+    CREATE INDEX IF NOT EXISTS gmail_messages_user_internal_date_idx
+    ON gmail_messages (user_id, gmail_internal_date DESC)
+  `;
 
   await sql`
     CREATE INDEX IF NOT EXISTS gmail_messages_user_received_idx
@@ -165,6 +177,7 @@ export async function upsertGmailMessages(messages: GmailMessageInput[]) {
         sender_trust_score,
         sender_trust_label,
         sender_trust_reason,
+        gmail_internal_date,
         internal_date,
         received_at
       )
@@ -186,6 +199,7 @@ export async function upsertGmailMessages(messages: GmailMessageInput[]) {
         ${message.senderTrust.senderTrustLabel},
         ${message.senderTrust.senderTrustReason},
         ${message.internalDate},
+        ${message.internalDate},
         ${message.receivedAt}
       )
       ON CONFLICT (inbox_connection_id, gmail_message_id) DO UPDATE SET
@@ -202,10 +216,9 @@ export async function upsertGmailMessages(messages: GmailMessageInput[]) {
         sender_trust_score = EXCLUDED.sender_trust_score,
         sender_trust_label = EXCLUDED.sender_trust_label,
         sender_trust_reason = EXCLUDED.sender_trust_reason,
-        internal_date = EXCLUDED.internal_date,
-        received_at = EXCLUDED.received_at,
+        gmail_internal_date = COALESCE(gmail_messages.gmail_internal_date, EXCLUDED.gmail_internal_date),
         updated_at = NOW()
-      RETURNING id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+      RETURNING id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, gmail_internal_date, synced_at, internal_date, received_at, created_at, updated_at
     `) as GmailMessage[];
 
     savedMessages.push({ ...savedMessage, was_new: wasNew });
@@ -220,31 +233,31 @@ export async function getRecentGmailMessages(userId: number, limit = 10, visibil
 
   if (visibility === "resolved") {
     return (await sql`
-      SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+      SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, gmail_internal_date, synced_at, internal_date, received_at, created_at, updated_at
       FROM gmail_messages
       WHERE user_id = ${userId}
         AND resolved_at IS NOT NULL
-      ORDER BY resolved_at DESC, COALESCE(priority_score, 0) DESC, COALESCE(received_at, internal_date, created_at) DESC
+      ORDER BY resolved_at DESC, COALESCE(priority_score, 0) DESC, COALESCE(gmail_internal_date, internal_date, received_at, synced_at, created_at) DESC
       LIMIT ${limit}
     `) as GmailMessage[];
   }
 
   if (visibility === "all") {
     return (await sql`
-      SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+      SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, gmail_internal_date, synced_at, internal_date, received_at, created_at, updated_at
       FROM gmail_messages
       WHERE user_id = ${userId}
-      ORDER BY COALESCE(priority_score, 0) DESC, COALESCE(received_at, internal_date, created_at) DESC
+      ORDER BY COALESCE(priority_score, 0) DESC, COALESCE(gmail_internal_date, internal_date, received_at, synced_at, created_at) DESC
       LIMIT ${limit}
     `) as GmailMessage[];
   }
 
   return (await sql`
-    SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+      SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, gmail_internal_date, synced_at, internal_date, received_at, created_at, updated_at
     FROM gmail_messages
     WHERE user_id = ${userId}
       AND resolved_at IS NULL
-    ORDER BY COALESCE(priority_score, 0) DESC, COALESCE(received_at, internal_date, created_at) DESC
+      ORDER BY COALESCE(priority_score, 0) DESC, COALESCE(gmail_internal_date, internal_date, received_at, synced_at, created_at) DESC
     LIMIT ${limit}
   `) as GmailMessage[];
 }
@@ -255,31 +268,31 @@ export async function getLatestGmailMessages(userId: number, limit = 5, visibili
 
   if (visibility === "resolved") {
     return (await sql`
-      SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+      SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, gmail_internal_date, synced_at, internal_date, received_at, created_at, updated_at
       FROM gmail_messages
       WHERE user_id = ${userId}
         AND resolved_at IS NOT NULL
-      ORDER BY resolved_at DESC, COALESCE(received_at, internal_date, created_at) DESC, id DESC
+      ORDER BY resolved_at DESC, COALESCE(gmail_internal_date, internal_date, received_at, synced_at, created_at) DESC, id DESC
       LIMIT ${limit}
     `) as GmailMessage[];
   }
 
   if (visibility === "all") {
     return (await sql`
-      SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+      SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, gmail_internal_date, synced_at, internal_date, received_at, created_at, updated_at
       FROM gmail_messages
       WHERE user_id = ${userId}
-      ORDER BY COALESCE(received_at, internal_date, created_at) DESC, id DESC
+      ORDER BY COALESCE(gmail_internal_date, internal_date, received_at, synced_at, created_at) DESC, id DESC
       LIMIT ${limit}
     `) as GmailMessage[];
   }
 
   return (await sql`
-    SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+      SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, gmail_internal_date, synced_at, internal_date, received_at, created_at, updated_at
     FROM gmail_messages
     WHERE user_id = ${userId}
       AND resolved_at IS NULL
-    ORDER BY COALESCE(received_at, internal_date, created_at) DESC, id DESC
+      ORDER BY COALESCE(gmail_internal_date, internal_date, received_at, synced_at, created_at) DESC, id DESC
     LIMIT ${limit}
   `) as GmailMessage[];
 }
@@ -310,7 +323,7 @@ export async function updateGmailMessageState(userId: number, messageId: number,
           updated_at = NOW()
       WHERE id = ${messageId}
         AND user_id = ${userId}
-      RETURNING id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+      RETURNING id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, gmail_internal_date, synced_at, internal_date, received_at, created_at, updated_at
     `) as GmailMessage[];
 
     return message ?? null;
@@ -324,7 +337,7 @@ export async function updateGmailMessageState(userId: number, messageId: number,
           updated_at = NOW()
       WHERE id = ${messageId}
         AND user_id = ${userId}
-      RETURNING id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+      RETURNING id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, gmail_internal_date, synced_at, internal_date, received_at, created_at, updated_at
     `) as GmailMessage[];
 
     return message ?? null;
@@ -336,7 +349,7 @@ export async function updateGmailMessageState(userId: number, messageId: number,
         updated_at = NOW()
     WHERE id = ${messageId}
       AND user_id = ${userId}
-    RETURNING id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+    RETURNING id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, gmail_internal_date, synced_at, internal_date, received_at, created_at, updated_at
   `) as GmailMessage[];
 
   return message ?? null;
@@ -347,10 +360,10 @@ export async function rescoreStoredGmailMessages(user: MailodiUser, limit = 50) 
   const sql = getSql();
 
   const messages = (await sql`
-    SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+      SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, gmail_internal_date, synced_at, internal_date, received_at, created_at, updated_at
     FROM gmail_messages
     WHERE user_id = ${user.id}
-    ORDER BY COALESCE(received_at, internal_date, created_at) DESC, id DESC
+      ORDER BY COALESCE(gmail_internal_date, internal_date, received_at, synced_at, created_at) DESC, id DESC
     LIMIT ${limit}
   `) as GmailMessage[];
 
@@ -394,31 +407,31 @@ async function queryRecentGmailMessages(userId: number, limit = 10, visibility: 
 
   if (visibility === "resolved") {
     return (await sql`
-      SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+      SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, gmail_internal_date, synced_at, internal_date, received_at, created_at, updated_at
       FROM gmail_messages
       WHERE user_id = ${userId}
         AND resolved_at IS NOT NULL
-      ORDER BY resolved_at DESC, COALESCE(priority_score, 0) DESC, COALESCE(received_at, internal_date, created_at) DESC
+      ORDER BY resolved_at DESC, COALESCE(priority_score, 0) DESC, COALESCE(gmail_internal_date, internal_date, received_at, synced_at, created_at) DESC
       LIMIT ${limit}
     `) as GmailMessage[];
   }
 
   if (visibility === "all") {
     return (await sql`
-      SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+      SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, gmail_internal_date, synced_at, internal_date, received_at, created_at, updated_at
       FROM gmail_messages
       WHERE user_id = ${userId}
-      ORDER BY COALESCE(priority_score, 0) DESC, COALESCE(received_at, internal_date, created_at) DESC
+      ORDER BY COALESCE(priority_score, 0) DESC, COALESCE(gmail_internal_date, internal_date, received_at, synced_at, created_at) DESC
       LIMIT ${limit}
     `) as GmailMessage[];
   }
 
   return (await sql`
-    SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+      SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, gmail_internal_date, synced_at, internal_date, received_at, created_at, updated_at
     FROM gmail_messages
     WHERE user_id = ${userId}
       AND resolved_at IS NULL
-    ORDER BY COALESCE(priority_score, 0) DESC, COALESCE(received_at, internal_date, created_at) DESC
+      ORDER BY COALESCE(priority_score, 0) DESC, COALESCE(gmail_internal_date, internal_date, received_at, synced_at, created_at) DESC
     LIMIT ${limit}
   `) as GmailMessage[];
 }
@@ -428,31 +441,31 @@ async function queryLatestGmailMessages(userId: number, limit = 5, visibility: G
 
   if (visibility === "resolved") {
     return (await sql`
-      SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+      SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, gmail_internal_date, synced_at, internal_date, received_at, created_at, updated_at
       FROM gmail_messages
       WHERE user_id = ${userId}
         AND resolved_at IS NOT NULL
-      ORDER BY resolved_at DESC, COALESCE(received_at, internal_date, created_at) DESC, id DESC
+      ORDER BY resolved_at DESC, COALESCE(gmail_internal_date, internal_date, received_at, synced_at, created_at) DESC, id DESC
       LIMIT ${limit}
     `) as GmailMessage[];
   }
 
   if (visibility === "all") {
     return (await sql`
-      SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+      SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, gmail_internal_date, synced_at, internal_date, received_at, created_at, updated_at
       FROM gmail_messages
       WHERE user_id = ${userId}
-      ORDER BY COALESCE(received_at, internal_date, created_at) DESC, id DESC
+      ORDER BY COALESCE(gmail_internal_date, internal_date, received_at, synced_at, created_at) DESC, id DESC
       LIMIT ${limit}
     `) as GmailMessage[];
   }
 
   return (await sql`
-    SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+      SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, gmail_internal_date, synced_at, internal_date, received_at, created_at, updated_at
     FROM gmail_messages
     WHERE user_id = ${userId}
       AND resolved_at IS NULL
-    ORDER BY COALESCE(received_at, internal_date, created_at) DESC, id DESC
+      ORDER BY COALESCE(gmail_internal_date, internal_date, received_at, synced_at, created_at) DESC, id DESC
     LIMIT ${limit}
   `) as GmailMessage[];
 }

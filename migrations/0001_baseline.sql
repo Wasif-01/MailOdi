@@ -90,6 +90,8 @@ CREATE TABLE IF NOT EXISTS gmail_messages (
   feedback_at TIMESTAMPTZ,
   reviewed_at TIMESTAMPTZ,
   resolved_at TIMESTAMPTZ,
+  gmail_internal_date TIMESTAMPTZ,
+  synced_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   internal_date TIMESTAMPTZ,
   received_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -114,9 +116,12 @@ ALTER TABLE gmail_messages ADD COLUMN IF NOT EXISTS feedback_type TEXT;
 ALTER TABLE gmail_messages ADD COLUMN IF NOT EXISTS feedback_at TIMESTAMPTZ;
 ALTER TABLE gmail_messages ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMPTZ;
 ALTER TABLE gmail_messages ADD COLUMN IF NOT EXISTS resolved_at TIMESTAMPTZ;
+ALTER TABLE gmail_messages ADD COLUMN IF NOT EXISTS gmail_internal_date TIMESTAMPTZ;
+ALTER TABLE gmail_messages ADD COLUMN IF NOT EXISTS synced_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
 ALTER TABLE gmail_messages ADD COLUMN IF NOT EXISTS internal_date TIMESTAMPTZ;
 ALTER TABLE gmail_messages ADD COLUMN IF NOT EXISTS received_at TIMESTAMPTZ;
 CREATE INDEX IF NOT EXISTS gmail_messages_user_received_idx ON gmail_messages (user_id, received_at DESC);
+CREATE INDEX IF NOT EXISTS gmail_messages_user_internal_date_idx ON gmail_messages (user_id, gmail_internal_date DESC);
 CREATE INDEX IF NOT EXISTS gmail_messages_user_priority_idx ON gmail_messages (user_id, priority_score DESC);
 CREATE INDEX IF NOT EXISTS gmail_messages_user_resolved_idx ON gmail_messages (user_id, resolved_at);
 

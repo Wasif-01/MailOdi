@@ -11,6 +11,8 @@ import { getCachedInboxConnection } from "@/lib/inboxes";
 import { getPlanDisplayLabel, getUserEntitlements } from "@/lib/billing";
 import { getCurrentMailodiUser, getSyncAllowanceFromEntitlements } from "@/lib/users";
 import { shouldShowDashboardOnboarding } from "@/lib/dashboard-onboarding";
+import { getGmailMessageDate } from "@/lib/message-timestamps";
+import { MessageTimestamp } from "./message-timestamp";
 
 type SearchParams = Promise<{
   gmail?: string;
@@ -262,40 +264,15 @@ function getDashboardLastUpdated(messages: GmailMessage[]) {
   return new Date(Math.max(...timestamps)).toISOString();
 }
 
-function getDateKey(value?: string | null, timeZone = "Asia/Kolkata") {
-  if (!value) {
-    return null;
-  }
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return null;
-  }
-
-  return new Intl.DateTimeFormat("en-CA", {
-    day: "2-digit",
-    month: "2-digit",
-    timeZone,
-    year: "numeric",
-  }).format(date);
-}
-
 function getMessageTimestamp(message: GmailMessage) {
-  return message.received_at ?? message.internal_date ?? message.created_at;
-}
-
-function getTodayLatestMessages(messages: GmailMessage[]) {
-  const todayKey = getDateKey(new Date().toISOString());
-
-  return messages.filter((message) => getDateKey(getMessageTimestamp(message)) === todayKey);
+  return getGmailMessageDate(message);
 }
 
 function toLatestArrivalItem(message: GmailMessage): LatestArrivalItem {
   return {
     id: message.id,
     priorityReason: message.priority_reason,
-    receivedAt: getMessageTimestamp(message),
+    gmailInternalDate: getMessageTimestamp(message),
     score: message.priority_score,
     sender: message.from_name ?? message.from_email ?? "Unknown sender",
     snippet: message.snippet ?? "",
@@ -352,7 +329,6 @@ export default async function DashboardPage({
   const inboxConnection = inboxConnectionRead.value;
   const syncedMessages = syncedMessagesRead.value;
   const latestMessages = latestMessagesRead.value;
-  const todayLatestMessages = getTodayLatestMessages(latestMessages);
   const resolvedCount = resolvedCountRead.value;
   const commitmentSummary = normalizeCommitmentSummary(commitmentSummaryRead.value);
   const dailyDigest = createDailyDigest(syncedMessages);
@@ -546,6 +522,7 @@ export default async function DashboardPage({
                       <strong>{message.subject ?? "No subject"}</strong>
                       <p>{message.snippet ?? "No snippet available."}</p>
                       <small>{message.from_name ?? message.from_email ?? "Unknown sender"}</small>
+                      <small className="messageTimestamp"><MessageTimestamp value={getMessageTimestamp(message)} /></small>
                       {message.priority_reason ? (
                         <small className="priorityReason">MailOdi: {message.priority_reason}.</small>
                       ) : null}
@@ -643,7 +620,7 @@ export default async function DashboardPage({
             ) : null}
           </section>
 
-            <LatestArrivals messages={todayLatestMessages.map(toLatestArrivalItem)} />
+            <LatestArrivals messages={latestMessages.map(toLatestArrivalItem)} />
 
           <section id="followups" className="dashboardPanel followupPanel">
             <p className="dashboardEyebrow">Follow-up Radar</p>
@@ -731,8 +708,6 @@ export default async function DashboardPage({
     </main>
   );
 }
-
-
 
 
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { formatGmailTimestamp, isGmailTimestampToday, sortByGmailInternalDate } from "@/lib/message-timestamps";
 
 export type LatestArrivalItem = {
   id: number;
@@ -11,7 +12,7 @@ export type LatestArrivalItem = {
   priorityReason: string | null;
   trustReason: string | null;
   suggestedAction: string | null;
-  receivedAt: string | null;
+  gmailInternalDate: string | null;
 };
 
 type LatestArrivalsProps = {
@@ -29,8 +30,11 @@ function getShortReason(message: LatestArrivalItem) {
 export function LatestArrivals({ messages }: LatestArrivalsProps) {
   const [visibleCount, setVisibleCount] = useState(5);
   const [selected, setSelected] = useState<LatestArrivalItem | null>(null);
-  const visibleMessages = messages.slice(0, visibleCount);
-  const remainingCount = Math.max(messages.length - visibleCount, 0);
+  const todayMessages = sortByGmailInternalDate(messages
+    .filter((message) => isGmailTimestampToday(message.gmailInternalDate))
+    .map((message) => ({ ...message, gmail_internal_date: message.gmailInternalDate })));
+  const visibleMessages = todayMessages.slice(0, visibleCount);
+  const remainingCount = Math.max(todayMessages.length - visibleCount, 0);
   const hasMore = remainingCount > 0;
 
   return (
@@ -56,7 +60,7 @@ export function LatestArrivals({ messages }: LatestArrivalsProps) {
                 </span>
                 <span className="latestArrivalMeta">
                   <b>{getScoreLabel(message.score)}</b>
-                  <small>Details</small>
+                  <small>{formatGmailTimestamp(message.gmailInternalDate) ?? "Details"}</small>
                 </span>
               </button>
             ))}
@@ -83,6 +87,7 @@ export function LatestArrivals({ messages }: LatestArrivalsProps) {
                 <p className="dashboardEyebrow">Email detail</p>
                 <h3>{selected.subject}</h3>
                 <span>{selected.sender}</span>
+                {formatGmailTimestamp(selected.gmailInternalDate) ? <time dateTime={selected.gmailInternalDate ?? undefined}>{formatGmailTimestamp(selected.gmailInternalDate)}</time> : null}
               </div>
               <button type="button" onClick={() => setSelected(null)} aria-label="Close email detail">Close</button>
             </div>
