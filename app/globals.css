@@ -9799,3 +9799,363 @@ h1,
     grid-template-columns: 1fr;
   }
 }
+
+/* Gmail-style compose UI v1 */
+.dashboardComposeButton,
+.dashboardMobileComposeButton {
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #f5c07a;
+  border-radius: 999px;
+  background: #fff8e8;
+  color: #b45309;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 850;
+  min-height: 44px;
+  padding: 10px 16px;
+}
+
+.dashboardComposeButton {
+  display: flex;
+  width: 100%;
+  margin-bottom: 18px;
+}
+
+.dashboardMobileComposeButton {
+  display: none;
+}
+
+.dashboardComposeButton span,
+.dashboardMobileComposeButton span {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.dashboardComposeButton:hover,
+.dashboardMobileComposeButton:hover {
+  border-color: var(--accent);
+  background: #fff3dc;
+}
+
+.dashboardComposeButton:focus-visible,
+.dashboardMobileComposeButton:focus-visible,
+.mailodiReplyButton:focus-visible,
+.mailodiComposeWindow button:focus-visible,
+.mailodiComposeWindow input:focus-visible,
+.mailodiComposeWindow textarea:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.24);
+  outline-offset: 2px;
+}
+
+.mailodiReplyButton {
+  min-height: 38px;
+  border: 1px solid #d0cec9;
+  border-radius: 7px;
+  background: #fff;
+  color: #1a1a1a;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 8px 12px;
+}
+
+.mailodiReplyButton:hover {
+  border-color: #3b7bf6;
+  color: #2563eb;
+}
+
+.mailodiReplyButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.mailodiComposeWindow {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 250;
+  display: flex;
+  flex-direction: column;
+  width: min(560px, calc(100vw - 48px));
+  max-height: min(720px, calc(100vh - 48px));
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 24px 70px rgba(15, 15, 15, 0.22);
+}
+
+.mailodiComposeHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 58px;
+  background: #13132b;
+  color: #fff;
+  padding: 10px 14px 10px 18px;
+}
+
+.mailodiComposeHeader > div {
+  display: grid;
+}
+
+.mailodiComposeHeader strong {
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.mailodiComposeMode {
+  color: #bfdbfe;
+  font-family: var(--font-mono), monospace;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.mailodiComposeHeader button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.82);
+  cursor: pointer;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.mailodiComposeHeader button:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.mailodiComposeForm {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.mailodiComposeRecipientRow,
+.mailodiComposeFieldRow {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 44px;
+  border-bottom: 1px solid var(--rule);
+  padding: 0 16px;
+}
+
+.mailodiComposeFieldRow {
+  grid-template-columns: 54px minmax(0, 1fr);
+}
+
+.mailodiComposeRecipientRow label,
+.mailodiComposeFieldRow label {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mailodiComposeRecipientRow input,
+.mailodiComposeFieldRow input {
+  min-width: 0;
+  height: 42px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  outline: 0;
+}
+
+.mailodiComposeRecipientToggles {
+  display: flex;
+  gap: 2px;
+}
+
+.mailodiComposeRecipientToggles button {
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  padding: 6px;
+}
+
+.mailodiComposeRecipientToggles button:hover {
+  background: var(--soft-blue);
+  color: var(--signal);
+}
+
+.mailodiComposeReplyContext {
+  margin: 0;
+  border-bottom: 1px solid var(--rule);
+  background: var(--soft-blue);
+  color: var(--signal);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 16px;
+}
+
+.mailodiComposeForm > textarea {
+  flex: 1;
+  width: 100%;
+  min-height: 230px;
+  max-height: 46vh;
+  resize: vertical;
+  border: 0;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.65;
+  outline: 0;
+  padding: 16px 18px;
+}
+
+.mailodiComposeActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  border-top: 1px solid var(--rule);
+  background: #fafaf8;
+  padding: 10px 14px;
+}
+
+.mailodiComposeActions button {
+  min-height: 38px;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 850;
+  padding: 8px 16px;
+}
+
+.mailodiComposeSend {
+  background: var(--signal);
+  color: #fff;
+}
+
+.mailodiComposeActions span {
+  flex: 1;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.mailodiComposeDiscard {
+  background: transparent;
+  color: #dc2626;
+}
+
+.mailodiComposeDiscardConfirm {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  background: rgba(15, 15, 15, 0.42);
+  padding: 24px;
+}
+
+.mailodiComposeDiscardConfirm > div {
+  width: min(340px, 100%);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: var(--shadow);
+  padding: 22px;
+}
+
+.mailodiComposeDiscardConfirm strong {
+  font-size: 17px;
+}
+
+.mailodiComposeDiscardConfirm p {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 6px 0 18px;
+}
+
+.mailodiComposeDiscardConfirm > div > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.mailodiComposeDiscardConfirm button {
+  min-height: 38px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 8px 12px;
+}
+
+.mailodiComposeDiscardConfirm button.danger {
+  border-color: #fca5a5;
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+@media (max-width: 1180px) {
+  .dashboardComposeButton {
+    display: none;
+  }
+
+  .dashboardMobileComposeButton {
+    display: flex;
+    width: 100%;
+    margin-bottom: 6px;
+  }
+}
+
+@media (max-width: 640px) {
+  .mailodiReplyButton {
+    width: 100%;
+  }
+
+  .mailodiComposeWindow {
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .mailodiComposeForm > textarea {
+    min-height: 180px;
+    max-height: none;
+    resize: none;
+  }
+
+  .mailodiComposeActions {
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+
+  .mailodiComposeActions span {
+    order: 3;
+    flex-basis: 100%;
+  }
+}

@@ -14,6 +14,7 @@ import { shouldShowDashboardOnboarding } from "@/lib/dashboard-onboarding";
 import { getGmailMessageDate } from "@/lib/message-timestamps";
 import { MessageTimestamp } from "./message-timestamp";
 import { OpenInGmail } from "./open-in-gmail";
+import { ComposeButton, ComposeWorkspace, ReplyComposeButton } from "./compose-workspace";
 
 type SearchParams = Promise<{
   gmail?: string;
@@ -372,12 +373,14 @@ export default async function DashboardPage({
     : { href: "/api/gmail/connect", label: gmailNeedsReconnect ? "Reconnect Gmail" : "Connect Gmail" };
 
   return (
-    <main className="dashboardPage referenceDashboard">
-      <DashboardAutoRefresh enabled={gmailStatus === "connected"} lastUpdated={dashboardLastUpdated} />
-      <aside className="dashboardSidebar">
+    <ComposeWorkspace>
+      <main className="dashboardPage referenceDashboard">
+        <DashboardAutoRefresh enabled={gmailStatus === "connected"} lastUpdated={dashboardLastUpdated} />
+        <aside className="dashboardSidebar">
         <Link href="/" className="dashboardLogo" aria-label="MailOdi home">
           <MailodiLogo priority />
         </Link>
+        <ComposeButton className="dashboardComposeButton" />
         <nav className="dashboardNav" aria-label="Dashboard navigation">
           <a href="#priorities" className="active">Priorities</a>
           <a href="#followups">Follow-ups</a>
@@ -396,6 +399,7 @@ export default async function DashboardPage({
             <span className="srOnly">Open menu</span>
           </summary>
           <nav aria-label="Mobile dashboard navigation">
+            <ComposeButton className="dashboardMobileComposeButton" />
             <a href="#priorities">Priorities</a>
             <a href="#followups">Follow-ups</a>
             <Link href="/commitments">Commitments</Link>
@@ -535,6 +539,7 @@ export default async function DashboardPage({
                     <div className="priorityActions">
                       <button type="button">{getMessageAction(message)}</button>
                       <OpenInGmail gmailMessageId={message.gmail_message_id} gmailThreadId={message.gmail_thread_id} />
+                      {shouldBlockReply(message) ? null : <ReplyComposeButton recipient={message.from_email} subject={message.subject} />}
                       <form className="messageStateActions" action={`/api/gmail/messages/${message.id}/state`} method="post">
                         <input type="hidden" name="redirectTo" value={showResolved ? "/dashboard?view=resolved#priorities" : "/dashboard#priorities"} />
                         {message.resolved_at ? (
@@ -699,10 +704,10 @@ export default async function DashboardPage({
           </aside>
         </div>
       </section>
-    </main>
+      </main>
+    </ComposeWorkspace>
   );
 }
-
 
 
 
