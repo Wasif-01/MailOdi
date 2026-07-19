@@ -30,7 +30,7 @@ Assume every existing interaction has already been intentionally designed unless
 
 # Rule #1 — Minimal Changes
 
-If the requested task affects fewer than approximately 50 lines of code:
+If the requested task affects fewer than 50 lines of code:
 
 - Do NOT refactor the component.
 - Do NOT rewrite the component.
@@ -48,7 +48,14 @@ Prefer deleting unnecessary code over rewriting working code.
 
 Read these files before making any UI changes.
 
-## 1. Canonical UI Reference
+## 1. Product Principles
+
+`docs/PRODUCT_PRINCIPLES.md`
+
+Follow the product philosophy and decision principles defined here.
+
+
+## 2. Canonical UI Reference
 
 `design-reference/mailodi.html`
 
@@ -72,7 +79,7 @@ Do not redesign or reinterpret this reference.
 
 ---
 
-## 2. UI Constitution
+## 3. UI Constitution
 
 `docs/MAILODI_UI_CONSTITUTION.md`
 
@@ -80,7 +87,7 @@ Follow all architectural principles defined here.
 
 ---
 
-## 3. Current UI State
+## 4. Current UI State
 
 `docs/CURRENT_UI_STATE.md`
 
@@ -88,7 +95,7 @@ Preserve the current implementation unless the requested task modifies it.
 
 ---
 
-## 4. UI Implementation Rules
+## 5. UI Implementation Rules
 
 `docs/UI_IMPLEMENTATION_RULES.md`
 
@@ -96,7 +103,7 @@ Follow implementation-specific constraints.
 
 ---
 
-## 5. Layout Specification
+## 6. Layout Specification
 
 `docs/LAYOUT_SPEC.md`
 
@@ -248,6 +255,25 @@ Report every warning and every failure honestly.
 Never hide build errors.
 
 Never assume success.
+
+# Scope Discipline
+
+The requested task defines the maximum scope of work.
+
+Do not expand the scope.
+
+Do not fix unrelated issues.
+
+Do not refactor adjacent code.
+
+Do not clean up existing code unless the task explicitly requests it.
+
+If you discover additional problems:
+
+1. Leave them unchanged.
+2. Mention them under a separate "Optional Suggestions" section after completing the requested task.
+
+The requested work always takes priority over improvements.
 
 ---
 
