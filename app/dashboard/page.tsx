@@ -341,7 +341,6 @@ export default async function DashboardPage({
   const entitlements = entitlementsRead.value;
   const syncAllowance = entitlements ? getSyncAllowanceFromEntitlements(entitlements) : null;
   const planLabel = getPlanDisplayLabel(entitlements);
-  const firstName = user?.first_name ?? "Founder";
   const gmailNotice = getGmailNotice(params.gmail, params.count ?? params.reason, params.new);
   const stateNotice = getMessageStateNotice(params.state);
   const feedbackMessageId = params.feedbackId ? Number.parseInt(params.feedbackId, 10) : null;
@@ -368,15 +367,6 @@ export default async function DashboardPage({
         ? `Gmail needs reconnect for ${inboxConnection.provider_account_email ?? "your account"}. Google expired or revoked the token, so MailOdi paused automatic sync.`
         : `Connection row #${inboxConnection.id} is ready in Neon. Real Google OAuth is next.`
     : "Connect Gmail once. MailOdi will scan the latest inbox automatically after permission is approved.";
-  const headlineCopy = gmailNeedsReconnect
-    ? "Reconnect Gmail so MailOdi can resume automatic inbox updates."
-    : hasSyncedMessages
-    ? `Your AI email chief of staff has ${headlinePriorityCount} priority actions ready.`
-    : hasInboxHistory
-      ? "Your active inbox is clear. Removed items are tucked away."
-      : gmailStatus === "connected"
-        ? "Gmail is connected. MailOdi will show important arrivals as they appear."
-        : "Connect Gmail once. MailOdi will scan, rank, and summarize your inbox automatically.";
   const gmailPrimaryAction = gmailStatus === "connected"
     ? { href: "/api/gmail/sync", label: "Check new Gmail" }
     : { href: "/api/gmail/connect", label: gmailNeedsReconnect ? "Reconnect Gmail" : "Connect Gmail" };
@@ -420,8 +410,6 @@ export default async function DashboardPage({
         <header className="dashboardHeader">
           <div>
             <p className="dashboardEyebrow">MailOdi Command Center</p>
-            <h1>Good evening, {firstName}.</h1>
-            <p>{headlineCopy}</p>
             <span className="userSyncPill">{planLabel} plan - {entitlements?.source === "admin_override" ? "Admin override" : `User #${user?.id}`}</span>
             <a className="mobileGmailAction" href={gmailPrimaryAction.href}>{gmailPrimaryAction.label}</a>
             <div className="planSnapshot">
@@ -714,7 +702,6 @@ export default async function DashboardPage({
     </main>
   );
 }
-
 
 
 
