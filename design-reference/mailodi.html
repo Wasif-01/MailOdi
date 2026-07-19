@@ -1,0 +1,2662 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MailOdi — Command Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ── TOKENS ── */
+        :root {
+            /* Core Palette */
+            --bg: #F7F8FA;         /* Canvas */
+            --white: #FFFFFF;      /* Surface */
+            --border: #E5E7EB;     /* Border */
+            --border2: #D1D5DB;    /* Darker Border */
+            --ink: #111827;        /* Primary Text */
+            --ink2: #1F2937;       /* Secondary Text */
+            --muted: #6B7280;      /* Muted Text */
+            --muted2: #9CA3AF;     /* Lighter Muted Text */
+
+            /* Semantic Colors */
+            --blue: #2563EB;       /* Primary Blue */
+            --blue2: #EFF6FF;      
+            --blue3: #BFDBFE;      
+
+            --purple: #7C3AED;     /* AI Purple */
+            --purple2: #F5F3FF;    
+
+            --orange: #D97706;     /* Attention Orange */
+            --orange2: #FEF3C7;    
+            --orange3: #FCD34D;    
+
+            --green: #15803D;      /* Success Green */
+            --green2: #F0FDF4;     
+
+            --red: #DC2626;        /* Danger Red */
+            --red2: #FEF2F2;       
+
+            --amber: #D97706;      /* Mapped to Attention Orange */
+            --amber2: #FFFBEB;     
+
+            --radius: 8px;
+            --ease: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            font-size: 13px;
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            outline: none;
+            border: none;
+        }
+
+        textarea,
+        input {
+            font-family: inherit;
+            outline: none;
+        }
+
+        /* ── TOPBAR ── */
+        .topbar {
+            height: 56px;
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            gap: 12px;
+            flex-shrink: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            text-decoration: none;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            margin-right: 8px;
+            flex-shrink: 0;
+        }
+
+        .logo-m {
+            color: var(--orange);
+        }
+
+        .logo-odi {
+            color: var(--blue);
+        }
+
+        /* Search bar — Gmail style */
+        .search-wrap {
+            flex: 1;
+            max-width: 680px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            height: 40px;
+            background: var(--bg);
+            border: 1.5px solid transparent;
+            border-radius: 24px;
+            padding: 0 16px 0 40px;
+            font-size: 14px;
+            color: var(--ink);
+            transition: all 180ms var(--ease);
+        }
+
+        .search-input:focus {
+            background: var(--white);
+            border-color: var(--blue3);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            pointer-events: none;
+            font-size: 16px;
+        }
+
+        .topbar-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .topbar-pill {
+            padding: 4px 11px;
+            border-radius: 20px;
+            font-size: 11.5px;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            white-space: nowrap;
+            transition: all 150ms var(--ease);
+            background: var(--white);
+        }
+
+        .topbar-pill:hover {
+            border-color: var(--border2);
+            color: var(--ink2);
+        }
+
+        .topbar-pill.live {
+            background: var(--green2);
+            border-color: #86EFAC;
+            color: var(--green);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .live-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--green);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .35; }
+        }
+
+        .avatar-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--orange), var(--blue));
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 800;
+            color: white;
+            transition: transform 150ms var(--ease), opacity 150ms;
+        }
+
+        .avatar-btn:hover {
+            opacity: .9;
+            transform: scale(1.05);
+        }
+
+        /* ── LAYOUT ── */
+        .layout {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* ── NAV SIDEBAR ── */
+        .nav {
+            width: 200px;
+            min-width: 200px;
+            background: var(--white);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 10px 8px 16px;
+            overflow-y: auto;
+        }
+
+        .nav-compose {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            border-radius: 20px;
+            background: var(--orange2);
+            color: var(--orange);
+            font-size: 14px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            margin-bottom: 14px;
+            transition: all 180ms var(--ease);
+            box-shadow: 0 1px 3px rgba(217, 119, 6, .15);
+        }
+
+        .nav-compose:hover {
+            background: var(--orange);
+            color: white;
+            box-shadow: 0 2px 8px rgba(217, 119, 6, .3);
+            transform: translateY(-1px);
+        }
+
+        .nav-compose svg {
+            flex-shrink: 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--ink2);
+            cursor: pointer;
+            margin-bottom: 1px;
+            transition: background 150ms var(--ease), color 150ms;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            background: var(--bg);
+        }
+
+        .nav-item.active {
+            background: var(--orange2);
+            color: var(--orange);
+            font-weight: 700;
+        }
+
+        .nav-item svg {
+            flex-shrink: 0;
+            opacity: .7;
+        }
+
+        .nav-item.active svg {
+            opacity: 1;
+        }
+
+        .nav-count {
+            margin-left: auto;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--ink2);
+        }
+
+        .nav-item.active .nav-count {
+            color: var(--orange);
+        }
+
+        .nav-count.red {
+            color: var(--red);
+        }
+
+        .nav-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 8px 4px;
+        }
+
+        .nav-section-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .8px;
+            text-transform: uppercase;
+            color: var(--muted2);
+            padding: 8px 12px 4px;
+        }
+
+        /* ── INBOX PANE ── */
+        .inbox-pane {
+            width: 340px;
+            min-width: 280px;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            background: var(--white);
+            overflow: hidden;
+        }
+
+        /* Inbox toolbar */
+        .inbox-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .inbox-toolbar-title {
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: -.3px;
+        }
+
+        .toolbar-count {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 10px;
+            background: var(--orange2);
+            color: var(--orange);
+        }
+
+        .toolbar-spacer {
+            flex: 1;
+        }
+
+        .toolbar-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted);
+            transition: background 150ms, color 150ms;
+        }
+
+        .toolbar-btn:hover {
+            background: var(--bg);
+            color: var(--ink);
+        }
+
+        /* Stats strip */
+        .stats-strip {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .stat-cell {
+            padding: 10px 12px;
+            border-right: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .stat-cell:last-child {
+            border-right: none;
+        }
+
+        .stat-num {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            line-height: 1;
+            margin-bottom: 2px;
+        }
+
+        .stat-num.orange {
+            color: var(--orange);
+        }
+
+        .stat-num.green {
+            color: var(--green);
+        }
+
+        .stat-lbl {
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            color: var(--muted2);
+        }
+
+        /* Filter tabs */
+        .filter-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+            padding: 0 6px;
+        }
+
+        .filter-tab {
+            padding: 8px 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--muted);
+            border: none;
+            background: none;
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+            transition: all 150ms var(--ease);
+            white-space: nowrap;
+        }
+
+        .filter-tab:hover {
+            color: var(--ink);
+        }
+
+        .filter-tab.active {
+            color: var(--blue);
+            border-bottom-color: var(--blue);
+        }
+
+        /* Email list */
+        .email-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .email-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .email-list::-webkit-scrollbar-thumb {
+            background: var(--border2);
+            border-radius: 2px;
+        }
+
+        .group-label {
+            padding: 6px 14px 5px;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: .8px;
+            text-transform: uppercase;
+            color: var(--muted2);
+            background: var(--bg);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Email row */
+        .email-row {
+            display: flex;
+            align-items: flex-start;
+            padding: 11px 14px 11px 12px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            position: relative;
+            transition: background 120ms var(--ease);
+            gap: 10px;
+        }
+
+        .email-row::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 8px;
+            bottom: 8px;
+            width: 3px;
+            border-radius: 0 3px 3px 0;
+            opacity: 0;
+            transition: opacity 150ms var(--ease);
+        }
+
+        .email-row.unread {
+            background: var(--white);
+        }
+
+        .email-row.unread .er-subject {
+            font-weight: 700;
+        }
+
+        .email-row.unread .er-sender {
+            font-weight: 800;
+        }
+
+        .email-row:hover {
+            background: #F3F4F6;
+        }
+
+        .email-row:hover .er-hover-actions {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .email-row.active {
+            background: var(--blue2);
+        }
+
+        .email-row.active::before {
+            background: var(--blue);
+            opacity: 1;
+        }
+
+        .er-checkbox {
+            width: 16px;
+            height: 16px;
+            border: 1.5px solid var(--border2);
+            border-radius: 3px;
+            flex-shrink: 0;
+            margin-top: 1px;
+            cursor: pointer;
+            transition: all 150ms var(--ease);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: transparent;
+        }
+
+        .er-checkbox:hover {
+            border-color: var(--blue);
+            background: var(--blue2);
+            color: var(--blue);
+        }
+
+        .er-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: 4px;
+        }
+
+        .er-dot.red {
+            background: var(--red);
+            box-shadow: 0 0 0 2px rgba(220, 38, 38, .15);
+        }
+
+        .er-dot.amber {
+            background: var(--amber);
+        }
+
+        .er-dot.grey {
+            background: var(--border2);
+        }
+
+        .er-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .er-top {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 3px;
+        }
+
+        .er-sender {
+            font-size: 13.5px;
+            font-weight: 600;
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .er-score {
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+
+        .er-score.s-red {
+            background: var(--red2);
+            color: var(--red);
+        }
+
+        .er-score.s-amber {
+            background: var(--amber2);
+            color: var(--amber);
+        }
+
+        .er-score.s-grey {
+            background: var(--bg);
+            color: var(--muted2);
+            border: 1px solid var(--border);
+        }
+
+        .er-subject {
+            font-size: 13px;
+            color: var(--ink);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 3px;
+        }
+
+        .er-preview {
+            font-size: 12px;
+            color: var(--muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Hover actions (archive, star, more) */
+        .er-hover-actions {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            gap: 2px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 150ms var(--ease);
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 3px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+        }
+
+        .er-action-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 4px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted);
+            font-size: 13px;
+            transition: background 120ms, color 120ms;
+        }
+
+        .er-action-btn:hover {
+            background: var(--bg);
+            color: var(--ink);
+        }
+
+        /* Intelligence peek overlay */
+        .peek-overlay {
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 260px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .12), 0 2px 6px rgba(0, 0, 0, .06);
+            padding: 14px;
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(4px);
+            transition: opacity 180ms var(--ease), transform 180ms var(--ease);
+        }
+
+        .peek-overlay.visible {
+            opacity: 1;
+            pointer-events: all;
+            transform: translateY(0);
+        }
+
+        .peek-header {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--ink);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .peek-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: 12px;
+            align-items: flex-start;
+        }
+
+        .peek-icon {
+            flex-shrink: 0;
+            margin-top: 1px;
+            font-size: 13px;
+        }
+
+        .peek-label {
+            font-weight: 700;
+            color: var(--muted2);
+            min-width: 80px;
+        }
+
+        .peek-val {
+            color: var(--ink2);
+            flex: 1;
+        }
+
+        .peek-val.urgent {
+            color: var(--red);
+            font-weight: 600;
+        }
+
+        .peek-tag {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-top: 6px;
+            background: var(--orange2);
+            color: var(--orange);
+        }
+
+        /* ── READER PANE ── */
+        .reader-pane {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0;
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .reader-pane::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .reader-pane::-webkit-scrollbar-thumb {
+            background: var(--border2);
+            border-radius: 2px;
+        }
+
+        .reader-inner {
+            max-width: 740px;
+            margin: 0 auto;
+            padding: 24px 24px 40px;
+            width: 100%;
+        }
+
+        /* Greeting */
+        .greeting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .greeting {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -.5px;
+        }
+
+        .greeting-sub {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .sync-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 20px;
+            border: 1.5px solid var(--border);
+            background: var(--white);
+            color: var(--ink2);
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 150ms var(--ease);
+        }
+
+        .sync-btn:hover {
+            border-color: var(--blue3);
+            color: var(--blue);
+            background: var(--blue2);
+        }
+
+        /* Thread card */
+        .thread-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 14px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .04);
+            animation: slideIn 220ms var(--ease) both;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .thread-header {
+            padding: 18px 22px 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .thread-subject {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: -.3px;
+            margin-bottom: 12px;
+            line-height: 1.25;
+        }
+
+        .thread-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sender-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--blue2);
+            border: 2px solid var(--blue3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--blue);
+            flex-shrink: 0;
+        }
+
+        .sender-info {
+            flex: 1;
+        }
+
+        .sender-name {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .sender-email {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .thread-score {
+            font-size: 12px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+
+        .thread-score.high {
+            background: var(--red2);
+            color: var(--red);
+        }
+
+        .thread-score.med {
+            background: var(--amber2);
+            color: var(--amber);
+        }
+
+        .thread-body {
+            padding: 18px 22px;
+            font-size: 14px;
+            line-height: 1.75;
+            color: var(--ink2);
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* AI analysis block */
+        .ai-block {
+            padding: 14px 22px;
+            background: var(--purple2);
+            border-bottom: 1px solid #E9D5FF;
+        }
+
+        .ai-block-head {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--purple);
+            margin-bottom: 10px;
+        }
+
+        .ai-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 7px;
+            font-size: 13px;
+        }
+
+        .ai-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .ai-row-lbl {
+            font-weight: 700;
+            color: var(--ink);
+            min-width: 64px;
+            flex-shrink: 0;
+        }
+
+        .ai-row-val {
+            color: var(--ink2);
+        }
+
+        .ai-row-val.blue {
+            color: var(--blue);
+            font-weight: 500;
+        }
+
+        .ai-row-val.orange {
+            color: var(--orange);
+            font-weight: 500;
+        }
+
+        /* Block notice */
+        .block-notice {
+            margin: 0 22px 0;
+            padding: 9px 13px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .bn-warn {
+            background: var(--amber2);
+            border: 1px solid #FDE68A;
+            color: #92400E;
+        }
+
+        .bn-scam {
+            background: var(--red2);
+            border: 1px solid #FCA5A5;
+            color: var(--red);
+        }
+
+        /* Action bar */
+        .action-bar {
+            padding: 12px 22px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            border-top: 1px solid var(--border);
+            background: var(--bg);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: all 150ms var(--ease);
+            font-family: inherit;
+            white-space: nowrap;
+        }
+
+        .btn:active {
+            transform: scale(.97);
+        }
+
+        .btn-dark {
+            background: var(--ink);
+            color: white;
+        }
+
+        .btn-dark:hover {
+            background: #2A2A2A;
+        }
+
+        .btn-outline {
+            background: var(--white);
+            color: var(--ink2);
+            border: 1.5px solid var(--border2);
+        }
+
+        .btn-outline:hover {
+            background: var(--bg);
+            border-color: var(--ink2);
+        }
+
+        .btn-ghost {
+            background: none;
+            color: var(--muted);
+            padding: 7px 10px;
+        }
+
+        .btn-ghost:hover {
+            background: var(--border);
+            color: var(--ink);
+        }
+
+        .btn-danger {
+            background: var(--red2);
+            color: var(--red);
+            border: 1.5px solid #FCA5A5;
+        }
+
+        .btn-danger:hover {
+            background: #FEE2E2;
+        }
+
+        .btn-sm {
+            padding: 5px 11px;
+            font-size: 12px;
+        }
+
+        .btn-loading {
+            opacity: .7;
+            pointer-events: none;
+        }
+
+        /* Feedback chips */
+        .feedback-row {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .fb-label {
+            font-size: 10.5px;
+            font-weight: 600;
+            color: var(--muted2);
+            text-transform: uppercase;
+            letter-spacing: .4px;
+        }
+
+        .fb-btn {
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 11.5px;
+            font-weight: 600;
+            background: var(--white);
+            border: 1.5px solid var(--border);
+            color: var(--ink2);
+            cursor: pointer;
+            transition: all 120ms var(--ease);
+        }
+
+        .fb-btn:hover {
+            border-color: var(--blue3);
+            color: var(--blue);
+        }
+
+        .fb-btn.active {
+            background: var(--blue);
+            color: white;
+            border-color: var(--blue);
+        }
+
+        /* Draft section */
+        .draft-section {
+            border-top: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .draft-toggle-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 22px;
+            width: 100%;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--ink2);
+            transition: background 120ms;
+            text-align: left;
+        }
+
+        .draft-toggle-btn:hover {
+            background: var(--bg);
+        }
+
+        .draft-cat {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            padding: 3px 7px;
+            border-radius: 4px;
+            background: var(--ink);
+            color: white;
+        }
+
+        .draft-cat.student {
+            background: var(--green);
+        }
+
+        .draft-cat.business {
+            background: var(--blue);
+        }
+
+        .draft-arrow {
+            margin-left: auto;
+            color: var(--muted2);
+            font-size: 11px;
+            transition: transform 200ms var(--ease);
+        }
+
+        .draft-arrow.open {
+            transform: rotate(180deg);
+        }
+
+        .draft-body {
+            padding: 4px 22px 16px;
+            animation: expandIn 220ms var(--ease) both;
+        }
+
+        @keyframes expandIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .draft-textarea {
+            width: 100%;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius);
+            padding: 12px 14px;
+            font-size: 13.5px;
+            color: var(--ink);
+            line-height: 1.7;
+            background: var(--white);
+            resize: vertical;
+            min-height: 110px;
+            transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease);
+        }
+
+        .draft-textarea:focus {
+            border-color: var(--blue3);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
+        }
+
+        .draft-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .draft-note {
+            margin-top: 8px;
+            font-size: 11px;
+            color: var(--muted2);
+            line-height: 1.4;
+        }
+
+        .draft-saved {
+            font-size: 11px;
+            color: var(--green);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            opacity: 0;
+            transition: opacity 200ms;
+        }
+
+        .draft-saved.show {
+            opacity: 1;
+        }
+
+        /* Skeleton loader */
+        .skeleton {
+            background: linear-gradient(90deg, var(--border) 25%, var(--bg) 50%, var(--border) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.4s infinite;
+            border-radius: 4px;
+            height: 14px;
+            margin-bottom: 8px;
+        }
+
+        @keyframes shimmer {
+            from { background-position: 200% 0; }
+            to { background-position: -200% 0; }
+        }
+
+        /* ── RIGHT PANEL ── */
+        .right-panel {
+            width: 280px;
+            min-width: 280px;
+            border-left: 1px solid var(--border);
+            background: var(--white);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .right-panel::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        .right-panel::-webkit-scrollbar-thumb {
+            background: var(--border2);
+        }
+
+        .widget {
+            border-bottom: 1px solid var(--border);
+        }
+
+        .widget-head {
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .widget-title {
+            font-size: 10.5px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .widget-badge {
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 10px;
+        }
+
+        .wb-red {
+            background: var(--red2);
+            color: var(--red);
+        }
+
+        .wb-green {
+            background: var(--green2);
+            color: var(--green);
+        }
+
+        .wb-orange {
+            background: var(--orange2);
+            color: var(--orange);
+        }
+
+        .wb-amber {
+            background: var(--amber2);
+            color: var(--amber);
+        }
+
+        .wb-blue {
+            background: var(--blue2);
+            color: var(--blue);
+        }
+
+        .widget-body {
+            padding: 12px 16px;
+        }
+
+        /* Digest */
+        .digest-num {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: var(--orange);
+            line-height: 1;
+            margin-bottom: 3px;
+        }
+
+        .digest-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--ink);
+            margin-bottom: 6px;
+            line-height: 1.3;
+        }
+
+        .digest-sub {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        .digest-next {
+            background: var(--blue2);
+            border: 1px solid var(--blue3);
+            border-radius: 6px;
+            padding: 9px 12px;
+            font-size: 12px;
+            color: var(--blue);
+            font-weight: 500;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .digest-next strong {
+            font-weight: 800;
+            display: block;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            margin-bottom: 2px;
+        }
+
+        .digest-mini {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: 6px;
+            background: var(--bg);
+            margin-bottom: 6px;
+            cursor: pointer;
+            transition: background 120ms var(--ease);
+        }
+
+        .digest-mini:last-child {
+            margin-bottom: 0;
+        }
+
+        .digest-mini:hover {
+            background: var(--blue2);
+        }
+
+        .dm-score {
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 5px;
+            border-radius: 3px;
+            background: var(--white);
+            color: var(--muted2);
+            border: 1px solid var(--border);
+            min-width: 38px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .dm-score.high {
+            background: var(--red2);
+            color: var(--red);
+            border-color: #FCA5A5;
+        }
+
+        .dm-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .dm-title {
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 1px;
+        }
+
+        .dm-sender {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .dm-action-btn {
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--blue);
+            padding: 3px 7px;
+            border-radius: 4px;
+            background: var(--blue2);
+            border: none;
+            cursor: pointer;
+            flex-shrink: 0;
+            white-space: nowrap;
+            transition: background 120ms;
+        }
+
+        .dm-action-btn:hover {
+            background: var(--blue3);
+        }
+
+        /* Commits */
+        .commit-item {
+            padding: 10px 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border: 1px solid;
+            cursor: pointer;
+            transition: opacity 150ms var(--ease), transform 300ms var(--ease);
+        }
+
+        .commit-item.resolving {
+            opacity: 0;
+            transform: translateX(20px);
+        }
+
+        .commit-item.overdue {
+            background: var(--red2);
+            border-color: #FCA5A5;
+        }
+
+        .commit-item.pending {
+            background: var(--amber2);
+            border-color: #FCD34D;
+        }
+
+        .commit-tag {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .6px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .commit-tag.overdue {
+            color: var(--red);
+        }
+
+        .commit-tag.pending {
+            color: var(--amber);
+        }
+
+        .commit-title {
+            font-size: 12.5px;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 2px;
+        }
+
+        .commit-sender {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        /* Arrival rows */
+        .arrival-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 9px 0;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: background 120ms;
+        }
+
+        .arrival-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .arrival-row:hover .arrival-title {
+            color: var(--blue);
+        }
+
+        .arr-num {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted2);
+            min-width: 18px;
+            padding-top: 2px;
+        }
+
+        .arr-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .arrival-title {
+            font-size: 12.5px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 2px;
+            transition: color 120ms;
+        }
+
+        .arrival-sender {
+            font-size: 11.5px;
+            color: var(--blue);
+            font-weight: 500;
+        }
+
+        .arrival-desc {
+            font-size: 11px;
+            color: var(--muted2);
+        }
+
+        .arr-score {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 5px;
+            border-radius: 3px;
+            background: var(--bg);
+            color: var(--muted2);
+            border: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        /* ── KEYBOARD SHORTCUT TOOLTIP ── */
+        .kbd-hint {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--ink);
+            color: white;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 12px;
+            line-height: 1.8;
+            opacity: 0;
+            transform: translateY(8px);
+            transition: all 200ms var(--ease);
+            pointer-events: none;
+            z-index: 500;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, .2);
+        }
+
+        .kbd-hint.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .kbd-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        kbd {
+            background: rgba(255, 255, 255, .15);
+            border-radius: 4px;
+            padding: 1px 6px;
+            font-size: 11px;
+            font-weight: 700;
+            font-family: inherit;
+            min-width: 22px;
+            text-align: center;
+        }
+
+        /* ── TOAST ── */
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        .toast {
+            background: var(--ink2);
+            color: white;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, .18);
+            animation: toastIn 220ms var(--ease) both;
+            pointer-events: all;
+        }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .toast-undo {
+            background: none;
+            border: none;
+            color: #93C5FD;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            padding: 0;
+            font-family: inherit;
+        }
+
+        .toast-undo:hover {
+            color: white;
+        }
+
+        /* ── NEW EMAIL BANNER ── */
+        .new-email-banner {
+            position: fixed;
+            top: 64px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            background: var(--ink2);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 500;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, .2);
+            opacity: 0;
+            transition: all 220ms var(--ease);
+            pointer-events: none;
+        }
+
+        .new-email-banner.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+            pointer-events: all;
+        }
+
+        .banner-view-btn {
+            background: var(--blue);
+            border: none;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 120ms;
+        }
+
+        .banner-view-btn:hover {
+            background: #1D4ED8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ── TOP BAR ── -->
+    <header class="topbar">
+        <a class="logo" href="#">
+            <span class="logo-m">M</span>ail<span class="logo-odi">Odi</span>
+        </a>
+        <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input class="search-input" id="searchInput" type="text" placeholder="Search emails, contacts, subjects…" onfocus="searchFocus()" onblur="searchBlur()">
+        </div>
+        <div class="topbar-right">
+            <button class="topbar-pill" id="kbdBtn" onclick="toggleKbd()" title="Keyboard shortcuts">⌨️ Shortcuts</button>
+            <span class="topbar-pill live"><span class="live-dot"></span>Live Gmail</span>
+            <button class="avatar-btn" title="Wasif Ali">W</button>
+        </div>
+    </header>
+
+    <div class="layout">
+
+        <!-- ── NAV SIDEBAR ── -->
+        <nav class="nav">
+            <button class="nav-compose" onclick="showComposing()">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path d="M12 5H5a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-7" />
+                    <path d="M18.37 2.63a2 2 0 112.83 2.83L12 14.5l-4 1 1-4z" />
+                </svg>
+                Compose
+            </button>
+
+            <div class="nav-item active">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M20 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2z" />
+                    <path d="M22 6l-10 7L2 6" />
+                </svg>
+                Priorities
+                <span class="nav-count red">10</span>
+            </div>
+            <div class="nav-item">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z" />
+                </svg>
+                Follow-ups
+                <span class="nav-count">0</span>
+            </div>
+            <div class="nav-item">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+                Commitments
+                <span class="nav-count" style="color:var(--amber)">2</span>
+            </div>
+            <div class="nav-item">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <rect x="3" y="4" width="18" height="18" rx="2" />
+                    <path d="M16 2v4M8 2v4M3 10h18" />
+                </svg>
+                Daily Digest
+            </div>
+            <div class="nav-divider"></div>
+            <div class="nav-section-label">Account</div>
+            <div class="nav-item">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+                </svg>
+                Profile
+            </div>
+            <div class="nav-item">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" />
+                </svg>
+                Settings
+            </div>
+        </nav>
+
+        <!-- ── INBOX PANE ── -->
+        <aside class="inbox-pane">
+            <div class="inbox-toolbar">
+                <div class="inbox-toolbar-title">Inbox</div>
+                <div class="toolbar-count">10</div>
+                <div class="toolbar-spacer"></div>
+                <button class="toolbar-btn" title="Refresh" onclick="showNewEmailBanner()">↻</button>
+                <button class="toolbar-btn" title="Filter">⊟</button>
+            </div>
+            <div class="stats-strip">
+                <div class="stat-cell">
+                    <div class="stat-num orange">10</div>
+                    <div class="stat-lbl">Urgent</div>
+                </div>
+                <div class="stat-cell">
+                    <div class="stat-num" style="font-size:18px;letter-spacing:-.5px">8<span style="font-size:13px;color:var(--muted2);font-weight:500">/50</span></div>
+                    <div class="stat-lbl">Analyzed</div>
+                </div>
+                <div class="stat-cell">
+                    <div class="stat-num green">2.5h</div>
+                    <div class="stat-lbl">Saved</div>
+                </div>
+            </div>
+            <div class="filter-tabs">
+                <button class="filter-tab active" onclick="setFilter(this)">All</button>
+                <button class="filter-tab" onclick="setFilter(this)">Urgent</button>
+                <button class="filter-tab" onclick="setFilter(this)">Blocked</button>
+                <button class="filter-tab" onclick="setFilter(this)">Reviewed</button>
+            </div>
+
+            <div class="email-list" id="emailList">
+                <div class="group-label">🔴 Action needed</div>
+
+                <!-- Email 1 — ACTIVE, UNREAD -->
+                <div class="email-row unread active" id="row-1" onclick="selectRow('1')" onmouseenter="showPeek('1',this)" onmouseleave="hidePeek()">
+                    <div class="er-checkbox" onclick="event.stopPropagation()">✓</div>
+                    <div class="er-dot red"></div>
+                    <div class="er-body">
+                        <div class="er-top">
+                            <div class="er-sender">Ui Iu</div>
+                            <div class="er-score s-red">AI 100</div>
+                        </div>
+                        <div class="er-subject">MAILODI FINAL PIPELINE TEST</div>
+                        <div class="er-preview">Hi Wasif, Please send me the final project report…</div>
+                    </div>
+                    <div class="er-hover-actions">
+                        <button class="er-action-btn" onclick="archiveRow(event,'1')" title="Archive">✓</button>
+                        <button class="er-action-btn" title="Star">☆</button>
+                        <button class="er-action-btn" title="More">…</button>
+                    </div>
+                </div>
+
+                <!-- Email 2 -->
+                <div class="email-row unread" id="row-2" onclick="selectRow('2')" onmouseenter="showPeek('2',this)" onmouseleave="hidePeek()">
+                    <div class="er-checkbox" onclick="event.stopPropagation()">✓</div>
+                    <div class="er-dot red"></div>
+                    <div class="er-body">
+                        <div class="er-top">
+                            <div class="er-sender">Google</div>
+                            <div class="er-score s-red">AI 85</div>
+                        </div>
+                        <div class="er-subject">Security alert for support@mailodi.com</div>
+                        <div class="er-preview">iamwasifali9734@gmail.com is the recovery email…</div>
+                    </div>
+                    <div class="er-hover-actions">
+                        <button class="er-action-btn" onclick="archiveRow(event,'2')" title="Archive">✓</button>
+                        <button class="er-action-btn" title="Star">☆</button>
+                        <button class="er-action-btn" title="More">…</button>
+                    </div>
+                </div>
+
+                <!-- Email 3 -->
+                <div class="email-row" id="row-3" onclick="selectRow('3')" onmouseenter="showPeek('3',this)" onmouseleave="hidePeek()">
+                    <div class="er-checkbox" onclick="event.stopPropagation()">✓</div>
+                    <div class="er-dot red"></div>
+                    <div class="er-body">
+                        <div class="er-top">
+                            <div class="er-sender">PostHog</div>
+                            <div class="er-score s-red">AI 85</div>
+                        </div>
+                        <div class="er-subject">Verify your PostHog login</div>
+                        <div class="er-preview">This email is important. Verify it's you…</div>
+                    </div>
+                    <div class="er-hover-actions">
+                        <button class="er-action-btn" onclick="archiveRow(event,'3')" title="Archive">✓</button>
+                        <button class="er-action-btn" title="Star">☆</button>
+                        <button class="er-action-btn" title="More">…</button>
+                    </div>
+                </div>
+
+                <!-- Email 4 -->
+                <div class="email-row" id="row-4" onclick="selectRow('4')" onmouseenter="showPeek('4',this)" onmouseleave="hidePeek()">
+                    <div class="er-checkbox" onclick="event.stopPropagation()">✓</div>
+                    <div class="er-dot amber"></div>
+                    <div class="er-body">
+                        <div class="er-top">
+                            <div class="er-sender">OpenAI</div>
+                            <div class="er-score s-amber">AI 85</div>
+                        </div>
+                        <div class="er-subject">New sign-in to your OpenAI account</div>
+                        <div class="er-preview">July 14, 2026 at 9:35 PM (IST) — Durgapur, IN…</div>
+                    </div>
+                    <div class="er-hover-actions">
+                        <button class="er-action-btn" onclick="archiveRow(event,'4')" title="Archive">✓</button>
+                        <button class="er-action-btn" title="Star">☆</button>
+                        <button class="er-action-btn" title="More">…</button>
+                    </div>
+                </div>
+
+                <!-- Email 5 -->
+                <div class="email-row" id="row-5" onclick="selectRow('5')" onmouseenter="showPeek('5',this)" onmouseleave="hidePeek()">
+                    <div class="er-checkbox" onclick="event.stopPropagation()">✓</div>
+                    <div class="er-dot amber"></div>
+                    <div class="er-body">
+                        <div class="er-top">
+                            <div class="er-sender">Vercel</div>
+                            <div class="er-score s-amber">AI 85</div>
+                        </div>
+                        <div class="er-subject">New sign-in detected on your Vercel account</div>
+                        <div class="er-preview">Location: Asansol, West Bengal…</div>
+                    </div>
+                    <div class="er-hover-actions">
+                        <button class="er-action-btn" onclick="archiveRow(event,'5')" title="Archive">✓</button>
+                        <button class="er-action-btn" title="Star">☆</button>
+                        <button class="er-action-btn" title="More">…</button>
+                    </div>
+                </div>
+
+                <div class="group-label">🚫 No reply needed</div>
+
+                <!-- Email 6 -->
+                <div class="email-row" id="row-6" onclick="selectRow('6')" onmouseleave="hidePeek()">
+                    <div class="er-checkbox" onclick="event.stopPropagation()">✓</div>
+                    <div class="er-dot grey"></div>
+                    <div class="er-body">
+                        <div class="er-top">
+                            <div class="er-sender">Google</div>
+                            <div class="er-score s-grey">AI 85</div>
+                        </div>
+                        <div class="er-subject">Security alert — 2-Step Verification</div>
+                        <div class="er-preview">A new sign-in on Windows iamwasifali9734…</div>
+                    </div>
+                    <div class="er-hover-actions">
+                        <button class="er-action-btn" onclick="archiveRow(event,'6')" title="Archive">✓</button>
+                        <button class="er-action-btn" title="Star">☆</button>
+                        <button class="er-action-btn" title="More">…</button>
+                    </div>
+                </div>
+
+                <!-- Email 7 -->
+                <div class="email-row" id="row-7" onclick="selectRow('7')" onmouseleave="hidePeek()">
+                    <div class="er-checkbox" onclick="event.stopPropagation()">✓</div>
+                    <div class="er-dot grey"></div>
+                    <div class="er-body">
+                        <div class="er-top">
+                            <div class="er-sender">Wasif Ali (Google Docs)</div>
+                            <div class="er-score s-grey">AI 85</div>
+                        </div>
+                        <div class="er-subject">Document shared with you: 'Api keys'</div>
+                        <div class="er-preview">Wasif Ali has invited you to edit…</div>
+                    </div>
+                    <div class="er-hover-actions">
+                        <button class="er-action-btn" onclick="archiveRow(event,'7')" title="Archive">✓</button>
+                        <button class="er-action-btn" title="Star">☆</button>
+                        <button class="er-action-btn" title="More">…</button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Intelligence Peek Overlay -->
+        <div class="peek-overlay" id="peekOverlay">
+            <div class="peek-header">🧠 MailOdi Intelligence</div>
+            <div id="peekContent"></div>
+        </div>
+
+        <!-- ── READER PANE ── -->
+        <main class="reader-pane">
+            <div class="reader-inner">
+                <div class="greeting-row">
+                    <div>
+                        <div class="greeting">Good evening, Wasif.</div>
+                        <div class="greeting-sub">Your AI email chief of staff has 10 priority actions ready.</div>
+                    </div>
+                    <button class="sync-btn" onclick="showNewEmailBanner()">↻ Sync Gmail</button>
+                </div>
+
+                <!-- Thread Card -->
+                <div class="thread-card" id="threadCard">
+                    <div class="thread-header">
+                        <div class="thread-subject" id="threadSubject">MAILODI FINAL PIPELINE TEST</div>
+                        <div class="thread-meta">
+                            <div class="sender-avatar" id="senderAvatar">UI</div>
+                            <div class="sender-info">
+                                <div class="sender-name" id="senderName">Ui Iu</div>
+                                <div class="sender-email" id="senderEmail">ui.iu@example.com · Free email</div>
+                            </div>
+                            <div class="thread-score high" id="threadScore">AI 100</div>
+                        </div>
+                    </div>
+
+                    <div class="thread-body" id="threadBody">
+                        Hi Wasif,<br><br>
+                        Please send me the final project report by tomorrow evening.<br><br>
+                        Thanks,<br>
+                        Test Sender
+                    </div>
+
+                    <div class="ai-block">
+                        <div class="ai-block-head">✦ MailOdi Analysis</div>
+                        <div class="ai-row">
+                            <div class="ai-row-lbl">Summary</div>
+                            <div class="ai-row-val blue" id="aiSummary">Request includes a deadline — project report due tomorrow evening.</div>
+                        </div>
+                        <div class="ai-row">
+                            <div class="ai-row-lbl">Trust</div>
+                            <div class="ai-row-val orange" id="aiTrust">Free email sender — verify identity before acting on requests with deadlines.</div>
+                        </div>
+                    </div>
+
+                    <div class="action-bar">
+                        <button class="btn btn-dark" id="primaryBtn" onclick="handlePrimary()">Verify sender</button>
+                        <button class="btn btn-outline" onclick="toggleDraft()">✍ Draft reply</button>
+                        <button class="btn btn-ghost btn-sm" onclick="markReviewed()">Mark reviewed</button>
+                        <button class="btn btn-danger btn-sm" onclick="archiveFromReader()">Remove</button>
+                        <div class="feedback-row">
+                            <span class="fb-label">Priority?</span>
+                            <button class="fb-btn active" onclick="setFeedback(this,'correct')">✓ Correct</button>
+                            <button class="fb-btn" onclick="setFeedback(this,'high')">Too high</button>
+                            <button class="fb-btn" onclick="setFeedback(this,'low')">Too low</button>
+                            <button class="fb-btn" onclick="setFeedback(this,'ignore')">Ignore</button>
+                        </div>
+                    </div>
+
+                    <!-- Draft section -->
+                    <div class="draft-section" id="draftSection" style="display:none">
+                        <button class="draft-toggle-btn" onclick="toggleDraft()">
+                            <span class="draft-cat student" id="draftCat">STUDENT</span>
+                            Reply Draft v0
+                            <span class="draft-arrow open" id="draftArrow">▼</span>
+                        </button>
+                        <div class="draft-body">
+                            <textarea class="draft-textarea" id="draftText" oninput="autosaveDraft()" rows="6">Hi,
+
+Thanks for your email. I received your request about the final project report.
+
+I'll review this and get back to you shortly with the correct version.
+
+Best regards,
+Wasif</textarea>
+                            <div class="draft-actions">
+                                <button class="btn btn-dark btn-sm" onclick="copyDraft()">Copy</button>
+                                <button class="btn btn-outline btn-sm" onclick="openGmail()">Open in Gmail →</button>
+                                <button class="btn btn-ghost btn-sm" onclick="resetDraft()">Reset</button>
+                                <span class="draft-saved" id="draftSaved">✓ Draft saved</span>
+                            </div>
+                            <div class="draft-note">Direct sending requires Gmail send permission. Review before sending.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ── RIGHT PANEL ── -->
+        <aside class="right-panel">
+
+            <!-- Daily Digest -->
+            <div class="widget">
+                <div class="widget-head">
+                    <div class="widget-title">Daily Digest</div>
+                    <span class="widget-badge wb-orange">10 URGENT</span>
+                </div>
+                <div class="widget-body">
+                    <div class="digest-num">10</div>
+                    <div class="digest-title">emails need your attention.</div>
+                    <div class="digest-sub">Start with "MAILODI FINAL PIPELINE TEST" from Ui Iu — ranked highest from your latest sync.</div>
+                    <div class="digest-next">
+                        <strong>Next best action</strong>
+                        Verify sender: "MAILODI FINAL PIPELINE TEST"
+                    </div>
+                    <div class="digest-mini" onclick="selectRow('1')">
+                        <div class="dm-score high">AI 100</div>
+                        <div class="dm-info">
+                            <div class="dm-title">MAILODI FINAL PIPELINE TEST</div>
+                            <div class="dm-sender">Ui Iu</div>
+                        </div>
+                        <button class="dm-action-btn">Verify</button>
+                    </div>
+                    <div class="digest-mini" onclick="selectRow('2')">
+                        <div class="dm-score high">AI 85</div>
+                        <div class="dm-info">
+                            <div class="dm-title">Security alert for support@mailodi.com</div>
+                            <div class="dm-sender">Google</div>
+                        </div>
+                        <button class="dm-action-btn">Check</button>
+                    </div>
+                    <div class="digest-mini" onclick="selectRow('3')">
+                        <div class="dm-score high">AI 85</div>
+                        <div class="dm-info">
+                            <div class="dm-title">Verify your PostHog login</div>
+                            <div class="dm-sender">PostHog</div>
+                        </div>
+                        <button class="dm-action-btn">Check</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Commitments -->
+            <div class="widget">
+                <div class="widget-head">
+                    <div class="widget-title">Commitments</div>
+                    <span class="widget-badge wb-red">1 Overdue</span>
+                </div>
+                <div class="widget-body">
+                    <div class="commit-item overdue" id="commit-1" onclick="resolveCommit('1')">
+                        <div class="commit-tag overdue">You Owe — Overdue</div>
+                        <div class="commit-title">Review and respond: MAILODI FINAL PIPELINE TEST</div>
+                        <div class="commit-sender">Ui Iu · Click to resolve</div>
+                    </div>
+                    <div class="commit-item pending" id="commit-2" onclick="resolveCommit('2')">
+                        <div class="commit-tag pending">You Owe</div>
+                        <div class="commit-title">Review and respond: Hello, SONALI here…</div>
+                        <div class="commit-sender">Quora Digest · Click to resolve</div>
+                    </div>
+                    <button class="btn btn-outline btn-sm" style="width:100%;justify-content:center;margin-top:4px">Open all commitments</button>
+                </div>
+            </div>
+
+            <!-- Latest Arrivals -->
+            <div class="widget">
+                <div class="widget-head">
+                    <div class="widget-title">Latest Arrivals</div>
+                    <span class="widget-badge wb-green">● Live</span>
+                </div>
+                <div class="widget-body" style="padding-top:8px;padding-bottom:8px">
+                    <div class="arrival-row">
+                        <div class="arr-num">01</div>
+                        <div class="arr-info">
+                            <div class="arrival-title">You shared Google Account data with Clerk</div>
+                            <div class="arrival-sender">Google</div>
+                            <div class="arrival-desc">Worth scanning, not urgent yet</div>
+                        </div>
+                        <div class="arr-score">AI 10</div>
+                    </div>
+                    <div class="arrival-row">
+                        <div class="arr-num">02</div>
+                        <div class="arr-info">
+                            <div class="arrival-title">[Dev] New device signed in to your MailOdi account</div>
+                            <div class="arrival-sender">MailOdi</div>
+                            <div class="arrival-desc">Worth scanning, not urgent yet</div>
+                        </div>
+                        <div class="arr-score">AI 10</div>
+                    </div>
+                    <div class="arrival-row">
+                        <div class="arr-num">03</div>
+                        <div class="arr-info">
+                            <div class="arrival-title">Get 21 days ahead of other buyers + $200 off Flippa</div>
+                            <div class="arrival-sender">Tony @ Flippa</div>
+                            <div class="arrival-desc">Informational / promotional</div>
+                        </div>
+                        <div class="arr-score">AI 0</div>
+                    </div>
+                    <div class="arrival-row">
+                        <div class="arr-num">04</div>
+                        <div class="arr-info">
+                            <div class="arrival-title">sol cooked</div>
+                            <div class="arrival-sender">Vaibhav Sisinty</div>
+                            <div class="arrival-desc">Worth scanning, not urgent yet</div>
+                        </div>
+                        <div class="arr-score">AI 0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Follow-up Radar -->
+            <div class="widget">
+                <div class="widget-head">
+                    <div class="widget-title">Follow-up Radar</div>
+                    <span class="widget-badge wb-blue">0 due</span>
+                </div>
+                <div class="widget-body">
+                    <div style="text-align:center;padding:6px 0">
+                        <div style="font-size:13.5px;font-weight:700;margin-bottom:5px">No follow-ups due</div>
+                        <div style="font-size:12px;color:var(--muted);line-height:1.5">MailOdi found no relationship follow-up risk in the latest sync.</div>
+                    </div>
+                </div>
+            </div>
+
+        </aside>
+    </div>
+
+    <!-- Intelligence Peek (positioned by JS) -->
+    <!-- Toast container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- New email banner -->
+    <div class="new-email-banner" id="newEmailBanner">
+        3 new emails arrived
+        <button class="banner-view-btn" onclick="dismissBanner()">View</button>
+        <button style="background:none;border:none;color:rgba(255,255,255,.5);cursor:pointer;font-size:16px;padding:0 0 0 4px" onclick="dismissBanner()">×</button>
+    </div>
+
+    <!-- Keyboard shortcuts panel -->
+    <div class="kbd-hint" id="kbdHint">
+        <div class="kbd-row"><kbd>↑</kbd><kbd>↓</kbd> Navigate emails</div>
+        <div class="kbd-row"><kbd>E</kbd> Archive selected</div>
+        <div class="kbd-row"><kbd>R</kbd> Reply / draft</div>
+        <div class="kbd-row"><kbd>C</kbd> Compose new</div>
+        <div class="kbd-row"><kbd>/</kbd> Focus search</div>
+        <div class="kbd-row"><kbd>⌘K</kbd> Command search</div>
+    </div>
+
+    <script>
+        const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+        let currentRow = '1';
+        let draftOpen = false;
+        let kbdVisible = false;
+        let peekTimer = null;
+        let drafts = {};
+        let autosaveTimer = null;
+
+        const emailData = {
+            '1': {
+                subject: 'MAILODI FINAL PIPELINE TEST',
+                sender: 'Ui Iu',
+                email: 'ui.iu@example.com · Free email',
+                initials: 'UI',
+                score: 'AI 100',
+                scoreClass: 'high',
+                body: 'Hi Wasif,<br><br>Please send me the final project report by tomorrow evening.<br><br>Thanks,<br>Test Sender',
+                summary: 'Request includes a deadline — project report due tomorrow evening.',
+                trust: 'Free email sender — verify identity before acting on requests with deadlines.',
+                primaryBtn: 'Verify sender',
+                draftCat: 'student',
+                peek: {
+                    summary: 'Project report due tomorrow.',
+                    commitment: 'Send report by tomorrow evening.',
+                    action: 'Verify sender first, then respond.',
+                    trust: 'Free email — unverified'
+                }
+            },
+            '2': {
+                subject: 'Security alert for support@mailodi.com',
+                sender: 'Google',
+                email: 'accounts.google.com · Trusted',
+                initials: 'G',
+                score: 'AI 85',
+                scoreClass: 'high',
+                body: 'This is a copy of a security alert sent to support@mailodi.com. iamwasifali9734@gmail.com is the recovery email for this account. If you don\'t recognise this account, remove it.',
+                summary: 'Account security alert — review from official Google account page.',
+                trust: 'Sender domain matches a known trusted provider.',
+                primaryBtn: 'Check security',
+                draftCat: 'general',
+                peek: {
+                    summary: 'Security alert from Google.',
+                    commitment: 'Review account security.',
+                    action: 'Open Google account settings directly.',
+                    trust: 'Trusted sender — Google'
+                }
+            },
+            '3': {
+                subject: 'Verify your PostHog login',
+                sender: 'PostHog',
+                email: 'posthog.com · Trusted domain',
+                initials: 'PH',
+                score: 'AI 85',
+                scoreClass: 'high',
+                body: 'This email is important. Are you who you say you are? We got a login attempt. To continue, please verify it\'s you.',
+                summary: 'Login verification from PostHog — check if this was you.',
+                trust: 'Sender uses a dedicated domain with no obvious risk signals.',
+                primaryBtn: 'Check security',
+                draftCat: 'general',
+                peek: {
+                    summary: 'PostHog login verification.',
+                    commitment: 'Verify this login attempt.',
+                    action: 'Check security in PostHog account.',
+                    trust: 'Trusted sender — PostHog'
+                }
+            },
+            '4': {
+                subject: 'New sign-in to your OpenAI account',
+                sender: 'OpenAI',
+                email: 'openai.com · Trusted domain',
+                initials: 'OA',
+                score: 'AI 85',
+                scoreClass: 'med',
+                body: 'New sign-in details for your OpenAI account. Hello,<br><br>We noticed a new sign-in to your OpenAI account.<br>App: ChatGPT Web<br>Time: July 14, 2026 at 9:35 PM (IST)<br>Location: Durgapur, IN',
+                summary: 'Security notification — new sign-in to OpenAI detected.',
+                trust: 'Trusted sender — no reply needed, take action in app.',
+                primaryBtn: 'No reply needed',
+                draftCat: 'general',
+                peek: {
+                    summary: 'New OpenAI sign-in detected.',
+                    commitment: 'Review sign-in activity.',
+                    action: 'No reply needed — check app.',
+                    trust: 'Trusted — OpenAI'
+                }
+            },
+            '5': {
+                subject: 'New sign-in detected on your Vercel account',
+                sender: 'Vercel',
+                email: 'vercel.com · Trusted domain',
+                initials: 'V',
+                score: 'AI 85',
+                scoreClass: 'med',
+                body: 'Hello, Wasif. Your Vercel account iamwasifali9734@gmail.com was recently signed-in from a new location, device or browser:<br><br>Location: Asansol, West Bengal, IN',
+                summary: 'Security notification — new Vercel sign-in from Asansol.',
+                trust: 'Trusted sender — no reply needed, take action in app.',
+                primaryBtn: 'No reply needed',
+                draftCat: 'general',
+                peek: {
+                    summary: 'New Vercel sign-in from Asansol.',
+                    commitment: 'Review sign-in activity.',
+                    action: 'No reply needed — check Vercel.',
+                    trust: 'Trusted — Vercel'
+                }
+            },
+            '6': {
+                subject: 'Security alert — 2-Step Verification',
+                sender: 'Google',
+                email: 'accounts.google.com · Trusted',
+                initials: 'G',
+                score: 'AI 85',
+                scoreClass: 'grey',
+                body: 'A new sign-in on Windows iamwasifali9734@gmail.com. We noticed a new sign-in to your Google Account on a Windows device. If this was you, you don\'t need to do anything.',
+                summary: 'Security alert — new Windows sign-in to your Google account.',
+                trust: 'Sender domain matches a known trusted provider.',
+                primaryBtn: 'No reply needed',
+                draftCat: 'general',
+                peek: {
+                    summary: 'Google security alert — Windows.',
+                    commitment: 'Check if this was you.',
+                    action: 'No reply needed — check Google.',
+                    trust: 'Trusted — Google'
+                }
+            },
+            '7': {
+                subject: "Document shared with you: 'Api keys'",
+                sender: 'Wasif Ali (Google Docs)',
+                email: 'drive.google.com · Trusted',
+                initials: 'WA',
+                score: 'AI 85',
+                scoreClass: 'grey',
+                body: "Wasif Ali (wasifali9153@gmail.com) has invited you to edit the following document:<br><br><strong>Api keys</strong><br><br>Open — Does this item look suspicious? Block sender",
+                summary: 'Google Docs share notification — api keys document.',
+                trust: 'Reply-to domain does not match sender domain.',
+                primaryBtn: 'No reply needed',
+                draftCat: 'general',
+                peek: {
+                    summary: 'Document share: Api keys.',
+                    commitment: 'Review and check if this is legitimate.',
+                    action: 'Open document with caution.',
+                    trust: 'Reply-to mismatch — verify'
+                }
+            }
+        };
+
+        function selectRow(id, skipAnimation) {
+            // Remove active from all rows
+            document.querySelectorAll('.email-row').forEach(r => r.classList.remove('active'));
+            const row = document.getElementById('row-' + id);
+            if (!row) return;
+            row.classList.add('active');
+            row.classList.remove('unread');
+            currentRow = id;
+
+            // Animate thread card out then in
+            const card = document.getElementById('threadCard');
+            if (!skipAnimation) {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(6px)';
+            }
+
+            const d = emailData[id];
+            if (!d) return;
+
+            setTimeout(() => {
+                document.getElementById('threadSubject').textContent = d.subject;
+                document.getElementById('senderAvatar').textContent = d.initials;
+                document.getElementById('senderName').textContent = d.sender;
+                document.getElementById('senderEmail').textContent = d.email;
+                const sc = document.getElementById('threadScore');
+                sc.textContent = d.score;
+                sc.className = 'thread-score ' + d.scoreClass;
+                document.getElementById('threadBody').innerHTML = d.body;
+                document.getElementById('aiSummary').textContent = d.summary;
+                document.getElementById('aiTrust').textContent = d.trust;
+                document.getElementById('primaryBtn').textContent = d.primaryBtn;
+                document.getElementById('draftCat').textContent = d.draftCat.toUpperCase();
+                document.getElementById('draftCat').className = 'draft-cat ' + d.draftCat;
+
+                if (drafts[id]) {
+                    document.getElementById('draftText').value = drafts[id];
+                } else {
+                    document.getElementById('draftText').value = `Hi ${d.sender},\n\nThank you for your message regarding "${d.subject.substring(0,40)}".\n\nI'll review this and get back to you shortly.\n\nBest regards,\nWasif`;
+                }
+
+                if (!skipAnimation) {
+                    card.style.transition = `opacity 200ms ${EASE}, transform 200ms ${EASE}`;
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }
+            }, skipAnimation ? 0 : 80);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', e => {
+            const active = document.activeElement;
+            const isTyping = active.tagName === 'INPUT' || active.tagName === 'TEXTAREA';
+
+            if (!isTyping) {
+                if (e.key === 'ArrowDown' || e.key === 'j') {
+                    const next = Math.min(7, parseInt(currentRow) + 1);
+                    selectRow(String(next));
+                }
+                if (e.key === 'ArrowUp' || e.key === 'k') {
+                    const prev = Math.max(1, parseInt(currentRow) - 1);
+                    selectRow(String(prev));
+                }
+                if (e.key === 'e' || e.key === 'E') {
+                    archiveRow(null, currentRow);
+                }
+                if (e.key === 'r' || e.key === 'R') {
+                    if (!draftOpen) toggleDraft();
+                }
+                if (e.key === 'c' || e.key === 'C') {
+                    showComposing();
+                }
+                if (e.key === '/') {
+                    e.preventDefault();
+                    document.getElementById('searchInput').focus();
+                }
+                if (e.key === '?') {
+                    toggleKbd();
+                }
+            }
+            if (e.key === 'Escape') {
+                document.getElementById('searchInput').blur();
+                if (kbdVisible) toggleKbd();
+            }
+        });
+
+        function setFilter(btn) {
+            document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        function toggleDraft() {
+            draftOpen = !draftOpen;
+            const sec = document.getElementById('draftSection');
+            const arrow = document.getElementById('draftArrow');
+            sec.style.display = draftOpen ? 'block' : 'none';
+            arrow.classList.toggle('open', draftOpen);
+            if (draftOpen) {
+                setTimeout(() => document.getElementById('draftText').focus(), 50);
+            }
+        }
+
+        function autosaveDraft() {
+            clearTimeout(autosaveTimer);
+            autosaveTimer = setTimeout(() => {
+                drafts[currentRow] = document.getElementById('draftText').value;
+                const saved = document.getElementById('draftSaved');
+                saved.classList.add('show');
+                setTimeout(() => saved.classList.remove('show'), 2000);
+            }, 800);
+        }
+
+        function copyDraft() {
+            const ta = document.getElementById('draftText');
+            navigator.clipboard.writeText(ta.value).catch(() => {});
+            showToast('✓ Draft copied to clipboard');
+        }
+
+        function openGmail() {
+            const ta = document.getElementById('draftText');
+            const d = emailData[currentRow];
+            const body = encodeURIComponent(ta.value);
+            const subj = encodeURIComponent('Re: ' + (d ? d.subject : ''));
+            window.open(`https://mail.google.com/mail/?view=cm&su=${subj}&body=${body}`, '_blank');
+        }
+
+        function resetDraft() {
+            delete drafts[currentRow];
+            const d = emailData[currentRow];
+            document.getElementById('draftText').value = `Hi ${d ? d.sender : ''},\n\nThank you for your message.\n\nBest regards,\nWasif`;
+        }
+
+        function handlePrimary() {
+            const btn = document.getElementById('primaryBtn');
+            const orig = btn.textContent;
+            btn.classList.add('btn-loading');
+            btn.textContent = 'Processing…';
+            setTimeout(() => {
+                btn.classList.remove('btn-loading');
+                btn.textContent = orig;
+                showToast('✓ Action completed');
+            }, 1400);
+        }
+
+        function markReviewed() {
+            showToast('✓ Marked as reviewed', true);
+            const row = document.getElementById('row-' + currentRow);
+            if (row) {
+                row.style.opacity = '.4';
+                setTimeout(() => {
+                    row.style.opacity = '1';
+                }, 3000);
+            }
+        }
+
+        function archiveRow(evt, id) {
+            if (evt) evt.stopPropagation();
+            const row = document.getElementById('row-' + id);
+            if (!row) return;
+            row.style.transition = 'all 280ms cubic-bezier(0.4,0,0.2,1)';
+            row.style.opacity = '0';
+            row.style.transform = 'translateX(-16px)';
+            row.style.maxHeight = row.offsetHeight + 'px';
+            setTimeout(() => {
+                row.style.maxHeight = '0';
+                row.style.padding = '0';
+                row.style.borderWidth = '0';
+                row.style.overflow = 'hidden';
+            }, 180);
+            showToast('Archived', false, () => {
+                row.style.transition = 'all 220ms var(--ease)';
+                row.style.opacity = '1';
+                row.style.transform = 'none';
+                row.style.maxHeight = '';
+                row.style.padding = '';
+                row.style.borderWidth = '';
+                row.style.overflow = '';
+            });
+            if (id === currentRow) {
+                const next = Math.min(7, parseInt(id) + 1);
+                if (next !== parseInt(id)) selectRow(String(next));
+            }
+        }
+
+        function archiveFromReader() {
+            archiveRow(null, currentRow);
+        }
+
+        function setFeedback(btn, type) {
+            btn.closest('.feedback-row').querySelectorAll('.fb-btn').forEach(b => {
+                b.classList.remove('active');
+                b.textContent = b.textContent.replace('✓ ', '');
+            });
+            btn.classList.add('active');
+            btn.textContent = '✓ ' + btn.textContent.replace('✓ ', '');
+            showToast(`✓ Feedback saved: ${type}`);
+        }
+
+        function resolveCommit(id) {
+            const el = document.getElementById('commit-' + id);
+            if (!el) return;
+            el.classList.add('resolving');
+            showToast('✓ Commitment resolved', true);
+            setTimeout(() => {
+                el.style.display = 'none';
+                el.classList.remove('resolving');
+            }, 350);
+        }
+
+        // Peek overlay
+        const peekContents = {
+            '1': {
+                title: '📩 MAILODI FINAL PIPELINE TEST',
+                summary: 'Project report requested with a deadline of tomorrow evening.',
+                commitment: 'Send final project report.',
+                action: 'Reply today',
+                trust: 'Free email — verify first'
+            },
+            '2': {
+                title: '📩 Security alert — Google',
+                summary: 'Security copy alert. Recovery email confirmed.',
+                commitment: 'Check account if sign-in unrecognised.',
+                action: 'No reply — check Google',
+                trust: 'Trusted sender'
+            },
+            '3': {
+                title: '📩 Verify PostHog login',
+                summary: 'Login verification for your PostHog account.',
+                commitment: 'Confirm if this was you.',
+                action: 'No reply — check PostHog',
+                trust: 'Trusted sender'
+            },
+            '4': {
+                title: '📩 OpenAI sign-in',
+                summary: 'New sign-in from Durgapur, IN on July 14.',
+                commitment: 'Review sign-in activity.',
+                action: 'No reply — check app',
+                trust: 'Trusted — OpenAI'
+            },
+            '5': {
+                title: '📩 Vercel sign-in',
+                summary: 'New sign-in from Asansol, West Bengal.',
+                commitment: 'Check if this was you.',
+                action: 'No reply — check Vercel',
+                trust: 'Trusted — Vercel'
+            },
+        };
+
+        function showPeek(id, rowEl) {
+            clearTimeout(peekTimer);
+            peekTimer = setTimeout(() => {
+                const p = peekContents[id];
+                if (!p) return;
+                const overlay = document.getElementById('peekOverlay');
+                document.getElementById('peekContent').innerHTML = `
+      <div class="peek-row"><span class="peek-icon">🧠</span><span class="peek-label">Summary</span><span class="peek-val">${p.summary}</span></div>
+      <div class="peek-row"><span class="peek-icon">📌</span><span class="peek-label">Action</span><span class="peek-val urgent">${p.commitment}</span></div>
+      <div class="peek-row"><span class="peek-icon">💡</span><span class="peek-label">Suggested</span><span class="peek-val">${p.action}</span></div>
+      <div class="peek-row"><span class="peek-icon">🔒</span><span class="peek-label">Trust</span><span class="peek-val">${p.trust}</span></div>
+    `;
+                const rect = rowEl.getBoundingClientRect();
+                overlay.style.top = (rect.top + window.scrollY) + 'px';
+                overlay.style.left = (rect.right + 8) + 'px';
+                overlay.classList.add('visible');
+            }, 600);
+        }
+
+        function hidePeek() {
+            clearTimeout(peekTimer);
+            document.getElementById('peekOverlay').classList.remove('visible');
+        }
+
+        // Toast
+        function showToast(msg, withUndo = false, undoFn = null) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = msg;
+            if (withUndo && undoFn) {
+                const ub = document.createElement('button');
+                ub.className = 'toast-undo';
+                ub.textContent = 'Undo';
+                ub.onclick = () => {
+                    undoFn();
+                    toast.remove();
+                };
+                toast.appendChild(ub);
+            }
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.transition = 'opacity 200ms, transform 200ms';
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 200);
+            }, withUndo ? 4000 : 2200);
+        }
+
+        // New email banner
+        function showNewEmailBanner() {
+            const b = document.getElementById('newEmailBanner');
+            b.classList.add('show');
+            setTimeout(() => b.classList.remove('show'), 5000);
+        }
+
+        function dismissBanner() {
+            document.getElementById('newEmailBanner').classList.remove('show');
+            showToast('✓ Gmail synced');
+        }
+
+        // Search
+        function searchFocus() {
+            document.querySelector('.search-wrap').style.transform = 'scale(1.01)';
+        }
+
+        function searchBlur() {
+            document.querySelector('.search-wrap').style.transform = '';
+        }
+
+        // Keyboard shortcut hint
+        function toggleKbd() {
+            kbdVisible = !kbdVisible;
+            document.getElementById('kbdHint').classList.toggle('visible', kbdVisible);
+        }
+
+        // Compose
+        function showComposing() {
+            showToast('✉ Compose window — opening in Gmail');
+            setTimeout(() => window.open('https://mail.google.com/mail/?view=cm', '_blank'), 400);
+        }
+
+        // Init
+        selectRow('1', true);
+    </script>
+</body>
+
+</html>
