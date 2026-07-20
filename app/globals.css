@@ -9517,6 +9517,156 @@ h1,
   margin-top: 12px;
 }
 
+.referenceDashboard .priorityCardContent {
+  min-height: 0;
+  padding: 18px 70px 16px 48px;
+}
+
+.referenceDashboard .prioritySenderLine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin-bottom: 6px;
+}
+
+.referenceDashboard .prioritySenderLine > strong {
+  overflow: hidden;
+  color: #555;
+  font-size: 12px;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.referenceDashboard .prioritySenderLine .messageTimestamp {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.referenceDashboard .priorityCardContent > h3 {
+  max-width: 760px;
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 850;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.referenceDashboard .priorityCardContent > .priorityPreview {
+  max-width: 860px;
+  margin: 5px 0 12px;
+  display: -webkit-box;
+  overflow: hidden;
+  color: #68758f;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+
+.referenceDashboard .priorityReasonBlock {
+  max-width: 860px;
+  padding: 10px 12px;
+  border-left: 3px solid #d0cec9;
+  border-radius: 0 7px 7px 0;
+  background: #fafaf8;
+}
+
+.referenceDashboard .priorityReasonBlock > span,
+.referenceDashboard .priorityNextAction > span {
+  display: block;
+  color: #777;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.referenceDashboard .priorityReasonBlock > p {
+  margin: 3px 0 0;
+  color: #292929;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.referenceDashboard .priorityCardSignals {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.referenceDashboard .priorityStatusChip,
+.referenceDashboard .prioritySignal {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 5px 9px;
+  border: 1px solid #e5e3de;
+  border-radius: 999px;
+  background: #fff;
+  color: #555;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.referenceDashboard .prioritySignal {
+  gap: 5px;
+}
+
+.referenceDashboard .prioritySignal small {
+  color: #8b94a5;
+  font-size: 10px;
+}
+
+.referenceDashboard .prioritySignal strong {
+  font-size: 11px;
+}
+
+.referenceDashboard .prioritySignal.urgency-high strong {
+  color: #b42318;
+}
+
+.referenceDashboard .prioritySignal.urgency-medium strong {
+  color: #9a6700;
+}
+
+.referenceDashboard .prioritySignal.urgency-low strong {
+  color: #68758f;
+}
+
+.referenceDashboard .prioritySignal.isMuted {
+  color: #8b94a5;
+  font-weight: 600;
+}
+
+.referenceDashboard .priorityNextAction {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.referenceDashboard .priorityNextAction > strong {
+  color: #292929;
+  font-size: 12px;
+}
+
+.referenceDashboard .priorityCardContent > .senderTrustLine {
+  margin-top: 8px;
+}
+
+.referenceDashboard .priorityActions > .emailReaderTrigger,
+.referenceDashboard .priorityActions > .mailodiReplyButton,
+.referenceDashboard .priorityActions > .gmailHandoffLink {
+  min-width: 116px;
+}
+
 .referenceDashboard .dashboardRightRail {
   background: #f2f0eb;
 }
@@ -9659,6 +9809,34 @@ h1,
 }
 
 @media (max-width: 720px) {
+  .referenceDashboard .priorityCardContent {
+    padding: 18px 18px 14px 42px;
+  }
+
+  .referenceDashboard .prioritySenderLine {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .referenceDashboard .priorityCardContent > h3 {
+    white-space: normal;
+  }
+
+  .referenceDashboard .priorityCardContent > .priorityPreview {
+    -webkit-line-clamp: 2;
+  }
+
+  .referenceDashboard .priorityCardSignals {
+    align-items: flex-start;
+  }
+
+  .referenceDashboard .priorityNextAction {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 2px;
+  }
+
   .referenceDashboard .priorityCard > div:first-child {
     min-height: 0;
     padding: 18px 18px 14px 42px;
@@ -9728,6 +9906,103 @@ h1,
   gap: 0.5rem;
   align-items: center;
   margin-bottom: 0.55rem;
+}
+
+.commitmentTiming {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.commitmentStatus,
+.commitmentTiming time,
+.commitmentNoDueDate {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  border-radius: 999px;
+  padding: 0.3rem 0.55rem;
+  background: #f8fafc;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.commitmentStatus.overdue {
+  background: #ffe5e5;
+  color: #b42318;
+}
+
+.commitmentStatus.soon {
+  background: #fff1c7;
+  color: #a35200;
+}
+
+.commitmentStatus.upcoming {
+  background: #e7fff2;
+  color: #057647;
+}
+
+.commitmentCardContent {
+  min-width: 0;
+}
+
+.commitmentNextAction {
+  margin-bottom: 0.8rem !important;
+  color: var(--ink) !important;
+}
+
+.commitmentNextAction strong,
+.emailReaderCommitmentNext strong {
+  color: var(--accent);
+}
+
+.commitmentDetails {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.commitmentDetails > div {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.commitmentDetails dt {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.commitmentDetails dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-size: 0.82rem;
+}
+
+.commitmentSourceSnippet {
+  margin-top: 0.8rem !important;
+}
+
+.commitmentMiniItem .commitmentTiming {
+  justify-content: space-between;
+}
+
+.commitmentMiniItem .commitmentTiming span,
+.commitmentMiniItem .commitmentTiming time {
+  font-size: 0.58rem;
+}
+
+.commitmentMiniAction {
+  color: var(--ink) !important;
+  font-weight: 800;
 }
 
 .commitmentDue {
@@ -10135,6 +10410,23 @@ h1,
 .emailReaderCommitmentCard > strong {
   display: block;
   margin-bottom: 10px;
+}
+
+.emailReaderCommitmentHeading {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.emailReaderCommitmentHeading > strong {
+  line-height: 1.35;
+}
+
+.emailReaderCommitmentNext {
+  margin: 10px 0 0;
+  color: var(--ink2);
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .emailReaderCommitmentCard dl,

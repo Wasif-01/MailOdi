@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { CommitmentTiming, getCommitmentNextAction } from "@/app/commitments/commitment-timing";
 import { MessageTimestamp } from "./message-timestamp";
 import { OpenInGmail } from "./open-in-gmail";
 import { ReplyComposeButton } from "./compose-workspace";
@@ -8,9 +9,11 @@ import { ReplyComposeButton } from "./compose-workspace";
 export type EmailReaderCommitment = {
   id: number;
   title: string;
-  owner: string;
+  owner: string | null;
   dueDate: string | null;
+  kind: string;
   status: string;
+  sourceSubject: string | null;
 };
 
 export type EmailReaderMessage = {
@@ -191,12 +194,17 @@ function EmailReader({ message, onClose }: { message: EmailReaderMessage; onClos
               <div className="emailReaderCommitmentList">
                 {message.commitments.map((commitment) => (
                   <article className="emailReaderCommitmentCard" key={commitment.id}>
-                    <strong>{commitment.title}</strong>
+                    <div className="emailReaderCommitmentHeading">
+                      <strong>{commitment.title}</strong>
+                      <CommitmentTiming dueDate={commitment.dueDate} kind={commitment.kind} status={commitment.status} />
+                    </div>
                     <dl>
-                      <div><dt>Owner</dt><dd>{commitment.owner}</dd></div>
-                      {commitment.dueDate ? <div><dt>Due</dt><dd>{commitment.dueDate}</dd></div> : null}
-                      <div><dt>Status</dt><dd>{commitment.status}</dd></div>
+                      {commitment.owner ? <div><dt>Owner</dt><dd>{commitment.owner}</dd></div> : null}
+                      {commitment.sourceSubject ? <div><dt>Source</dt><dd>{commitment.sourceSubject}</dd></div> : null}
                     </dl>
+                    {getCommitmentNextAction(commitment.kind, commitment.status) ? (
+                      <p className="emailReaderCommitmentNext"><strong>Next:</strong> {getCommitmentNextAction(commitment.kind, commitment.status)}</p>
+                    ) : null}
                   </article>
                 ))}
               </div>

@@ -1,35 +1,16 @@
 import { UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 import { MailodiLogo } from "@/components/mailodi-logo";
-import { getCommitmentDueState, getCommitmentSummary, type Commitment } from "@/lib/commitments";
+import { getCommitmentSummary, type Commitment } from "@/lib/commitments";
 import { getInboxConnection } from "@/lib/inboxes";
 import { getCurrentMailodiUser } from "@/lib/users";
+import { CommitmentTiming, getCommitmentNextAction } from "./commitment-timing";
 
 type SearchParams = Promise<{ commitment?: string; view?: string }>;
-
-function formatDueDate(value: string | null) {
-  if (!value) return "No deadline found";
-
-  return new Intl.DateTimeFormat("en-IN", {
-    day: "numeric",
-    month: "short",
-    timeZone: "Asia/Kolkata",
-  }).format(new Date(value));
-}
 
 function getDateInputValue(value: string | null) {
   if (!value) return "";
   return new Date(value).toISOString().slice(0, 10);
-}
-
-function getDueLabel(value: string | null) {
-  const state = getCommitmentDueState(value);
-  if (state === "overdue") return "Overdue";
-  if (state === "today") return "Due today";
-  if (state === "tomorrow") return "Due tomorrow";
-  if (state === "this_week") return "Due this week";
-  if (state === "later") return `Due ${formatDueDate(value)}`;
-  return "No due date";
 }
 
 function getCommitmentNotice(status?: string) {
@@ -87,25 +68,27 @@ function CreateCommitmentForm() {
 
 function CommitmentCard({ commitment, archived = false }: { commitment: Commitment; archived?: boolean }) {
   const restoreStatus = commitment.kind === "waiting_on_other" ? "waiting" : "open";
-  const dueState = getCommitmentDueState(commitment.due_date);
-  const dueClass = `commitmentDue ${dueState}`;
+  const owner = commitment.kind === "user_owes" ? "You" : commitment.counterparty;
+  const nextAction = getCommitmentNextAction(commitment.kind, commitment.status);
 
   return (
     <article className="commitmentCard">
-      <div>
+      <div className="commitmentCardContent">
         <div className="commitmentCardTopline">
           <span className={commitment.kind === "waiting_on_other" ? "commitmentKind waiting" : "commitmentKind"}>
-            {commitment.kind === "waiting_on_other" ? "Waiting" : "You owe"}
+            {commitment.kind === "waiting_on_other" ? "Waiting on them" : "Waiting on me"}
           </span>
-          <span className={dueClass}>{getDueLabel(commitment.due_date)}</span>
+          <CommitmentTiming dueDate={commitment.due_date} kind={commitment.kind} status={commitment.status} />
         </div>
         <h3>{commitment.title}</h3>
-        <p>{commitment.source_snippet ?? commitment.source_subject ?? "Detected from your Gmail inbox."}</p>
-        <div className="commitmentMeta">
-          <span>{commitment.counterparty ?? "Unknown sender"}</span>
-          <span>Confidence {commitment.confidence}%</span>
-          <span>{commitment.status}</span>
-        </div>
+        {nextAction ? <p className="commitmentNextAction"><strong>Next:</strong> {nextAction}</p> : null}
+        <dl className="commitmentDetails">
+          {owner ? <div><dt>Owner</dt><dd>{owner}</dd></div> : null}
+          {commitment.source_subject ? <div><dt>Source</dt><dd>{commitment.source_subject}</dd></div> : null}
+          {commitment.kind === "user_owes" && commitment.counterparty ? <div><dt>From</dt><dd>{commitment.counterparty}</dd></div> : null}
+          <div><dt>Confidence</dt><dd>{commitment.confidence}%</dd></div>
+        </dl>
+        {commitment.source_snippet ? <p className="commitmentSourceSnippet">{commitment.source_snippet}</p> : null}
       </div>
 
       <form className="commitmentActions" action={`/api/commitments/${commitment.id}/state`} method="post">
@@ -312,7 +295,7 @@ export default async function CommitmentsPage({ searchParams }: { searchParams: 
             <div>
               <p className="dashboardEyebrow">No commitments yet</p>
               <h2>MailOdi will build this list as new email arrives.</h2>
-              <p>Try sending a test email like: &quot;Can you send the proposal by Friday?&quot; After the next sync, it should appear here with a due date and confidence score.</p>
+              <p>MailOdi has not found any commitments in your synced emails yet.</p>
               <Link className="connectButton" href={inboxConnection?.status === "connected" ? "/api/gmail/sync" : "/api/gmail/connect"}>
                 {inboxConnection?.status === "connected" ? "Check new Gmail" : "Connect Gmail"}
               </Link>

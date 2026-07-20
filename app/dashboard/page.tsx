@@ -5,6 +5,7 @@ import { DashboardAutoRefresh } from "./auto-refresh";
 import { LatestArrivals, type LatestArrivalItem } from "./latest-arrivals";
 import { ReplyDraft, ReplyDraftBlockReason } from "./reply-draft";
 import { emptyCommitmentSummary, getCachedCommitmentSummary, normalizeCommitmentSummary } from "@/lib/commitments";
+import { CommitmentTiming, getCommitmentNextAction } from "@/app/commitments/commitment-timing";
 import { createDailyDigest } from "@/lib/digest";
 import { countCachedResolvedGmailMessages, getCachedLatestGmailMessages, getCachedRecentGmailMessages, type GmailMessage } from "@/lib/gmail-messages";
 import { getCachedInboxConnection } from "@/lib/inboxes";
@@ -273,12 +274,43 @@ function getMessageTimestamp(message: GmailMessage) {
   return getGmailMessageDate(message);
 }
 
-function toEmailReaderMessage(message: GmailMessage, commitmentSummary: ReturnType<typeof normalizeCommitmentSummary>, redirectTo: string): EmailReaderMessage {
-  const commitments = [
+function getMessageCommitments(message: GmailMessage, commitmentSummary: ReturnType<typeof normalizeCommitmentSummary>) {
+  return [
     ...commitmentSummary.myCommitments,
     ...commitmentSummary.waitingOnOthers,
     ...commitmentSummary.recentInactive,
   ].filter((commitment) => commitment.gmail_message_id === message.id);
+}
+
+function getPriorityUrgency(message: GmailMessage) {
+  if (message.priority_label === "urgent") return "High";
+  if (message.priority_label === "follow_up" || message.priority_label === "watch") return "Medium";
+  if (message.priority_label === "low") return "Low";
+  return null;
+}
+
+function getPriorityStatusChips(message: GmailMessage, commitments: ReturnType<typeof getMessageCommitments>) {
+  const chips: string[] = [];
+  const suggestedAction = message.suggested_action?.toLowerCase() ?? "";
+  const labels = new Set((message.label_ids ?? []).map((label) => label.toUpperCase()));
+
+  if (!shouldBlockReply(message) && (suggestedAction.includes("reply") || suggestedAction.includes("respond"))) chips.push("Requires Reply");
+  if (commitments.some((commitment) => commitment.kind === "user_owes" && commitment.status === "open")) chips.push("Waiting On You");
+  if (commitments.some((commitment) => commitment.kind === "waiting_on_other" && commitment.status === "waiting")) chips.push("Waiting On Them");
+  if (labels.has("CATEGORY_PERSONAL")) chips.push("Personal");
+
+  return chips;
+}
+
+function getPriorityDeadline(commitments: ReturnType<typeof getMessageCommitments>) {
+  return commitments
+    .map((commitment) => commitment.due_date)
+    .filter((dueDate): dueDate is string => Boolean(dueDate))
+    .sort()[0] ?? null;
+}
+
+function toEmailReaderMessage(message: GmailMessage, commitmentSummary: ReturnType<typeof normalizeCommitmentSummary>, redirectTo: string): EmailReaderMessage {
+  const commitments = getMessageCommitments(message, commitmentSummary);
 
   return {
     id: message.id,
@@ -304,9 +336,11 @@ function toEmailReaderMessage(message: GmailMessage, commitmentSummary: ReturnTy
     commitments: commitments.map((commitment) => ({
       id: commitment.id,
       title: commitment.title,
-      owner: commitment.kind === "user_owes" ? "You" : commitment.counterparty ?? "Sender",
+      owner: commitment.kind === "user_owes" ? "You" : commitment.counterparty,
       dueDate: commitment.due_date,
+      kind: commitment.kind,
       status: commitment.status,
+      sourceSubject: commitment.source_subject,
     })),
   };
 }
@@ -551,18 +585,40 @@ export default async function DashboardPage({
 
             {hasSyncedMessages ? (
               <div className="priorityList">
-                {syncedMessages.map((message) => (
-                  <article id={`message-${message.id}`} className={`priorityCard ${message.reviewed_at ? "isReviewed" : ""} ${message.resolved_at ? "isResolved" : ""} ${getVisibleFeedback(message, feedbackMessageId, params.feedback) ? "hasFeedback" : ""}`} key={message.id}>
-                    <div>
+                {syncedMessages.map((message) => {
+                  const messageCommitments = getMessageCommitments(message, commitmentSummary);
+                  const statusChips = getPriorityStatusChips(message, messageCommitments);
+                  const urgency = getPriorityUrgency(message);
+                  const deadline = getPriorityDeadline(messageCommitments);
+
+                  return (
+                    <article id={`message-${message.id}`} className={`priorityCard ${message.reviewed_at ? "isReviewed" : ""} ${message.resolved_at ? "isResolved" : ""} ${getVisibleFeedback(message, feedbackMessageId, params.feedback) ? "hasFeedback" : ""}`} key={message.id}>
+                    <div className="priorityCardContent">
                       <span className={`urgencyDot ${getPriorityDotClass(message)}`}></span>
                       <span className="priorityScorePill">{getPriorityBadge(message)}</span>
-                      <strong>{message.subject ?? "No subject"}</strong>
-                      <p>{message.snippet ?? "No snippet available."}</p>
-                      <small>{message.from_name ?? message.from_email ?? "Unknown sender"}</small>
-                      <small className="messageTimestamp"><MessageTimestamp value={getMessageTimestamp(message)} /></small>
-                      {message.priority_reason ? (
-                        <small className="priorityReason">MailOdi: {message.priority_reason}.</small>
-                      ) : null}
+                      <div className="prioritySenderLine">
+                        <strong>{message.from_name ?? message.from_email ?? "Unknown sender"}</strong>
+                        <small className="messageTimestamp"><MessageTimestamp value={getMessageTimestamp(message)} /></small>
+                      </div>
+                      <h3>{message.subject ?? "No subject"}</h3>
+                      <p className="priorityPreview">{message.snippet ?? "No snippet available."}</p>
+                      <div className="priorityReasonBlock">
+                        <span>Why it matters</span>
+                        <p>{message.priority_reason ?? "No additional AI insight available."}</p>
+                      </div>
+                      <div className="priorityCardSignals" aria-label="Priority details">
+                        {statusChips.map((chip) => <span className="priorityStatusChip" key={chip}>{chip}</span>)}
+                        {urgency ? <span className={`prioritySignal urgency-${urgency.toLowerCase()}`}><small>Urgency</small><strong>{urgency}</strong></span> : null}
+                        {deadline ? (
+                          <span className="prioritySignal"><small>Deadline</small><strong><time dateTime={deadline}>{deadline}</time></strong></span>
+                        ) : (
+                          <span className="prioritySignal isMuted"><small>Deadline</small><strong>Not available</strong></span>
+                        )}
+                      </div>
+                      <div className="priorityNextAction">
+                        <span>Next action</span>
+                        <strong>{getMessageAction(message)}</strong>
+                      </div>
                       {message.sender_trust_reason ? (
                         <small className="senderTrustLine">Trust: {message.sender_trust_reason}.</small>
                       ) : null}
@@ -578,9 +634,8 @@ export default async function DashboardPage({
                     </div>
                     <div className="priorityActions">
                       <EmailReaderButton message={toEmailReaderMessage(message, commitmentSummary, showResolved ? "/dashboard?view=resolved#priorities" : "/dashboard#priorities")} />
-                      <button type="button">{getMessageAction(message)}</button>
-                      <OpenInGmail gmailMessageId={message.gmail_message_id} gmailThreadId={message.gmail_thread_id} />
                       {shouldBlockReply(message) ? null : <ReplyComposeButton recipient={message.from_email} subject={message.subject} />}
+                      <OpenInGmail gmailMessageId={message.gmail_message_id} gmailThreadId={message.gmail_thread_id} />
                       <form className="messageStateActions" action={`/api/gmail/messages/${message.id}/state`} method="post">
                         <input type="hidden" name="redirectTo" value={showResolved ? "/dashboard?view=resolved#priorities" : "/dashboard#priorities"} />
                         {message.resolved_at ? (
@@ -603,8 +658,9 @@ export default async function DashboardPage({
                       </form>
                       {shouldBlockReply(message) ? null : <ReplyDraft message={getReplyDraftMessage(message)} />}
                     </div>
-                  </article>
-                ))}
+                    </article>
+                  );
+                })}
               </div>
             ) : (
               <div className="dashboardEmptyState">
@@ -691,9 +747,12 @@ export default async function DashboardPage({
                   <div className="commitmentMiniList">
                     {[...commitmentSummary.myCommitments, ...commitmentSummary.waitingOnOthers].slice(0, 4).map((commitment) => (
                       <Link className="commitmentMiniItem" href="/commitments" key={commitment.id}>
-                        <span>{commitment.kind === "waiting_on_other" ? "Waiting" : "You owe"}</span>
+                        <CommitmentTiming dueDate={commitment.due_date} kind={commitment.kind} status={commitment.status} />
                         <strong>{commitment.title}</strong>
-                        <small>{commitment.counterparty ?? "Unknown sender"}</small>
+                        {commitment.counterparty || commitment.source_subject ? (
+                          <small>{[commitment.counterparty, commitment.source_subject].filter(Boolean).join(" · ")}</small>
+                        ) : null}
+                        <small className="commitmentMiniAction">{getCommitmentNextAction(commitment.kind, commitment.status)}</small>
                       </Link>
                     ))}
                   </div>
@@ -702,7 +761,7 @@ export default async function DashboardPage({
               ) : (
                 <div className="commitmentEmptyPanel" aria-label="No commitments yet">
                   <span aria-hidden="true">PIN</span>
-                  <p>New requests like &quot;send proposal by Friday&quot; will appear here.</p>
+                  <p>MailOdi has not found any commitments in your synced emails yet.</p>
                 </div>
               )}
             </div>
@@ -750,9 +809,6 @@ export default async function DashboardPage({
     </ComposeWorkspace>
   );
 }
-
-
-
 
 
 
