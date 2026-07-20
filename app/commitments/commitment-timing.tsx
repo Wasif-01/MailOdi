@@ -100,12 +100,6 @@ export function getCommitmentTimingPresentation(
   return { dueState, relativeLabel, statusLabel, statusTone };
 }
 
-export function getCommitmentNextAction(kind: string, status: string) {
-  if (status === "completed" || status === "dismissed") return null;
-  if (status === "waiting" || kind === "waiting_on_other") return "Follow up when appropriate";
-  return "Review and mark complete";
-}
-
 export function CommitmentTiming({ dueDate, kind, status }: CommitmentTimingProps) {
   const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
   const presentation = hydrated

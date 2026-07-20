@@ -4,7 +4,8 @@ import { MailodiLogo } from "@/components/mailodi-logo";
 import { getCommitmentSummary, type Commitment } from "@/lib/commitments";
 import { getInboxConnection } from "@/lib/inboxes";
 import { getCurrentMailodiUser } from "@/lib/users";
-import { CommitmentTiming, getCommitmentNextAction } from "./commitment-timing";
+import { getCommitmentNextAction } from "./commitment-presentation";
+import { CommitmentTiming } from "./commitment-timing";
 
 type SearchParams = Promise<{ commitment?: string; view?: string }>;
 

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
+import { readFileSync } from "node:fs";
 import { renderToString } from "react-dom/server";
-import { CommitmentTiming, getCommitmentNextAction, getCommitmentTimingPresentation, parseCommitmentCalendarDate } from "@/app/commitments/commitment-timing";
+import { getCommitmentNextAction } from "@/app/commitments/commitment-presentation";
+import { CommitmentTiming, getCommitmentTimingPresentation, parseCommitmentCalendarDate } from "@/app/commitments/commitment-timing";
 
 describe("commitment timing presentation", () => {
   it("parses database date values as local calendar dates", () => {
@@ -46,5 +48,15 @@ describe("commitment timing presentation", () => {
     expect(getCommitmentNextAction("user_owes", "open")).toBe("Review and mark complete");
     expect(getCommitmentNextAction("waiting_on_other", "waiting")).toBe("Follow up when appropriate");
     expect(getCommitmentNextAction("user_owes", "completed")).toBeNull();
+  });
+
+  it("keeps executable commitment helpers out of Server Component imports from the client module", () => {
+    const activeCommitment = { kind: "user_owes", status: "open" };
+    const dashboardSource = readFileSync("app/dashboard/page.tsx", "utf8");
+    const commitmentsSource = readFileSync("app/commitments/page.tsx", "utf8");
+
+    expect(getCommitmentNextAction(activeCommitment.kind, activeCommitment.status)).toBe("Review and mark complete");
+    expect(dashboardSource).not.toMatch(/getCommitmentNextAction[^\n]+commitment-timing/);
+    expect(commitmentsSource).not.toMatch(/getCommitmentNextAction[^\n]+commitment-timing/);
   });
 });

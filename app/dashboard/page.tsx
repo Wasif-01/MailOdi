@@ -5,7 +5,8 @@ import { DashboardAutoRefresh } from "./auto-refresh";
 import { LatestArrivals, type LatestArrivalItem } from "./latest-arrivals";
 import { ReplyDraft, ReplyDraftBlockReason } from "./reply-draft";
 import { emptyCommitmentSummary, getCachedCommitmentSummary, normalizeCommitmentSummary } from "@/lib/commitments";
-import { CommitmentTiming, getCommitmentNextAction } from "@/app/commitments/commitment-timing";
+import { getCommitmentNextAction } from "@/app/commitments/commitment-presentation";
+import { CommitmentTiming } from "@/app/commitments/commitment-timing";
 import { createDailyDigest } from "@/lib/digest";
 import { countCachedResolvedGmailMessages, getCachedLatestGmailMessages, getCachedRecentGmailMessages, type GmailMessage } from "@/lib/gmail-messages";
 import { getCachedInboxConnection } from "@/lib/inboxes";
@@ -809,7 +810,6 @@ export default async function DashboardPage({
     </ComposeWorkspace>
   );
 }
-
 
 
 

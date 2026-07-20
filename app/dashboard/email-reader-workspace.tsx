@@ -1,7 +1,8 @@
 "use client";
 
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { CommitmentTiming, getCommitmentNextAction } from "@/app/commitments/commitment-timing";
+import { getCommitmentNextAction } from "@/app/commitments/commitment-presentation";
+import { CommitmentTiming } from "@/app/commitments/commitment-timing";
 import { MessageTimestamp } from "./message-timestamp";
 import { OpenInGmail } from "./open-in-gmail";
 import { ReplyComposeButton } from "./compose-workspace";
