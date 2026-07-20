@@ -89,11 +89,12 @@ describe("detectCommitmentFromMessage", () => {
     const summary = normalizeCommitmentSummary({
       openCount: "bad-value",
       myCommitments: null,
-      waitingOnOthers: [{ id: 7, title: "Send proposal", kind: "waiting_on_other", status: "waiting" }],
+      waitingOnOthers: [{ id: 7, title: "Send proposal", kind: "waiting_on_other", status: "waiting", due_date: new Date("2026-07-25T00:00:00.000Z") }],
     });
 
     expect(summary.myCommitments).toEqual([]);
     expect(summary.waitingOnOthers).toHaveLength(1);
+    expect(summary.waitingOnOthers[0].due_date).toBe("2026-07-25");
     expect(summary.openCount).toBe(1);
     expect(summary.completionSuggestions).toEqual([]);
     expect(summary.overdueCount).toBe(0);

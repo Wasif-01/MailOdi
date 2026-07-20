@@ -81,9 +81,30 @@ function toFiniteNumber(value: unknown, fallback = 0) {
   return Number.isFinite(numberValue) ? numberValue : fallback;
 }
 
+function toCommitmentDate(value: unknown) {
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? null : value.toISOString().slice(0, 10);
+  }
+
+  if (typeof value !== "string") return null;
+  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})/.exec(value.trim());
+  if (!dateOnly) return null;
+
+  const date = new Date(Date.UTC(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3])));
+  if (
+    date.getUTCFullYear() !== Number(dateOnly[1])
+    || date.getUTCMonth() !== Number(dateOnly[2]) - 1
+    || date.getUTCDate() !== Number(dateOnly[3])
+  ) return null;
+
+  return `${dateOnly[1]}-${dateOnly[2]}-${dateOnly[3]}`;
+}
+
 function toCommitmentArray(value: unknown): Commitment[] {
   return Array.isArray(value)
-    ? value.filter((item): item is Commitment => isRecord(item))
+    ? value
+      .filter((item): item is Record<string, unknown> => isRecord(item))
+      .map((item) => ({ ...item, due_date: toCommitmentDate(item.due_date) }) as Commitment)
     : [];
 }
 
