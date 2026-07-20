@@ -9874,6 +9874,383 @@ h1,
   opacity: 0.55;
 }
 
+/* Focused email reader */
+.emailReaderBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(17, 24, 39, 0.42);
+}
+
+.emailReaderDialog {
+  width: min(860px, 100%);
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 24px 70px rgba(17, 24, 39, 0.2);
+  color: var(--ink);
+}
+
+.emailReaderHeader {
+  position: relative;
+  padding: 24px 28px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.emailReaderClose {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 24px;
+  line-height: 1;
+}
+
+.emailReaderClose:hover {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.emailReaderSubjectRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding-right: 40px;
+}
+
+.emailReaderSubjectRow h1 {
+  max-width: 680px;
+  margin: 4px 0 0;
+  font-size: clamp(20px, 2.4vw, 28px);
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+
+.emailReaderBadges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.emailReaderBadge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 4px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.emailReaderBadge.unread {
+  color: var(--blue);
+  background: var(--blue2);
+  border-color: var(--blue3);
+}
+
+.emailReaderBadge.priority {
+  color: var(--orange);
+  background: var(--orange2);
+  border-color: var(--orange3);
+}
+
+.emailReaderSender {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.emailReaderAvatar {
+  width: 42px;
+  height: 42px;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 1px solid var(--blue3);
+  border-radius: 50%;
+  background: var(--blue2);
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.emailReaderSender > div:nth-child(2) {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.emailReaderSender strong {
+  font-size: 14px;
+}
+
+.emailReaderSender span,
+.emailReaderDate {
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.emailReaderActionBar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 11px 28px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.emailReaderActionBar form {
+  display: contents;
+}
+
+.emailReaderActionBar button,
+.emailReaderActionBar .gmailHandoffLink,
+.emailReaderTrigger {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 13px;
+  border: 1px solid var(--border2);
+  border-radius: 7px;
+  background: var(--white);
+  color: var(--ink2);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.emailReaderActionBar button:hover,
+.emailReaderActionBar .gmailHandoffLink:hover,
+.emailReaderTrigger:hover {
+  border-color: var(--blue3);
+  background: var(--blue2);
+  color: var(--blue);
+}
+
+.emailReaderScrollArea {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.emailReaderBody {
+  width: min(100%, 720px);
+  min-height: 180px;
+  margin: 0 auto;
+  padding: clamp(30px, 6vw, 56px) 32px;
+}
+
+.emailReaderBodyText {
+  color: var(--ink2);
+  font-size: 15px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.emailReaderBodyText a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.emailReaderBody img {
+  max-width: 100%;
+  height: auto;
+}
+
+.emailReaderSection {
+  padding: 24px 28px;
+  border-top: 1px solid var(--border);
+}
+
+.emailReaderSectionHeading {
+  margin-bottom: 14px;
+}
+
+.emailReaderSection h2 {
+  margin: 2px 0 0;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+.emailReaderInsightGrid,
+.emailReaderCommitmentList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.emailReaderInsightCard,
+.emailReaderCommitmentCard {
+  padding: 15px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+
+.emailReaderInsightCard span {
+  color: var(--purple);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.emailReaderInsightCard p {
+  margin: 7px 0 0;
+  color: var(--ink2);
+  line-height: 1.6;
+}
+
+.emailReaderCommitmentCard > strong {
+  display: block;
+  margin-bottom: 10px;
+}
+
+.emailReaderCommitmentCard dl,
+.emailReaderMetadata dl {
+  margin: 0;
+}
+
+.emailReaderCommitmentCard dl > div,
+.emailReaderMetadata dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 5px 0;
+}
+
+.emailReaderCommitmentCard dt,
+.emailReaderMetadata dt {
+  color: var(--muted);
+}
+
+.emailReaderCommitmentCard dd,
+.emailReaderMetadata dd {
+  margin: 0;
+  text-align: right;
+  text-transform: capitalize;
+}
+
+.emailReaderEmpty {
+  margin: 0;
+  padding: 18px;
+  border: 1px dashed var(--border2);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--muted);
+}
+
+.emailReaderMetadata dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 24px;
+  margin-top: 12px;
+}
+
+.emailReaderTrigger {
+  cursor: pointer;
+}
+
+.emailReaderClose:focus-visible,
+.emailReaderActionBar button:focus-visible,
+.emailReaderActionBar .gmailHandoffLink:focus-visible,
+.emailReaderTrigger:focus-visible,
+.emailReaderBodyText a:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.25);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .emailReaderBackdrop {
+    padding: 0;
+  }
+
+  .emailReaderDialog {
+    width: 100%;
+    max-height: 100dvh;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .emailReaderHeader {
+    padding: 20px 18px 16px;
+  }
+
+  .emailReaderSubjectRow {
+    display: block;
+    padding-right: 34px;
+  }
+
+  .emailReaderBadges {
+    justify-content: flex-start;
+    margin-top: 10px;
+  }
+
+  .emailReaderSender {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .emailReaderDate {
+    grid-column: 2;
+  }
+
+  .emailReaderActionBar {
+    padding: 10px 18px;
+  }
+
+  .emailReaderActionBar button,
+  .emailReaderActionBar .gmailHandoffLink {
+    flex: 1 1 auto;
+  }
+
+  .emailReaderBody {
+    min-height: 150px;
+    padding: 30px 20px;
+  }
+
+  .emailReaderSection {
+    padding: 22px 18px;
+  }
+
+  .emailReaderInsightGrid,
+  .emailReaderCommitmentList,
+  .emailReaderMetadata dl {
+    grid-template-columns: 1fr;
+  }
+}
+
 .mailodiComposeWindow {
   position: fixed;
   right: 24px;

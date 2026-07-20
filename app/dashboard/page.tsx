@@ -15,6 +15,7 @@ import { getGmailMessageDate } from "@/lib/message-timestamps";
 import { MessageTimestamp } from "./message-timestamp";
 import { OpenInGmail } from "./open-in-gmail";
 import { ComposeButton, ComposeWorkspace, ReplyComposeButton } from "./compose-workspace";
+import { EmailReaderButton, EmailReaderWorkspace, type EmailReaderMessage } from "./email-reader-workspace";
 
 type SearchParams = Promise<{
   gmail?: string;
@@ -272,6 +273,44 @@ function getMessageTimestamp(message: GmailMessage) {
   return getGmailMessageDate(message);
 }
 
+function toEmailReaderMessage(message: GmailMessage, commitmentSummary: ReturnType<typeof normalizeCommitmentSummary>, redirectTo: string): EmailReaderMessage {
+  const commitments = [
+    ...commitmentSummary.myCommitments,
+    ...commitmentSummary.waitingOnOthers,
+    ...commitmentSummary.recentInactive,
+  ].filter((commitment) => commitment.gmail_message_id === message.id);
+
+  return {
+    id: message.id,
+    gmailMessageId: message.gmail_message_id,
+    gmailThreadId: message.gmail_thread_id,
+    subject: message.subject,
+    senderName: message.from_name,
+    senderEmail: message.from_email,
+    timestamp: getMessageTimestamp(message),
+    snippet: message.snippet,
+    labels: message.label_ids ?? [],
+    priorityLabel: message.priority_label,
+    priorityScore: message.priority_score,
+    priorityReason: message.priority_reason,
+    suggestedAction: message.suggested_action,
+    trustScore: message.sender_trust_score,
+    trustLabel: message.sender_trust_label,
+    trustReason: message.sender_trust_reason,
+    reviewed: Boolean(message.reviewed_at),
+    resolved: Boolean(message.resolved_at),
+    replyBlocked: shouldBlockReply(message),
+    redirectTo,
+    commitments: commitments.map((commitment) => ({
+      id: commitment.id,
+      title: commitment.title,
+      owner: commitment.kind === "user_owes" ? "You" : commitment.counterparty ?? "Sender",
+      dueDate: commitment.due_date,
+      status: commitment.status,
+    })),
+  };
+}
+
 function toLatestArrivalItem(message: GmailMessage): LatestArrivalItem {
   return {
     id: message.id,
@@ -374,6 +413,7 @@ export default async function DashboardPage({
 
   return (
     <ComposeWorkspace>
+      <EmailReaderWorkspace>
       <main className="dashboardPage referenceDashboard">
         <DashboardAutoRefresh enabled={gmailStatus === "connected"} lastUpdated={dashboardLastUpdated} />
         <aside className="dashboardSidebar">
@@ -537,6 +577,7 @@ export default async function DashboardPage({
                       ) : null}
                     </div>
                     <div className="priorityActions">
+                      <EmailReaderButton message={toEmailReaderMessage(message, commitmentSummary, showResolved ? "/dashboard?view=resolved#priorities" : "/dashboard#priorities")} />
                       <button type="button">{getMessageAction(message)}</button>
                       <OpenInGmail gmailMessageId={message.gmail_message_id} gmailThreadId={message.gmail_thread_id} />
                       {shouldBlockReply(message) ? null : <ReplyComposeButton recipient={message.from_email} subject={message.subject} />}
@@ -705,10 +746,10 @@ export default async function DashboardPage({
         </div>
       </section>
       </main>
+      </EmailReaderWorkspace>
     </ComposeWorkspace>
   );
 }
-
 
 
 

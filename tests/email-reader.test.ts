@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+import { getSenderInitials, getVisibleInsights, isMessageUnread, type EmailReaderMessage } from "@/app/dashboard/email-reader-workspace";
+
+const message: EmailReaderMessage = {
+  id: 1,
+  gmailMessageId: "gmail-1",
+  gmailThreadId: "thread-1",
+  subject: "Project update",
+  senderName: "Ada Lovelace",
+  senderEmail: "ada@example.com",
+  timestamp: "2026-07-20T10:00:00.000Z",
+  snippet: "An update",
+  labels: ["INBOX", "UNREAD"],
+  priorityLabel: "follow_up",
+  priorityScore: 72,
+  priorityReason: "A response is requested",
+  suggestedAction: "Reply today",
+  trustScore: 90,
+  trustLabel: "trusted",
+  trustReason: null,
+  reviewed: false,
+  resolved: false,
+  replyBlocked: false,
+  redirectTo: "/dashboard#priorities",
+  commitments: [],
+};
+
+describe("email reader presentation helpers", () => {
+  it("builds sender initials with email and unknown fallbacks", () => {
+    expect(getSenderInitials("Ada Lovelace", "ada@example.com")).toBe("AL");
+    expect(getSenderInitials(null, "mailodi@example.com")).toBe("M");
+    expect(getSenderInitials(null, null)).toBe("?");
+  });
+
+  it("detects unread labels case-insensitively", () => {
+    expect(isMessageUnread(message.labels)).toBe(true);
+    expect(isMessageUnread(["inbox", "important"])).toBe(false);
+  });
+
+  it("shows only insights backed by available message data", () => {
+    expect(getVisibleInsights(message)).toEqual([
+      { label: "AI Summary", value: "A response is requested" },
+      { label: "Action Required", value: "Reply today" },
+    ]);
+    expect(getVisibleInsights({ ...message, priorityReason: null, suggestedAction: null })).toEqual([]);
+  });
+});
