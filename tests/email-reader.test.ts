@@ -18,6 +18,7 @@ const message: EmailReaderMessage = {
   trustScore: 90,
   trustLabel: "trusted",
   trustReason: null,
+  feedbackType: null,
   reviewed: false,
   resolved: false,
   replyBlocked: false,
@@ -39,8 +40,8 @@ describe("email reader presentation helpers", () => {
 
   it("shows only insights backed by available message data", () => {
     expect(getVisibleInsights(message)).toEqual([
-      { label: "AI Summary", value: "A response is requested" },
-      { label: "Action Required", value: "Reply today" },
+      { label: "Summary", value: "A response is requested" },
+      { label: "Action", value: "Reply today" },
     ]);
     expect(getVisibleInsights({ ...message, priorityReason: null, suggestedAction: null })).toEqual([]);
   });

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { getComposeReplySubject, hasComposeDraftContent } from "@/app/dashboard/compose-workspace";
+import {
+  formatAttachmentSize,
+  getComposeRecipientError,
+  getComposeReplySubject,
+  hasComposeDraftContent,
+  isSafeComposeLink,
+} from "@/app/dashboard/compose-workspace";
 
 describe("compose workspace helpers", () => {
   it("adds a reply prefix only when necessary", () => {
@@ -16,5 +22,24 @@ describe("compose workspace helpers", () => {
   it("requires discard confirmation only for a non-empty draft", () => {
     expect(hasComposeDraftContent({ to: "", cc: "", bcc: "", subject: "", body: "" })).toBe(false);
     expect(hasComposeDraftContent({ to: "", cc: "", bcc: "", subject: "", body: "Draft reply" })).toBe(true);
+    expect(hasComposeDraftContent({ to: "", cc: "", bcc: "", subject: "", body: "" }, 1)).toBe(true);
+  });
+
+  it("accepts only explicit safe link protocols", () => {
+    expect(isSafeComposeLink("https://mailodi.com/help")).toBe(true);
+    expect(isSafeComposeLink("mailto:support@mailodi.com")).toBe(true);
+    expect(isSafeComposeLink("javascript:alert(1)")).toBe(false);
+    expect(isSafeComposeLink("mailodi.com")).toBe(false);
+  });
+
+  it("validates comma or semicolon separated recipients", () => {
+    expect(getComposeRecipientError("one@example.com; two@example.com")).toBeNull();
+    expect(getComposeRecipientError("one@example.com, invalid-address")).toBe("Check the email address: invalid-address");
+  });
+
+  it("formats local attachment sizes for the attachment tray", () => {
+    expect(formatAttachmentSize(640)).toBe("640 B");
+    expect(formatAttachmentSize(2048)).toBe("2 KB");
+    expect(formatAttachmentSize(1572864)).toBe("1.5 MB");
   });
 });

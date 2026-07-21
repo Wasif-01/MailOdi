@@ -6,6 +6,7 @@ import { CommitmentTiming } from "@/app/commitments/commitment-timing";
 import { MessageTimestamp } from "./message-timestamp";
 import { OpenInGmail } from "./open-in-gmail";
 import { ReplyComposeButton } from "./compose-workspace";
+import { ReplyDraft, ReplyDraftBlockReason } from "./reply-draft";
 
 export type EmailReaderCommitment = {
   id: number;
@@ -32,8 +33,9 @@ export type EmailReaderMessage = {
   priorityReason: string | null;
   suggestedAction: string | null;
   trustScore: number | null;
-  trustLabel: string | null;
+  trustLabel: "trusted" | "verify" | "risky" | null;
   trustReason: string | null;
+  feedbackType: string | null;
   reviewed: boolean;
   resolved: boolean;
   replyBlocked: boolean;
@@ -60,9 +62,9 @@ export function isMessageUnread(labels: string[]) {
 
 export function getVisibleInsights(message: EmailReaderMessage) {
   return [
-    message.priorityReason ? { label: "AI Summary", value: message.priorityReason } : null,
-    message.suggestedAction ? { label: "Action Required", value: message.suggestedAction } : null,
-    message.trustReason ? { label: "Sender Trust", value: message.trustReason } : null,
+    message.priorityReason ? { label: "Summary", value: message.priorityReason } : null,
+    message.suggestedAction ? { label: "Action", value: message.suggestedAction } : null,
+    message.trustReason ? { label: "Trust", value: message.trustReason } : null,
   ].filter((insight): insight is { label: string; value: string } => insight !== null);
 }
 
@@ -96,19 +98,52 @@ function ReaderMetadata({ message }: { message: EmailReaderMessage }) {
   );
 }
 
-function EmailReader({ message, onClose }: { message: EmailReaderMessage; onClose: () => void }) {
+function getFeedbackLabel(value: string | null) {
+  if (value === "correct") return "Correct";
+  if (value === "too_high") return "Too high";
+  if (value === "too_low") return "Too low";
+  if (value === "not_important") return "Ignore";
+  if (value === "risky_sender") return "Risky sender";
+  return null;
+}
+
+export function EmailReaderPane({
+  message,
+  modal = false,
+  onClose,
+}: {
+  message: EmailReaderMessage;
+  modal?: boolean;
+  onClose?: () => void;
+}) {
   const titleId = useId();
   const dialogRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const senderLabel = message.senderName ?? message.senderEmail ?? "Unknown sender";
   const insights = getVisibleInsights(message);
+  const hasSecondaryDetails = message.commitments.length > 0
+    || Boolean(message.priorityLabel || message.priorityScore !== null || message.trustScore !== null || message.trustLabel || message.labels.some((label) => !["INBOX", "UNREAD"].includes(label.toUpperCase())));
+  const replyDraftMessage = {
+    gmailMessageId: message.gmailMessageId,
+    gmailThreadId: message.gmailThreadId,
+    subject: message.subject,
+    fromEmail: message.senderEmail,
+    fromName: message.senderName,
+    snippet: message.snippet,
+    priorityScore: message.priorityScore,
+    priorityReason: message.priorityReason,
+    senderTrustLabel: message.trustLabel,
+    senderTrustReason: message.trustReason,
+    suggestedAction: message.suggestedAction,
+  };
 
   useEffect(() => {
+    if (!modal) return;
     closeButtonRef.current?.focus();
     function handleEscape(event: KeyboardEvent) {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        onClose?.();
         return;
       }
 
@@ -128,35 +163,36 @@ function EmailReader({ message, onClose }: { message: EmailReaderMessage; onClos
     }
     document.addEventListener("keydown", handleEscape);
     return () => document.removeEventListener("keydown", handleEscape);
-  }, [onClose]);
+  }, [modal, onClose]);
 
-  return (
-    <div className="emailReaderBackdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <article ref={dialogRef} className="emailReaderDialog" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+  const reader = (
+      <article ref={dialogRef} className={modal ? "emailReaderDialog" : "emailReaderInline"} role={modal ? "dialog" : undefined} aria-modal={modal ? true : undefined} aria-labelledby={titleId}>
         <header className="emailReaderHeader">
-          <button ref={closeButtonRef} className="emailReaderClose" type="button" onClick={onClose} aria-label="Close email reader">×</button>
+          {onClose ? <button ref={closeButtonRef} className="emailReaderClose" type="button" onClick={onClose} aria-label={modal ? "Close email reader" : "Back to inbox"}>{modal ? "×" : "←"}</button> : null}
           <div className="emailReaderSubjectRow">
             <div>
               <p className="dashboardEyebrow">Email reader</p>
               <h1 id={titleId}>{message.subject?.trim() || "No subject"}</h1>
-            </div>
-            <div className="emailReaderBadges">
-              {isMessageUnread(message.labels) ? <span className="emailReaderBadge unread">Unread</span> : null}
-              {message.priorityLabel || message.priorityScore !== null ? <span className="emailReaderBadge priority">{message.priorityLabel?.replaceAll("_", " ") ?? `AI ${message.priorityScore}`}</span> : null}
             </div>
           </div>
           <div className="emailReaderSender">
             <span className="emailReaderAvatar" aria-hidden="true">{getSenderInitials(message.senderName, message.senderEmail)}</span>
             <div>
               <strong>{senderLabel}</strong>
-              {message.senderName && message.senderEmail ? <span>{message.senderEmail}</span> : null}
+              {message.senderName && message.senderEmail ? <span>{message.senderEmail}{message.trustLabel ? ` · ${message.trustLabel}` : ""}</span> : null}
             </div>
             <div className="emailReaderDate"><MessageTimestamp value={message.timestamp} /></div>
+            <div className="emailReaderBadges">
+              {isMessageUnread(message.labels) ? <span className="emailReaderBadge unread">Unread</span> : null}
+              {message.priorityLabel || message.priorityScore !== null ? <span className="emailReaderBadge priority">{message.priorityScore !== null ? `AI ${message.priorityScore}` : message.priorityLabel?.replaceAll("_", " ")}</span> : null}
+            </div>
           </div>
         </header>
 
         <div className="emailReaderActionBar" aria-label="Email actions">
           {message.replyBlocked ? null : <ReplyComposeButton recipient={message.senderEmail} subject={message.subject} />}
+          <ReplyDraftBlockReason message={replyDraftMessage} />
+          {message.replyBlocked ? null : <ReplyDraft message={replyDraftMessage} />}
           <OpenInGmail gmailMessageId={message.gmailMessageId} gmailThreadId={message.gmailThreadId} />
           <form action={`/api/gmail/messages/${message.id}/state`} method="post">
             <input type="hidden" name="redirectTo" value={message.redirectTo} />
@@ -171,17 +207,22 @@ function EmailReader({ message, onClose }: { message: EmailReaderMessage; onClos
           </form>
         </div>
 
+        <form className={`messageFeedbackActions emailReaderFeedback emailReaderFeedbackBar ${message.feedbackType ? "isSaved" : ""}`} action={`/api/gmail/messages/${message.id}/feedback`} method="post" aria-label="Improve MailOdi priority">
+          <input type="hidden" name="redirectTo" value={message.redirectTo} />
+          <span>{message.feedbackType ? `Saved: ${getFeedbackLabel(message.feedbackType)}` : "Priority?"}</span>
+          <button className={message.feedbackType === "correct" ? "saved" : ""} type="submit" name="feedback" value="correct">Correct</button>
+          <button className={message.feedbackType === "too_high" ? "saved" : ""} type="submit" name="feedback" value="too_high">Too high</button>
+          <button className={message.feedbackType === "too_low" ? "saved" : ""} type="submit" name="feedback" value="too_low">Too low</button>
+          <button className={message.feedbackType === "not_important" ? "saved" : ""} type="submit" name="feedback" value="not_important">Ignore</button>
+        </form>
+
         <div className="emailReaderScrollArea">
-          <section className="emailReaderBody" aria-labelledby="email-reader-message-title">
-            <h2 className="srOnly" id="email-reader-message-title">Message</h2>
-            {message.snippet ? <MessageBody value={message.snippet} /> : <p className="emailReaderEmpty">No message preview is available.</p>}
+          <section className="emailReaderBody" aria-label="Message preview">
+            {message.snippet ? <><MessageBody value={message.snippet} /><p className="emailReaderPreviewNote">MailOdi currently has a message preview for this email.</p></> : <p className="emailReaderEmpty">No message preview is available.</p>}
           </section>
 
-          <section className="emailReaderSection" aria-labelledby="email-reader-insights-title">
-            <div className="emailReaderSectionHeading">
-              <p className="dashboardEyebrow">MailOdi AI</p>
-              <h2 id="email-reader-insights-title">AI Insights</h2>
-            </div>
+          <section className="emailReaderSection emailReaderAnalysis" aria-labelledby="email-reader-insights-title">
+            <h2 className="emailReaderAnalysisTitle" id="email-reader-insights-title">MailOdi analysis</h2>
             {insights.length > 0 ? (
               <div className="emailReaderInsightGrid">
                 {insights.map((insight) => <div className="emailReaderInsightCard" key={insight.label}><span>{insight.label}</span><p>{insight.value}</p></div>)}
@@ -189,34 +230,35 @@ function EmailReader({ message, onClose }: { message: EmailReaderMessage; onClos
             ) : <p className="emailReaderEmpty">No AI insights are available for this message yet.</p>}
           </section>
 
-          <section className="emailReaderSection" aria-labelledby="email-reader-commitments-title">
-            <div className="emailReaderSectionHeading"><h2 id="email-reader-commitments-title">Commitments</h2></div>
-            {message.commitments.length > 0 ? (
-              <div className="emailReaderCommitmentList">
-                {message.commitments.map((commitment) => (
-                  <article className="emailReaderCommitmentCard" key={commitment.id}>
-                    <div className="emailReaderCommitmentHeading">
-                      <strong>{commitment.title}</strong>
-                      <CommitmentTiming dueDate={commitment.dueDate} kind={commitment.kind} status={commitment.status} />
-                    </div>
-                    <dl>
-                      {commitment.owner ? <div><dt>Owner</dt><dd>{commitment.owner}</dd></div> : null}
-                      {commitment.sourceSubject ? <div><dt>Source</dt><dd>{commitment.sourceSubject}</dd></div> : null}
-                    </dl>
-                    {getCommitmentNextAction(commitment.kind, commitment.status) ? (
-                      <p className="emailReaderCommitmentNext"><strong>Next:</strong> {getCommitmentNextAction(commitment.kind, commitment.status)}</p>
-                    ) : null}
-                  </article>
-                ))}
-              </div>
-            ) : <p className="emailReaderEmpty">No commitments were found in this email.</p>}
-          </section>
-
-          <ReaderMetadata message={message} />
+          {hasSecondaryDetails ? (
+            <details className="emailReaderDetails">
+              <summary>Details</summary>
+              {message.commitments.length > 0 ? (
+                <section className="emailReaderSection" aria-labelledby="email-reader-commitments-title">
+                  <div className="emailReaderSectionHeading"><h2 id="email-reader-commitments-title">Commitments</h2></div>
+                  <div className="emailReaderCommitmentList">
+                    {message.commitments.map((commitment) => (
+                      <article className="emailReaderCommitmentCard" key={commitment.id}>
+                        <div className="emailReaderCommitmentHeading"><strong>{commitment.title}</strong><CommitmentTiming dueDate={commitment.dueDate} kind={commitment.kind} status={commitment.status} /></div>
+                        <dl>{commitment.owner ? <div><dt>Owner</dt><dd>{commitment.owner}</dd></div> : null}{commitment.sourceSubject ? <div><dt>Source</dt><dd>{commitment.sourceSubject}</dd></div> : null}</dl>
+                        {getCommitmentNextAction(commitment.kind, commitment.status) ? <p className="emailReaderCommitmentNext"><strong>Next:</strong> {getCommitmentNextAction(commitment.kind, commitment.status)}</p> : null}
+                      </article>
+                    ))}
+                  </div>
+                </section>
+              ) : null}
+              <ReaderMetadata message={message} />
+            </details>
+          ) : null}
         </div>
       </article>
-    </div>
   );
+
+  return modal ? (
+    <div className="emailReaderBackdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose?.()}>
+      {reader}
+    </div>
+  ) : reader;
 }
 
 export function EmailReaderWorkspace({ children }: { children: ReactNode }) {
@@ -234,7 +276,7 @@ export function EmailReaderWorkspace({ children }: { children: ReactNode }) {
       setMessage(nextMessage);
     } }}>
       {children}
-      {message ? <EmailReader message={message} onClose={closeReader} /> : null}
+      {message ? <EmailReaderPane message={message} modal onClose={closeReader} /> : null}
     </EmailReaderContext.Provider>
   );
 }
