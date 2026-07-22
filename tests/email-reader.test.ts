@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getSenderInitials, getVisibleInsights, isMessageUnread, type EmailReaderMessage } from "@/app/dashboard/email-reader-workspace";
+import { getReaderPrimaryActionLabel, getSenderInitials, getVisibleInsights, isMessageUnread, type EmailReaderMessage } from "@/app/dashboard/email-reader-workspace";
 
 const message: EmailReaderMessage = {
   id: 1,
@@ -44,5 +44,12 @@ describe("email reader presentation helpers", () => {
       { label: "Action", value: "Reply today" },
     ]);
     expect(getVisibleInsights({ ...message, priorityReason: null, suggestedAction: null })).toEqual([]);
+  });
+
+  it("uses the existing dashboard action as the reader primary action", () => {
+    expect(getReaderPrimaryActionLabel({ ...message, actionLabel: "Verify sender" })).toBe("Verify sender");
+    expect(getReaderPrimaryActionLabel({ ...message, actionLabel: "No reply needed", suggestedAction: "Check security" })).toBe("Check security");
+    expect(getReaderPrimaryActionLabel(message)).toBe("Reply today");
+    expect(getReaderPrimaryActionLabel({ ...message, suggestedAction: null })).toBe("Open in Gmail");
   });
 });

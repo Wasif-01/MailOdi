@@ -12127,3 +12127,149 @@ h1,
   .mailodiComposeEmojiPicker { left: 8px; max-width: calc(100vw - 28px); flex-wrap: wrap; }
   .mailodiComposeLinkDialog { left: 8px; }
 }
+
+/* Reader action reachability and responsive right-rail navigation. */
+.mailWorkspaceReader {
+  display: flex;
+  flex-direction: column;
+}
+
+.mailWorkspaceReader > .emailReaderInline {
+  flex: 1 1 auto;
+  height: auto;
+}
+
+.emailReaderInline .emailReaderActionBar {
+  position: relative;
+  inset: auto;
+  z-index: 3;
+  overflow: visible;
+  flex-wrap: wrap;
+}
+
+.emailReaderInline .emailReaderActionBar .gmailHandoffLink.emailReaderPrimaryAction {
+  border-color: var(--workspace-text);
+  background: var(--workspace-text);
+  color: var(--workspace-surface);
+}
+
+.emailReaderInline .emailReaderActionBar .gmailHandoffLink.emailReaderPrimaryAction:hover,
+.emailReaderInline .emailReaderActionBar .gmailHandoffLink.emailReaderPrimaryAction:focus-visible {
+  border-color: var(--workspace-blue);
+  background: var(--workspace-blue);
+  color: var(--workspace-surface);
+}
+
+.emailReaderInline .emailReaderActionBar .mailodiReplyButton {
+  border-color: var(--workspace-border-strong);
+  background: var(--workspace-surface);
+  color: var(--workspace-secondary);
+}
+
+.emailReaderInline .emailReaderActionBar form {
+  display: contents;
+}
+
+.emailReaderInline .emailReaderActionBar .replyDraftBox {
+  max-height: min(420px, 45vh);
+  overflow-y: auto;
+}
+
+.emailReaderInline > .emailReaderFeedbackBar {
+  position: relative;
+  z-index: 3;
+  overflow: visible;
+  flex-wrap: wrap;
+}
+
+.mailWorkspaceRailClose {
+  display: none;
+}
+
+#digest,
+#followups {
+  scroll-margin-top: 12px;
+}
+
+@media (max-width: 1179px) {
+  .mailWorkspace.railOpen .mailWorkspaceRail {
+    position: fixed;
+    inset: 58px 0 0;
+    z-index: 80;
+    display: block;
+    overflow-y: auto;
+    border: 0;
+    background: var(--workspace-surface);
+  }
+
+  .mailWorkspace.railOpen .mailWorkspaceRailClose {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 48px;
+    border: 0;
+    border-bottom: 1px solid var(--workspace-border);
+    background: var(--workspace-surface);
+    color: var(--workspace-blue);
+    cursor: pointer;
+    padding: 10px 16px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: left;
+  }
+
+  .mailWorkspace.rail-digest .mailWorkspaceRail > :not(.mailWorkspaceRailClose):not(.mailRailDigest),
+  .mailWorkspace.rail-followups .mailWorkspaceRail > :not(.mailWorkspaceRailClose):not(.mailRailFollowups) {
+    display: none;
+  }
+
+  .mailWorkspace.railOpen .mailWorkspaceRail > .mailRailSection {
+    border-bottom: 0;
+    padding: 20px;
+  }
+}
+
+@media (max-width: 720px) {
+  .emailReaderInline .emailReaderActionBar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .emailReaderInline .emailReaderActionBar > *,
+  .emailReaderInline .emailReaderActionBar button,
+  .emailReaderInline .emailReaderActionBar .gmailHandoffLink,
+  .emailReaderInline .emailReaderActionBar .replyDraftToggle {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .emailReaderInline .emailReaderActionBar .replyDraft,
+  .emailReaderInline .emailReaderActionBar .replyDraftBlocked,
+  .emailReaderInline .emailReaderActionBar .replyDraftBox,
+  .emailReaderInline .emailReaderActionBar .replyDraftInlineReason {
+    grid-column: 1 / -1;
+  }
+
+  .emailReaderInline > .emailReaderFeedbackBar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    padding: 8px 12px 12px;
+  }
+
+  .emailReaderInline > .emailReaderFeedbackBar > span {
+    grid-column: 1 / -1;
+  }
+
+  .emailReaderInline > .emailReaderFeedbackBar button {
+    width: 100%;
+    min-width: 0;
+    padding-inline: 5px;
+  }
+}

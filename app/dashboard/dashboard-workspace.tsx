@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { MailodiLogo } from "@/components/mailodi-logo";
 import { EmailReaderPane, type EmailReaderMessage, isMessageUnread } from "./email-reader-workspace";
 import { MessageTimestamp } from "./message-timestamp";
@@ -31,6 +31,12 @@ export function filterDashboardMessages(messages: DashboardInboxMessage[], query
 
 export function getSelectedDashboardMessage(messages: DashboardInboxMessage[], selectedId: number | null) {
   return messages.find((message) => message.id === selectedId) ?? messages[0] ?? null;
+}
+
+export function getDashboardRailTarget(href: string | null) {
+  if (href === "#digest") return "digest";
+  if (href === "#followups") return "followups";
+  return null;
 }
 
 export function getDashboardIntelligence(message: DashboardInboxMessage) {
@@ -79,8 +85,11 @@ export function DashboardWorkspace({
   const [filter, setFilter] = useState<DashboardInboxFilter>("all");
   const [selectedId, setSelectedId] = useState<number | null>(messages[0]?.id ?? null);
   const [mobileReaderOpen, setMobileReaderOpen] = useState(false);
+  const [mobileRailTarget, setMobileRailTarget] = useState<"digest" | "followups" | null>(null);
   const [intelligencePreview, setIntelligencePreview] = useState<{ message: DashboardInboxMessage; left: number; top: number } | null>(null);
   const intelligenceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const railCloseRef = useRef<HTMLButtonElement>(null);
+  const railTriggerRef = useRef<HTMLAnchorElement | null>(null);
   const visibleMessages = useMemo(() => filterDashboardMessages(messages, query, filter), [filter, messages, query]);
   const selectedMessage = getSelectedDashboardMessage(visibleMessages, selectedId);
 
@@ -92,6 +101,36 @@ export function DashboardWorkspace({
   useEffect(() => () => {
     if (intelligenceTimer.current) clearTimeout(intelligenceTimer.current);
   }, []);
+
+  useEffect(() => {
+    if (!mobileRailTarget) return;
+    railCloseRef.current?.focus();
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      setMobileRailTarget(null);
+      window.requestAnimationFrame(() => railTriggerRef.current?.focus());
+    }
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [mobileRailTarget]);
+
+  function handleSidebarNavigation(event: ReactMouseEvent<HTMLElement>) {
+    const anchor = (event.target as HTMLElement).closest<HTMLAnchorElement>("a[href]");
+    const railTarget = getDashboardRailTarget(anchor?.getAttribute("href") ?? null);
+    if (!anchor || !railTarget || !window.matchMedia("(max-width: 1179px)").matches) return;
+    event.preventDefault();
+    railTriggerRef.current = anchor;
+    setMobileReaderOpen(false);
+    setMobileRailTarget(railTarget);
+    window.history.replaceState(null, "", `#${railTarget}`);
+  }
+
+  function closeMobileRail() {
+    setMobileRailTarget(null);
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    window.requestAnimationFrame(() => railTriggerRef.current?.focus());
+  }
 
   function clearIntelligenceTimer() {
     if (intelligenceTimer.current) clearTimeout(intelligenceTimer.current);
@@ -120,7 +159,7 @@ export function DashboardWorkspace({
   }
 
   return (
-    <main className={`mailWorkspace ${mobileReaderOpen ? "readerOpen" : ""}`}>
+    <main className={`mailWorkspace ${mobileReaderOpen ? "readerOpen" : ""} ${mobileRailTarget ? `railOpen rail-${mobileRailTarget}` : ""}`}>
       <header className="mailWorkspaceTopbar">
         <Link href="/" className="mailWorkspaceBrand" aria-label="MailOdi home"><MailodiLogo priority /></Link>
         <label className="mailWorkspaceSearch" aria-label="Filter loaded emails">
@@ -133,7 +172,7 @@ export function DashboardWorkspace({
         </div>
       </header>
 
-      <aside className="mailWorkspaceSidebar">{sidebar}</aside>
+      <aside className="mailWorkspaceSidebar" onClick={handleSidebarNavigation}>{sidebar}</aside>
 
       <section id="priorities" className="mailWorkspaceInbox" aria-label="Priority inbox">
         <header className="mailInboxHeader">
@@ -203,7 +242,10 @@ export function DashboardWorkspace({
         {selectedMessage ? <EmailReaderPane message={selectedMessage} onClose={() => setMobileReaderOpen(false)} /> : emptyReader}
       </section>
 
-      <aside className="mailWorkspaceRail" aria-label="MailOdi intelligence">{rightRail}</aside>
+      <aside className="mailWorkspaceRail" aria-label="MailOdi intelligence">
+        <button ref={railCloseRef} className="mailWorkspaceRailClose" type="button" onClick={closeMobileRail}>Back to dashboard</button>
+        {rightRail}
+      </aside>
     </main>
   );
 }

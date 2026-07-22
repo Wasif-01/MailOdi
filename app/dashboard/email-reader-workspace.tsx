@@ -32,6 +32,7 @@ export type EmailReaderMessage = {
   priorityScore: number | null;
   priorityReason: string | null;
   suggestedAction: string | null;
+  actionLabel?: string;
   trustScore: number | null;
   trustLabel: "trusted" | "verify" | "risky" | null;
   trustReason: string | null;
@@ -66,6 +67,12 @@ export function getVisibleInsights(message: EmailReaderMessage) {
     message.suggestedAction ? { label: "Action", value: message.suggestedAction } : null,
     message.trustReason ? { label: "Trust", value: message.trustReason } : null,
   ].filter((insight): insight is { label: string; value: string } => insight !== null);
+}
+
+export function getReaderPrimaryActionLabel(message: EmailReaderMessage) {
+  const actionLabel = message.actionLabel?.trim();
+  if (actionLabel && actionLabel.toLowerCase() !== "no reply needed") return actionLabel;
+  return message.suggestedAction?.trim() || "Open in Gmail";
 }
 
 function MessageBody({ value }: { value: string }) {
@@ -190,10 +197,10 @@ export function EmailReaderPane({
         </header>
 
         <div className="emailReaderActionBar" aria-label="Email actions">
+          <OpenInGmail gmailMessageId={message.gmailMessageId} gmailThreadId={message.gmailThreadId} label={getReaderPrimaryActionLabel(message)} primary />
           {message.replyBlocked ? null : <ReplyComposeButton recipient={message.senderEmail} subject={message.subject} />}
           <ReplyDraftBlockReason message={replyDraftMessage} />
           {message.replyBlocked ? null : <ReplyDraft message={replyDraftMessage} />}
-          <OpenInGmail gmailMessageId={message.gmailMessageId} gmailThreadId={message.gmailThreadId} />
           <form action={`/api/gmail/messages/${message.id}/state`} method="post">
             <input type="hidden" name="redirectTo" value={message.redirectTo} />
             {message.resolved ? (

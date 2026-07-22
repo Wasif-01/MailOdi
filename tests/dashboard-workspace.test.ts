@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterDashboardMessages, getDashboardIntelligence, getSelectedDashboardMessage, type DashboardInboxMessage } from "@/app/dashboard/dashboard-workspace";
+import { filterDashboardMessages, getDashboardIntelligence, getDashboardRailTarget, getSelectedDashboardMessage, type DashboardInboxMessage } from "@/app/dashboard/dashboard-workspace";
 
 function inboxMessage(overrides: Partial<DashboardInboxMessage> = {}): DashboardInboxMessage {
   return {
@@ -61,5 +61,12 @@ describe("dashboard workspace selection and local filtering", () => {
       { label: "Trust", value: "trusted" },
     ]);
     expect(getDashboardIntelligence(inboxMessage({ priorityReason: null, suggestedAction: null, actionLabel: "", trustReason: null, trustLabel: null }))).toEqual([]);
+  });
+
+  it("recognizes only the existing responsive right-rail destinations", () => {
+    expect(getDashboardRailTarget("#digest")).toBe("digest");
+    expect(getDashboardRailTarget("#followups")).toBe("followups");
+    expect(getDashboardRailTarget("#priorities")).toBeNull();
+    expect(getDashboardRailTarget("/commitments")).toBeNull();
   });
 });
