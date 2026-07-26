@@ -290,6 +290,9 @@ export default async function DashboardPage({
   const params = await searchParams;
   const user = await getCurrentMailodiUser();
   const showResolved = params.view === "resolved";
+  const dashboardView = params.view === "follow-ups" || params.view === "digest" || params.view === "latest"
+    ? params.view
+    : showResolved ? "resolved" : "priorities";
   const messageVisibility = showResolved ? "resolved" : "active";
   const [inboxConnectionRead, syncedMessagesRead, latestMessagesRead, resolvedCountRead, commitmentSummaryRead, entitlementsRead] = user
     ? await Promise.all([
@@ -341,7 +344,14 @@ export default async function DashboardPage({
     : { href: "/api/gmail/connect", label: gmailNeedsReconnect ? "Reconnect Gmail" : "Connect Gmail" };
   const composeFromName = user ? [user.first_name, user.last_name].filter(Boolean).join(" ") : null;
   const composeFromEmail = inboxConnection?.provider_account_email ?? user?.email ?? null;
-  const inboxMessages: DashboardInboxMessage[] = syncedMessages.map((message) => ({
+  const viewMessages = dashboardView === "latest"
+    ? latestMessages
+    : dashboardView === "follow-ups"
+      ? syncedMessages.filter((message) => message.priority_label === "follow_up")
+      : dashboardView === "digest"
+        ? syncedMessages.filter((message) => message.priority_label === "urgent" || message.priority_label === "follow_up")
+        : syncedMessages;
+  const inboxMessages: DashboardInboxMessage[] = viewMessages.map((message) => ({
     ...toEmailReaderMessage(message, commitmentSummary, showResolved ? "/dashboard?view=resolved#priorities" : "/dashboard#priorities"),
     feedbackType: getVisibleFeedback(message, feedbackMessageId, params.feedback),
     actionLabel: getMessageAction(message),
@@ -358,14 +368,16 @@ export default async function DashboardPage({
         showResolved={showResolved}
         gmailStatus={gmailStatus}
         gmailAction={gmailPrimaryAction}
+        viewLabel={dashboardView === "follow-ups" ? "Follow-ups" : dashboardView === "digest" ? "Daily Digest" : dashboardView === "latest" ? "Latest Arrivals" : "Inbox"}
         topBarEnd={<><span className="mailWorkspacePlan">{planLabel}</span><UserButton /></>}
         sidebar={<>
           <ComposeButton className="dashboardComposeButton" />
           <nav className="mailWorkspaceNav" aria-label="Dashboard navigation">
-            <a href="#priorities" className="active"><span aria-hidden="true">✉</span>Priorities<b>{headlinePriorityCount}</b></a>
-            <a href="#followups"><span aria-hidden="true">☵</span>Follow-ups<b>{dailyDigest.followUpCount}</b></a>
+            <Link href="/dashboard" className={dashboardView === "priorities" || dashboardView === "resolved" ? "active" : ""}><span aria-hidden="true">✉</span>Priorities<b>{headlinePriorityCount}</b></Link>
+            <Link href="/dashboard?view=follow-ups" className={dashboardView === "follow-ups" ? "active" : ""}><span aria-hidden="true">☵</span>Follow-ups<b>{dailyDigest.followUpCount}</b></Link>
             <Link href="/commitments"><span aria-hidden="true">□</span>Commitments<b>{commitmentSummary.openCount}</b></Link>
-            <a href="#digest"><span aria-hidden="true">▣</span>Daily Digest</a>
+            <Link href="/dashboard?view=digest" className={dashboardView === "digest" ? "active" : ""}><span aria-hidden="true">▣</span>Daily Digest</Link>
+            <Link href="/dashboard?view=latest" className={dashboardView === "latest" ? "active" : ""}><span aria-hidden="true">↧</span>Latest Arrivals</Link>
             <hr />
             <Link href="/profile"><span aria-hidden="true">○</span>Profile</Link>
             <Link href="/settings"><span aria-hidden="true">⚙</span>Settings</Link>

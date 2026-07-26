@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { MailodiLogo } from "@/components/mailodi-logo";
 import { EmailReaderPane, type EmailReaderMessage, isMessageUnread } from "./email-reader-workspace";
 import { MessageTimestamp } from "./message-timestamp";
@@ -33,12 +33,6 @@ export function getSelectedDashboardMessage(messages: DashboardInboxMessage[], s
   return messages.find((message) => message.id === selectedId) ?? messages[0] ?? null;
 }
 
-export function getDashboardRailTarget(href: string | null) {
-  if (href === "#digest") return "digest";
-  if (href === "#followups") return "followups";
-  return null;
-}
-
 export function getDashboardIntelligence(message: DashboardInboxMessage) {
   return [
     message.priorityReason ? { label: "Summary", value: message.priorityReason } : null,
@@ -67,6 +61,7 @@ export function DashboardWorkspace({
   notices,
   emptyReader,
   rightRail,
+  viewLabel = "Inbox",
 }: {
   messages: DashboardInboxMessage[];
   actionCount: number;
@@ -80,16 +75,17 @@ export function DashboardWorkspace({
   notices: ReactNode;
   emptyReader: ReactNode;
   rightRail: ReactNode;
+  viewLabel?: string;
 }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<DashboardInboxFilter>("all");
   const [selectedId, setSelectedId] = useState<number | null>(messages[0]?.id ?? null);
   const [mobileReaderOpen, setMobileReaderOpen] = useState(false);
-  const [mobileRailTarget, setMobileRailTarget] = useState<"digest" | "followups" | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [showNotices, setShowNotices] = useState(Boolean(notices));
   const [intelligencePreview, setIntelligencePreview] = useState<{ message: DashboardInboxMessage; left: number; top: number } | null>(null);
   const intelligenceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const railCloseRef = useRef<HTMLButtonElement>(null);
-  const railTriggerRef = useRef<HTMLAnchorElement | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const visibleMessages = useMemo(() => filterDashboardMessages(messages, query, filter), [filter, messages, query]);
   const selectedMessage = getSelectedDashboardMessage(visibleMessages, selectedId);
 
@@ -103,34 +99,22 @@ export function DashboardWorkspace({
   }, []);
 
   useEffect(() => {
-    if (!mobileRailTarget) return;
-    railCloseRef.current?.focus();
+    if (!mobileMenuOpen) return;
     function closeOnEscape(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
       event.preventDefault();
-      setMobileRailTarget(null);
-      window.requestAnimationFrame(() => railTriggerRef.current?.focus());
+      setMobileMenuOpen(false);
+      window.requestAnimationFrame(() => menuButtonRef.current?.focus());
     }
     document.addEventListener("keydown", closeOnEscape);
     return () => document.removeEventListener("keydown", closeOnEscape);
-  }, [mobileRailTarget]);
+  }, [mobileMenuOpen]);
 
-  function handleSidebarNavigation(event: ReactMouseEvent<HTMLElement>) {
-    const anchor = (event.target as HTMLElement).closest<HTMLAnchorElement>("a[href]");
-    const railTarget = getDashboardRailTarget(anchor?.getAttribute("href") ?? null);
-    if (!anchor || !railTarget || !window.matchMedia("(max-width: 1179px)").matches) return;
-    event.preventDefault();
-    railTriggerRef.current = anchor;
-    setMobileReaderOpen(false);
-    setMobileRailTarget(railTarget);
-    window.history.replaceState(null, "", `#${railTarget}`);
-  }
-
-  function closeMobileRail() {
-    setMobileRailTarget(null);
-    window.history.replaceState(null, "", window.location.pathname + window.location.search);
-    window.requestAnimationFrame(() => railTriggerRef.current?.focus());
-  }
+  useEffect(() => {
+    if (!showNotices) return;
+    const timer = window.setTimeout(() => setShowNotices(false), 4000);
+    return () => window.clearTimeout(timer);
+  }, [showNotices]);
 
   function clearIntelligenceTimer() {
     if (intelligenceTimer.current) clearTimeout(intelligenceTimer.current);
@@ -159,8 +143,16 @@ export function DashboardWorkspace({
   }
 
   return (
-    <main className={`mailWorkspace ${mobileReaderOpen ? "readerOpen" : ""} ${mobileRailTarget ? `railOpen rail-${mobileRailTarget}` : ""}`}>
+    <main className={`mailWorkspace ${mobileReaderOpen ? "readerOpen" : ""} ${mobileMenuOpen ? "menuOpen" : ""}`}>
       <header className="mailWorkspaceTopbar">
+        <button
+          ref={menuButtonRef}
+          className="mailWorkspaceMenuButton"
+          type="button"
+          aria-label="Open navigation menu"
+          aria-expanded={mobileMenuOpen}
+          onClick={() => setMobileMenuOpen(true)}
+        ><span></span><span></span><span></span></button>
         <Link href="/" className="mailWorkspaceBrand" aria-label="MailOdi home"><MailodiLogo priority /></Link>
         <label className="mailWorkspaceSearch" aria-label="Filter loaded emails">
           <span aria-hidden="true">⌕</span>
@@ -172,11 +164,16 @@ export function DashboardWorkspace({
         </div>
       </header>
 
-      <aside className="mailWorkspaceSidebar" onClick={handleSidebarNavigation}>{sidebar}</aside>
+      <button className="mailWorkspaceMenuBackdrop" type="button" aria-label="Close navigation menu" onClick={() => setMobileMenuOpen(false)} />
+      <aside className="mailWorkspaceSidebar" aria-label="MailOdi menu" onClick={() => setMobileMenuOpen(false)}>
+        <div className="mailWorkspaceMenuHeading"><strong>Menu</strong><button type="button" aria-label="Close navigation menu" onClick={() => setMobileMenuOpen(false)}>×</button></div>
+        <a className={`mailWorkspaceMenuGmail ${gmailStatus}`} href={gmailAction.href}>{gmailAction.label}</a>
+        {sidebar}
+      </aside>
 
       <section id="priorities" className="mailWorkspaceInbox" aria-label="Priority inbox">
         <header className="mailInboxHeader">
-          <div><h1>{showResolved ? "Removed" : "Inbox"}</h1><span>{messages.length}</span></div>
+          <div><h1>{showResolved ? "Removed" : viewLabel}</h1><span>{messages.length}</span></div>
           <a href={showResolved ? "/dashboard" : "/dashboard?view=resolved"}>{showResolved ? "Active" : `Removed ${resolvedCount}`}</a>
         </header>
         <div className="mailInboxStats" aria-label="Inbox statistics">
@@ -238,12 +235,11 @@ export function DashboardWorkspace({
       ) : null}
 
       <section className="mailWorkspaceReader" aria-label="Selected email">
-        {notices}
+        {showNotices ? <div className="mailWorkspaceToast" role="status">{notices}</div> : null}
         {selectedMessage ? <EmailReaderPane message={selectedMessage} onClose={() => setMobileReaderOpen(false)} /> : emptyReader}
       </section>
 
       <aside className="mailWorkspaceRail" aria-label="MailOdi intelligence">
-        <button ref={railCloseRef} className="mailWorkspaceRailClose" type="button" onClick={closeMobileRail}>Back to dashboard</button>
         {rightRail}
       </aside>
     </main>

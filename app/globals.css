@@ -10455,6 +10455,27 @@ h1,
   padding: 0 16px;
 }
 
+.mailWorkspaceMenuButton,
+.mailWorkspaceMenuBackdrop,
+.mailWorkspaceMenuHeading,
+.mailWorkspaceMenuGmail {
+  display: none;
+}
+
+.mailWorkspaceToast {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  z-index: 80;
+  width: min(520px, calc(100vw - 32px));
+  transform: translateX(-50%);
+}
+
+.mailWorkspaceToast .dashboardNotice {
+  margin: 0;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
 .mailWorkspaceBrand {
   display: inline-flex;
   align-items: center;
@@ -10908,46 +10929,100 @@ h1,
 @media (max-width: 720px) {
   .mailWorkspace {
     grid-template-columns: 1fr;
-    grid-template-rows: 58px auto minmax(0, 1fr);
+    grid-template-rows: 58px minmax(0, 1fr);
   }
 
   .mailWorkspaceTopbar {
     grid-column: 1;
     grid-row: 1;
-    grid-template-columns: 92px minmax(0, 1fr) auto;
+    grid-template-columns: 38px 76px minmax(0, 1fr) auto;
     gap: 8px;
     padding: 0 10px;
   }
 
-  .mailWorkspaceBrand { width: 88px; }
+  .mailWorkspaceMenuButton {
+    display: grid;
+    align-content: center;
+    gap: 4px;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    padding: 8px;
+  }
+  .mailWorkspaceMenuButton span {
+    display: block;
+    width: 20px;
+    height: 2px;
+    border-radius: 2px;
+    background: #111827;
+  }
+  .mailWorkspaceBrand { width: 74px; }
   .mailWorkspaceSearch { padding: 0 10px; }
   .mailWorkspaceSearch > span:first-child { font-size: 18px; }
   .mailWorkspaceSearch input { height: 38px; font-size: 12px; }
-  .mailWorkspaceGmail { width: 34px; min-height: 34px; justify-content: center; overflow: hidden; padding: 0; font-size: 0; }
-  .mailWorkspaceGmail span { font-size: 10px; }
+  .mailWorkspaceGmail { display: none; }
 
   .mailWorkspaceSidebar {
-    grid-column: 1;
-    grid-row: 2;
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    border-right: 0;
-    border-bottom: 1px solid var(--border);
-    padding: 8px 10px;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 72;
+    display: block;
+    width: min(82vw, 310px);
+    overflow-y: auto;
+    border-right: 1px solid var(--border);
+    padding: 16px 12px;
+    transform: translateX(-105%);
+    transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .mailWorkspaceSidebar .dashboardComposeButton { flex: 0 0 auto; width: auto; min-height: 38px; margin: 0; padding: 7px 14px; }
-  .mailWorkspaceNav { display: flex; gap: 4px; }
-  .mailWorkspaceNav a { flex: 0 0 auto; grid-template-columns: auto auto; min-height: 38px; padding: 7px 12px; }
-  .mailWorkspaceNav a span,
-  .mailWorkspaceNav a b,
-  .mailWorkspaceNav hr { display: none; }
+  .mailWorkspace.menuOpen .mailWorkspaceSidebar { transform: translateX(0); }
+  .mailWorkspaceMenuBackdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    border: 0;
+    background: rgba(17, 24, 39, 0.35);
+  }
+  .mailWorkspace.menuOpen .mailWorkspaceMenuBackdrop { display: block; }
+  .mailWorkspaceMenuHeading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding: 4px 6px;
+  }
+  .mailWorkspaceMenuHeading strong { font-size: 18px; }
+  .mailWorkspaceMenuHeading button {
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: #f3f4f6;
+    font-size: 24px;
+  }
+  .mailWorkspaceMenuGmail {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    margin-bottom: 10px;
+    border: 1px solid #86efac;
+    border-radius: 20px;
+    background: #f0fdf4;
+    color: #15803d;
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+  }
+  .mailWorkspaceSidebar .dashboardComposeButton { width: 100%; min-height: 44px; margin: 0 0 10px; }
+  .mailWorkspaceNav { display: grid; gap: 4px; }
+  .mailWorkspaceNav a { grid-template-columns: 24px minmax(0, 1fr) auto; min-height: 42px; padding: 8px 12px; }
 
   .mailWorkspaceInbox {
     grid-column: 1;
-    grid-row: 3;
+    grid-row: 2;
     border-right: 0;
   }
 
@@ -10961,8 +11036,8 @@ h1,
   }
 
   .mailWorkspace.readerOpen .mailWorkspaceReader { display: block; }
-  .mailWorkspace.readerOpen .mailWorkspaceSidebar,
   .mailWorkspace.readerOpen .mailWorkspaceInbox { visibility: hidden; }
+  .mailWorkspaceToast { top: 68px; }
 
   .emailReaderInline { max-width: none; border: 0; border-radius: 0; box-shadow: none; }
   .emailReaderInline .emailReaderClose { display: grid; }
@@ -10978,6 +11053,105 @@ h1,
   .mailInboxRow,
   .mailWorkspaceNav a,
   .emailReaderInline * { scroll-behavior: auto; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* Compact commitment intelligence workspace. */
+.commitmentsPage .dashboardMain {
+  gap: 12px;
+  padding: 18px;
+}
+
+.commitmentsPage .commitmentsHero {
+  min-height: 0;
+  padding: 20px 22px;
+}
+
+.commitmentsPage .commitmentsHero h1 {
+  margin: 4px 0;
+  font-size: clamp(24px, 3vw, 34px);
+}
+
+.commitmentsPage .commitmentsHero p:not(.dashboardEyebrow) {
+  max-width: 680px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.commitmentsPage .commitmentHeroActions {
+  margin-top: 14px;
+}
+
+.commitmentsPage .commitmentHeroActions .connectButton {
+  min-height: 38px;
+  padding: 8px 14px;
+}
+
+.commitmentsPage .commitmentMetrics {
+  min-height: 68px;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.commitmentsPage .commitmentMetrics > div {
+  min-height: 68px;
+  border: 0;
+  border-right: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 10px 16px;
+}
+
+.commitmentsPage .commitmentMetrics > div:last-child { border-right: 0; }
+.commitmentsPage .commitmentMetrics strong { font-size: 22px; }
+
+.commitmentsPage .commitmentCreatePanel {
+  padding: 0;
+}
+
+.commitmentsPage .commitmentCreatePanel > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  cursor: pointer;
+  padding: 10px 16px;
+  list-style: none;
+}
+
+.commitmentsPage .commitmentCreatePanel > summary::-webkit-details-marker { display: none; }
+.commitmentsPage .commitmentCreatePanel > summary span { font-weight: 800; }
+.commitmentsPage .commitmentCreatePanel > summary small { color: var(--muted); }
+.commitmentsPage .commitmentCreatePanel .commitmentEditForm { border-top: 1px solid var(--border); padding: 16px; }
+
+.commitmentsPage .commitmentSections {
+  gap: 12px;
+}
+
+.commitmentsPage .commitmentSection {
+  padding: 14px;
+}
+
+.commitmentsPage .commitmentCard {
+  gap: 12px;
+  padding: 14px;
+}
+
+.commitmentsPage .commitmentCard h3 {
+  margin: 7px 0 3px;
+  font-size: 15px;
+}
+
+@media (max-width: 720px) {
+  .commitmentsPage .dashboardMain { padding: 10px; }
+  .commitmentsPage .commitmentsHero { padding: 16px; }
+  .commitmentsPage .commitmentHeroActions { display: grid; grid-template-columns: 1fr 1fr; }
+  .commitmentsPage .commitmentHeroActions .connectButton:first-child { grid-column: 1 / -1; }
+  .commitmentsPage .commitmentMetrics { grid-template-columns: repeat(2, 1fr); }
+  .commitmentsPage .commitmentMetrics > div:nth-child(2) { border-right: 0; }
+  .commitmentsPage .commitmentMetrics > div:nth-child(-n + 2) { border-bottom: 1px solid var(--border); }
 }
 
 .emailReaderCommitmentCard dl,

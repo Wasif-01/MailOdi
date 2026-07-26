@@ -28,14 +28,8 @@ function getCommitmentNotice(status?: string) {
 
 function CreateCommitmentForm() {
   return (
-    <section className="dashboardPanel commitmentCreatePanel">
-      <div className="panelHeader compact">
-        <div>
-          <p className="dashboardEyebrow">Manual Capture</p>
-          <h2>Add a commitment</h2>
-        </div>
-        <span className="liveStatus">v1</span>
-      </div>
+    <details className="dashboardPanel commitmentCreatePanel">
+      <summary><span>Add commitment</span><small>Manual capture</small></summary>
       <form className="commitmentEditForm" action="/api/commitments" method="post">
         <input type="hidden" name="redirectTo" value="/commitments" />
         <label>
@@ -63,7 +57,7 @@ function CreateCommitmentForm() {
         </label>
         <button className="connectButton" type="submit">Add commitment</button>
       </form>
-    </section>
+    </details>
   );
 }
 
@@ -185,8 +179,8 @@ export default async function CommitmentsPage({ searchParams }: { searchParams: 
         <header className="dashboardHeader commitmentsHero">
           <div>
             <p className="dashboardEyebrow">Commitment Intelligence v1</p>
-            <h1>Things your inbox says you owe.</h1>
-            <p>MailOdi detects requests, due dates, and promises from new Gmail arrivals, then lets you edit, restore, and clear them like a real worklist.</p>
+            <h1>Commitment Intelligence</h1>
+            <p>Track promises, requests, and deadlines from Gmail.</p>
             <div className="commitmentHeroActions">
               <Link className="connectButton" href="/dashboard">Back to dashboard</Link>
               <Link className="connectButton secondary" href={inboxConnection?.status === "connected" ? "/api/gmail/sync" : "/api/gmail/connect"}>
@@ -203,7 +197,7 @@ export default async function CommitmentsPage({ searchParams }: { searchParams: 
         {notice ? <div className="dashboardNotice">{notice}</div> : null}
 
         <div className="dashboardMetrics commitmentMetrics">
-          <div><span>Open commitments</span><strong>{summary.openCount}</strong></div>
+          <div><span>Open</span><strong>{summary.openCount}</strong></div>
           <div><span>Overdue</span><strong>{summary.overdueCount}</strong></div>
           <div><span>Due today</span><strong>{summary.dueTodayCount}</strong></div>
           <div><span>Waiting</span><strong>{summary.waitingOnOthers.length}</strong></div>
