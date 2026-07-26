@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { filterDashboardMessages, getDashboardIntelligence, getSelectedDashboardMessage, type DashboardInboxMessage } from "@/app/dashboard/dashboard-workspace";
+import {
+  filterDashboardMessages,
+  getDashboardIntelligence,
+  getSelectedDashboardMessage,
+  isDashboardMessageVisuallyUnread,
+  resolveDashboardView,
+  type DashboardInboxMessage,
+} from "@/app/dashboard/dashboard-workspace";
 
 function inboxMessage(overrides: Partial<DashboardInboxMessage> = {}): DashboardInboxMessage {
   return {
@@ -61,6 +68,20 @@ describe("dashboard workspace selection and local filtering", () => {
       { label: "Trust", value: "trusted" },
     ]);
     expect(getDashboardIntelligence(inboxMessage({ priorityReason: null, suggestedAction: null, actionLabel: "", trustReason: null, trustLabel: null }))).toEqual([]);
+  });
+
+  it("keeps Gmail unread presentation until an explicit local view", () => {
+    expect(isDashboardMessageVisuallyUnread(messages[0], new Set())).toBe(true);
+    expect(isDashboardMessageVisuallyUnread(messages[0], new Set([messages[0].id]))).toBe(false);
+    expect(isDashboardMessageVisuallyUnread(inboxMessage({ labels: ["INBOX"] }), new Set())).toBe(false);
+  });
+
+  it("resolves focused dashboard views from shareable query values", () => {
+    expect(resolveDashboardView("latest")).toBe("latest");
+    expect(resolveDashboardView("follow-ups")).toBe("follow-ups");
+    expect(resolveDashboardView("digest")).toBe("digest");
+    expect(resolveDashboardView("resolved")).toBe("resolved");
+    expect(resolveDashboardView("unknown")).toBe("priorities");
   });
 
 });

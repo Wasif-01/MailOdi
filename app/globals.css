@@ -1030,6 +1030,99 @@ h1 em {
   }
 }
 
+/* Shared message-list state and focused dashboard view behavior. */
+.mailInboxRow.viewed .mailInboxRowTop strong {
+  font-weight: 600;
+}
+
+.mailInboxRow.viewed .mailInboxSubject {
+  font-weight: 500;
+}
+
+.mailInboxRow.viewed .mailInboxRowBody small {
+  font-weight: 400;
+}
+
+.mailInboxRow.unread .mailInboxRowBody small {
+  color: var(--workspace-ink);
+  font-weight: 700;
+}
+
+.mailWorkspace.view-latest .mailInboxRow,
+.mailWorkspace.view-follow-ups .mailInboxRow,
+.mailWorkspace.view-digest .mailInboxRow {
+  min-height: 78px;
+  padding-block: 10px;
+}
+
+.mailWorkspace.view-latest .mailInboxPreview {
+  display: block;
+}
+
+.mailWorkspaceRail .latestArrivalRow {
+  color: inherit;
+  text-decoration: none;
+}
+
+.mailInboxDigestSummary {
+  max-height: 250px;
+  overflow-y: auto;
+  border-bottom: 1px solid var(--workspace-border);
+  background: var(--workspace-purple-surface);
+  padding: 14px;
+}
+
+.mailInboxDigestSummary > strong {
+  display: block;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.mailInboxDigestSummary > p {
+  margin: 5px 0 10px;
+  color: var(--workspace-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.mailInboxDigestSummary dl {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.mailInboxDigestSummary dl > div {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 7px;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.mailInboxDigestSummary dt { color: var(--workspace-muted); font-weight: 700; }
+.mailInboxDigestSummary dd { margin: 0; font-weight: 600; }
+
+@media (max-width: 720px) {
+  .mailWorkspace.readerOpen .mailWorkspaceTopbar {
+    grid-template-columns: 38px minmax(0, 1fr) auto;
+  }
+
+  .mailWorkspace.readerOpen .mailWorkspaceMenuButton,
+  .mailWorkspace.readerOpen .mailWorkspaceSearch,
+  .mailWorkspace.readerOpen .mailWorkspaceTopbarEnd {
+    display: none;
+  }
+
+  .mailWorkspace.readerOpen .mailWorkspaceBrand {
+    grid-column: 1 / 3;
+    width: 78px;
+  }
+
+  .mailWorkspace:not(.readerOpen) .mailWorkspaceReader {
+    display: none !important;
+  }
+}
+
 /* MailOdi polish pass */
 .nav {
   backdrop-filter: none;

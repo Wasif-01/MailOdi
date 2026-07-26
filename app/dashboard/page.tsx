@@ -12,7 +12,7 @@ import { shouldShowDashboardOnboarding } from "@/lib/dashboard-onboarding";
 import { getGmailMessageDate } from "@/lib/message-timestamps";
 import { ComposeButton, ComposeWorkspace } from "./compose-workspace";
 import { type EmailReaderMessage } from "./email-reader-workspace";
-import { DashboardWorkspace, type DashboardInboxMessage } from "./dashboard-workspace";
+import { DashboardWorkspace, resolveDashboardView, type DashboardInboxMessage } from "./dashboard-workspace";
 
 type SearchParams = Promise<{
   gmail?: string;
@@ -290,9 +290,7 @@ export default async function DashboardPage({
   const params = await searchParams;
   const user = await getCurrentMailodiUser();
   const showResolved = params.view === "resolved";
-  const dashboardView = params.view === "follow-ups" || params.view === "digest" || params.view === "latest"
-    ? params.view
-    : showResolved ? "resolved" : "priorities";
+  const dashboardView = resolveDashboardView(params.view);
   const messageVisibility = showResolved ? "resolved" : "active";
   const [inboxConnectionRead, syncedMessagesRead, latestMessagesRead, resolvedCountRead, commitmentSummaryRead, entitlementsRead] = user
     ? await Promise.all([
@@ -368,7 +366,20 @@ export default async function DashboardPage({
         showResolved={showResolved}
         gmailStatus={gmailStatus}
         gmailAction={gmailPrimaryAction}
+        view={dashboardView}
         viewLabel={dashboardView === "follow-ups" ? "Follow-ups" : dashboardView === "digest" ? "Daily Digest" : dashboardView === "latest" ? "Latest Arrivals" : "Inbox"}
+        viewSummary={dashboardView === "digest" ? (
+          <section className="mailInboxDigestSummary" aria-label="Daily Digest summary">
+            <strong>{dailyDigest.headline}</strong>
+            <p>{dailyDigest.brief}</p>
+            <dl>
+              <div><dt>Next action</dt><dd>{dailyDigest.nextAction}</dd></div>
+              <div><dt>Commitments</dt><dd>{commitmentSummary.openCount} open, {commitmentSummary.overdueCount} overdue</dd></div>
+              <div><dt>Follow-ups</dt><dd>{dailyDigest.followUpCount}</dd></div>
+              <div><dt>Low priority</dt><dd>{dailyDigest.ignoredCount}</dd></div>
+            </dl>
+          </section>
+        ) : null}
         topBarEnd={<><span className="mailWorkspacePlan">{planLabel}</span><UserButton /></>}
         sidebar={<>
           <ComposeButton className="dashboardComposeButton" />

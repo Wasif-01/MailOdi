@@ -1,9 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { isGmailTimestampToday, sortByGmailInternalDate } from "@/lib/message-timestamps";
 import { MessageTimestamp, useBrowserHydrated } from "./message-timestamp";
-import { OpenInGmail } from "./open-in-gmail";
 
 export type LatestArrivalItem = {
   id: number;
@@ -33,7 +33,6 @@ function getShortReason(message: LatestArrivalItem) {
 
 export function LatestArrivals({ messages }: LatestArrivalsProps) {
   const [visibleCount, setVisibleCount] = useState(5);
-  const [selected, setSelected] = useState<LatestArrivalItem | null>(null);
   const hydrated = useBrowserHydrated();
   const todayMessages = hydrated
     ? sortByGmailInternalDate(messages
@@ -62,7 +61,7 @@ export function LatestArrivals({ messages }: LatestArrivalsProps) {
         <>
           <div className="latestArrivalRows">
             {visibleMessages.map((message, index) => (
-              <button className="latestArrivalRow" type="button" onClick={() => setSelected(message)} key={message.id}>
+              <Link className="latestArrivalRow" href="/dashboard?view=latest" aria-label={`Open Latest Arrivals to read ${message.subject}`} key={message.id}>
                 <span className="latestArrivalIndex">{String(index + 1).padStart(2, "0")}</span>
                 <span className="latestArrivalMain">
                   <strong>{message.subject}</strong>
@@ -73,7 +72,7 @@ export function LatestArrivals({ messages }: LatestArrivalsProps) {
                   <b>{getScoreLabel(message.score)}</b>
                   <small><MessageTimestamp value={message.gmailInternalDate} /></small>
                 </span>
-              </button>
+              </Link>
             ))}
           </div>
 
@@ -90,29 +89,6 @@ export function LatestArrivals({ messages }: LatestArrivalsProps) {
         </div>
       )}
 
-      {selected ? (
-        <div className="latestDrawerOverlay" role="presentation" onClick={() => setSelected(null)}>
-          <section className="latestDrawer" role="dialog" aria-modal="true" aria-label="Latest arrival details" onClick={(event) => event.stopPropagation()}>
-            <div className="latestDrawerHeader">
-              <div>
-                <p className="dashboardEyebrow">Email detail</p>
-                <h3>{selected.subject}</h3>
-                <span>{selected.sender}</span>
-                <MessageTimestamp value={selected.gmailInternalDate} />
-              </div>
-              <button type="button" onClick={() => setSelected(null)} aria-label="Close email detail">Close</button>
-            </div>
-            <p className="latestDrawerSnippet">{selected.snippet || "No preview available."}</p>
-            <div className="latestDrawerMeta">
-              <span>{getScoreLabel(selected.score)}</span>
-              {selected.suggestedAction ? <span>{selected.suggestedAction}</span> : null}
-              <OpenInGmail gmailMessageId={selected.gmailMessageId} gmailThreadId={selected.gmailThreadId} />
-            </div>
-            {selected.priorityReason ? <p><strong>MailOdi:</strong> {selected.priorityReason}.</p> : null}
-            {selected.trustReason ? <p><strong>Trust:</strong> {selected.trustReason}.</p> : null}
-          </section>
-        </div>
-      ) : null}
     </section>
   );
 }

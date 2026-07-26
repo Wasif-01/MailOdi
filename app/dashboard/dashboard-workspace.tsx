@@ -11,6 +11,12 @@ export type DashboardInboxMessage = EmailReaderMessage & {
 };
 
 export type DashboardInboxFilter = "all" | "urgent" | "blocked" | "reviewed";
+export type DashboardView = "priorities" | "resolved" | "follow-ups" | "digest" | "latest";
+
+export function resolveDashboardView(view?: string): DashboardView {
+  if (view === "resolved" || view === "follow-ups" || view === "digest" || view === "latest") return view;
+  return "priorities";
+}
 
 export function filterDashboardMessages(messages: DashboardInboxMessage[], query: string, filter: DashboardInboxFilter) {
   const normalizedQuery = query.trim().toLowerCase();
@@ -31,6 +37,10 @@ export function filterDashboardMessages(messages: DashboardInboxMessage[], query
 
 export function getSelectedDashboardMessage(messages: DashboardInboxMessage[], selectedId: number | null) {
   return messages.find((message) => message.id === selectedId) ?? messages[0] ?? null;
+}
+
+export function isDashboardMessageVisuallyUnread(message: DashboardInboxMessage, viewedMessageIds: ReadonlySet<number>) {
+  return isMessageUnread(message.labels) && !viewedMessageIds.has(message.id);
 }
 
 export function getDashboardIntelligence(message: DashboardInboxMessage) {
@@ -62,6 +72,8 @@ export function DashboardWorkspace({
   emptyReader,
   rightRail,
   viewLabel = "Inbox",
+  view = "priorities",
+  viewSummary = null,
 }: {
   messages: DashboardInboxMessage[];
   actionCount: number;
@@ -76,22 +88,41 @@ export function DashboardWorkspace({
   emptyReader: ReactNode;
   rightRail: ReactNode;
   viewLabel?: string;
+  view?: DashboardView;
+  viewSummary?: ReactNode;
 }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<DashboardInboxFilter>("all");
   const [selectedId, setSelectedId] = useState<number | null>(messages[0]?.id ?? null);
   const [mobileReaderOpen, setMobileReaderOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [viewedMessageIds, setViewedMessageIds] = useState<Set<number>>(() => new Set());
   const [showNotices, setShowNotices] = useState(Boolean(notices));
   const [intelligencePreview, setIntelligencePreview] = useState<{ message: DashboardInboxMessage; left: number; top: number } | null>(null);
   const intelligenceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const selectedRowRef = useRef<HTMLButtonElement | null>(null);
   const visibleMessages = useMemo(() => filterDashboardMessages(messages, query, filter), [filter, messages, query]);
   const selectedMessage = getSelectedDashboardMessage(visibleMessages, selectedId);
+  const readerMessage = selectedMessage && viewedMessageIds.has(selectedMessage.id)
+    ? { ...selectedMessage, labels: selectedMessage.labels.filter((label) => label.toUpperCase() !== "UNREAD") }
+    : selectedMessage;
 
-  function selectMessage(message: DashboardInboxMessage) {
+  function selectMessage(message: DashboardInboxMessage, row: HTMLButtonElement) {
+    selectedRowRef.current = row;
     setSelectedId(message.id);
+    setViewedMessageIds((current) => {
+      if (current.has(message.id)) return current;
+      const next = new Set(current);
+      next.add(message.id);
+      return next;
+    });
     setMobileReaderOpen(true);
+  }
+
+  function closeMobileReader() {
+    setMobileReaderOpen(false);
+    window.requestAnimationFrame(() => selectedRowRef.current?.focus());
   }
 
   useEffect(() => () => {
@@ -143,7 +174,7 @@ export function DashboardWorkspace({
   }
 
   return (
-    <main className={`mailWorkspace ${mobileReaderOpen ? "readerOpen" : ""} ${mobileMenuOpen ? "menuOpen" : ""}`}>
+    <main className={`mailWorkspace view-${view} ${mobileReaderOpen ? "readerOpen" : ""} ${mobileMenuOpen ? "menuOpen" : ""}`}>
       <header className="mailWorkspaceTopbar">
         <button
           ref={menuButtonRef}
@@ -181,6 +212,7 @@ export function DashboardWorkspace({
           <div><strong>{analyzedLabel}</strong><span>Analyzed</span></div>
           <div><strong>{messages.length > 0 ? "2.5h" : "0h"}</strong><span>Saved</span></div>
         </div>
+        {viewSummary}
         <div className="mailInboxFilters" role="toolbar" aria-label="Filter loaded emails">
           {(["all", "urgent", "blocked", "reviewed"] as const).map((value) => (
             <button className={filter === value ? "active" : ""} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)} key={value}>
@@ -192,16 +224,16 @@ export function DashboardWorkspace({
         <div className="mailInboxRows">
           {visibleMessages.length > 0 ? visibleMessages.map((message) => (
             <button
-              className={`mailInboxRow ${selectedMessage?.id === message.id ? "active" : ""} ${isMessageUnread(message.labels) ? "unread" : ""}`}
+              className={`mailInboxRow ${selectedMessage?.id === message.id ? "active" : ""} ${isDashboardMessageVisuallyUnread(message, viewedMessageIds) ? "unread" : "viewed"}`}
               type="button"
-              onClick={() => selectMessage(message)}
+              onClick={(event) => selectMessage(message, event.currentTarget)}
               onPointerEnter={(event) => showIntelligence(message, event.currentTarget, true)}
               onPointerLeave={scheduleIntelligenceClose}
               onFocus={(event) => showIntelligence(message, event.currentTarget, false)}
               onBlur={scheduleIntelligenceClose}
               aria-current={selectedMessage?.id === message.id ? "true" : undefined}
               aria-describedby={intelligencePreview?.message.id === message.id ? `mail-intelligence-${message.id}` : undefined}
-              aria-label={`Read ${message.subject?.trim() || "email without a subject"} from ${message.senderName ?? message.senderEmail ?? "unknown sender"}`}
+              aria-label={`${isDashboardMessageVisuallyUnread(message, viewedMessageIds) ? "Unread. " : ""}Read ${message.subject?.trim() || "email without a subject"} from ${message.senderName ?? message.senderEmail ?? "unknown sender"}`}
               key={message.id}
             >
               <span className={`mailInboxPriorityDot ${getScoreTone(message.priorityScore)}`} aria-label={`${message.priorityScore ?? 0} priority score`}></span>
@@ -213,7 +245,10 @@ export function DashboardWorkspace({
               </span>
             </button>
           )) : (
-            <div className="mailInboxEmpty"><strong>No matching loaded emails</strong><p>Try another search or inbox filter.</p></div>
+            <div className="mailInboxEmpty">
+              <strong>{view === "follow-ups" ? "No follow-ups found" : view === "latest" ? "No synced arrivals found" : view === "digest" ? "No digest messages found" : "No matching loaded emails"}</strong>
+              <p>{query || filter !== "all" ? "Try another search or inbox filter." : view === "follow-ups" ? "No stored messages currently carry a follow-up priority." : "Check Gmail when you want to look for newly stored messages."}</p>
+            </div>
           )}
         </div>
       </section>
@@ -236,7 +271,7 @@ export function DashboardWorkspace({
 
       <section className="mailWorkspaceReader" aria-label="Selected email">
         {showNotices ? <div className="mailWorkspaceToast" role="status">{notices}</div> : null}
-        {selectedMessage ? <EmailReaderPane message={selectedMessage} onClose={() => setMobileReaderOpen(false)} /> : emptyReader}
+        {readerMessage ? <EmailReaderPane message={readerMessage} onClose={closeMobileReader} /> : emptyReader}
       </section>
 
       <aside className="mailWorkspaceRail" aria-label="MailOdi intelligence">
