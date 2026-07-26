@@ -4,9 +4,9 @@ import {
   getDashboardIntelligence,
   getSelectedDashboardMessage,
   isDashboardMessageVisuallyUnread,
-  resolveDashboardView,
   type DashboardInboxMessage,
 } from "@/app/dashboard/dashboard-workspace";
+import { resolveDashboardView } from "@/app/dashboard/dashboard-view";
 
 function inboxMessage(overrides: Partial<DashboardInboxMessage> = {}): DashboardInboxMessage {
   return {

@@ -5,18 +5,13 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { MailodiLogo } from "@/components/mailodi-logo";
 import { EmailReaderPane, type EmailReaderMessage, isMessageUnread } from "./email-reader-workspace";
 import { MessageTimestamp } from "./message-timestamp";
+import { resolveDashboardView, type DashboardView } from "./dashboard-view";
 
 export type DashboardInboxMessage = EmailReaderMessage & {
   actionLabel: string;
 };
 
 export type DashboardInboxFilter = "all" | "urgent" | "blocked" | "reviewed";
-export type DashboardView = "priorities" | "resolved" | "follow-ups" | "digest" | "latest";
-
-export function resolveDashboardView(view?: string): DashboardView {
-  if (view === "resolved" || view === "follow-ups" || view === "digest" || view === "latest") return view;
-  return "priorities";
-}
 
 export function filterDashboardMessages(messages: DashboardInboxMessage[], query: string, filter: DashboardInboxFilter) {
   const normalizedQuery = query.trim().toLowerCase();
@@ -103,6 +98,7 @@ export function DashboardWorkspace({
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const selectedRowRef = useRef<HTMLButtonElement | null>(null);
   const visibleMessages = useMemo(() => filterDashboardMessages(messages, query, filter), [filter, messages, query]);
+  const resolvedView = resolveDashboardView(view);
   const selectedMessage = getSelectedDashboardMessage(visibleMessages, selectedId);
   const readerMessage = selectedMessage && viewedMessageIds.has(selectedMessage.id)
     ? { ...selectedMessage, labels: selectedMessage.labels.filter((label) => label.toUpperCase() !== "UNREAD") }
@@ -174,7 +170,7 @@ export function DashboardWorkspace({
   }
 
   return (
-    <main className={`mailWorkspace view-${view} ${mobileReaderOpen ? "readerOpen" : ""} ${mobileMenuOpen ? "menuOpen" : ""}`}>
+    <main className={`mailWorkspace view-${resolvedView} ${mobileReaderOpen ? "readerOpen" : ""} ${mobileMenuOpen ? "menuOpen" : ""}`}>
       <header className="mailWorkspaceTopbar">
         <button
           ref={menuButtonRef}
@@ -246,8 +242,8 @@ export function DashboardWorkspace({
             </button>
           )) : (
             <div className="mailInboxEmpty">
-              <strong>{view === "follow-ups" ? "No follow-ups found" : view === "latest" ? "No synced arrivals found" : view === "digest" ? "No digest messages found" : "No matching loaded emails"}</strong>
-              <p>{query || filter !== "all" ? "Try another search or inbox filter." : view === "follow-ups" ? "No stored messages currently carry a follow-up priority." : "Check Gmail when you want to look for newly stored messages."}</p>
+              <strong>{resolvedView === "follow-ups" ? "No follow-ups found" : resolvedView === "latest" ? "No synced arrivals found" : resolvedView === "digest" ? "No digest messages found" : "No matching loaded emails"}</strong>
+              <p>{query || filter !== "all" ? "Try another search or inbox filter." : resolvedView === "follow-ups" ? "No stored messages currently carry a follow-up priority." : "Check Gmail when you want to look for newly stored messages."}</p>
             </div>
           )}
         </div>

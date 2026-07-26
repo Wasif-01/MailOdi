@@ -12,7 +12,8 @@ import { shouldShowDashboardOnboarding } from "@/lib/dashboard-onboarding";
 import { getGmailMessageDate } from "@/lib/message-timestamps";
 import { ComposeButton, ComposeWorkspace } from "./compose-workspace";
 import { type EmailReaderMessage } from "./email-reader-workspace";
-import { DashboardWorkspace, resolveDashboardView, type DashboardInboxMessage } from "./dashboard-workspace";
+import { DashboardWorkspace, type DashboardInboxMessage } from "./dashboard-workspace";
+import { resolveDashboardView } from "./dashboard-view";
 
 type SearchParams = Promise<{
   gmail?: string;
