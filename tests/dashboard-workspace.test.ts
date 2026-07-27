@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  addOptimisticViewedMessageId,
   filterDashboardMessages,
   getDashboardIntelligence,
   getSelectedDashboardMessage,
@@ -27,6 +28,7 @@ function inboxMessage(overrides: Partial<DashboardInboxMessage> = {}): Dashboard
     trustLabel: "trusted",
     trustReason: null,
     feedbackType: null,
+    viewedAt: null,
     reviewed: false,
     resolved: false,
     replyBlocked: false,
@@ -73,7 +75,17 @@ describe("dashboard workspace selection and local filtering", () => {
   it("keeps Gmail unread presentation until an explicit local view", () => {
     expect(isDashboardMessageVisuallyUnread(messages[0], new Set())).toBe(true);
     expect(isDashboardMessageVisuallyUnread(messages[0], new Set([messages[0].id]))).toBe(false);
+    expect(isDashboardMessageVisuallyUnread(inboxMessage({ viewedAt: "2026-07-27T10:00:00.000Z" }), new Set())).toBe(false);
     expect(isDashboardMessageVisuallyUnread(inboxMessage({ labels: ["INBOX"] }), new Set())).toBe(false);
+  });
+
+  it("adds optimistic viewed state only after explicit selection", () => {
+    const initialViewedIds = new Set<number>();
+    const afterSelection = addOptimisticViewedMessageId(initialViewedIds, messages[0].id);
+
+    expect(initialViewedIds.size).toBe(0);
+    expect(afterSelection.has(messages[0].id)).toBe(true);
+    expect(addOptimisticViewedMessageId(afterSelection, messages[0].id)).toBe(afterSelection);
   });
 
   it("resolves focused dashboard views from shareable query values", () => {

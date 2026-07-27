@@ -12540,3 +12540,190 @@ h1,
     padding-inline: 5px;
   }
 }
+
+/* Mobile header flow and full Daily Digest presentation. */
+.mailInboxDigestSummary {
+  max-height: none;
+  overflow: visible;
+  background: var(--workspace-surface);
+  padding: 16px;
+}
+
+.mailInboxDigestHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mailInboxDigestHeading > span {
+  color: var(--workspace-orange);
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.mailInboxDigestHeading > b {
+  border-radius: 20px;
+  background: var(--workspace-orange-soft);
+  color: var(--workspace-orange);
+  padding: 5px 9px;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.mailInboxDigestSummary > h2 {
+  margin: 12px 0 6px;
+  color: var(--workspace-text);
+  font-size: 18px;
+  line-height: 1.25;
+}
+
+.mailInboxDigestSummary > p {
+  margin: 0;
+  color: var(--workspace-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.mailInboxDigestAction {
+  display: grid;
+  gap: 4px;
+  margin-top: 14px;
+  border: 1px solid var(--workspace-blue-border);
+  border-radius: 8px;
+  background: var(--workspace-blue-soft);
+  padding: 11px 12px;
+}
+
+.mailInboxDigestAction span {
+  color: var(--workspace-blue);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mailInboxDigestAction strong {
+  color: var(--workspace-blue);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.mailInboxDigestFacts {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid var(--workspace-border);
+  background: var(--workspace-surface);
+  padding: 14px 16px 18px;
+}
+
+.mailInboxDigestFacts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--workspace-border);
+  padding-top: 8px;
+  font-size: 11px;
+}
+
+.mailInboxDigestFacts span { color: var(--workspace-muted); font-weight: 600; }
+.mailInboxDigestFacts strong { color: var(--workspace-secondary); text-align: right; }
+
+@media (max-width: 720px) {
+  .mailWorkspace {
+    grid-template-rows: 108px minmax(0, 1fr);
+  }
+
+  .mailWorkspaceTopbar {
+    grid-template-areas:
+      "menu brand account"
+      "search search search";
+    grid-template-columns: 40px minmax(0, 1fr) 40px;
+    grid-template-rows: 56px 44px;
+    height: 108px;
+    gap: 4px 10px;
+    padding: 4px 12px 8px;
+  }
+
+  .mailWorkspaceMenuButton {
+    grid-area: menu;
+    align-self: center;
+  }
+
+  .mailWorkspaceBrand {
+    grid-area: brand;
+    align-self: center;
+    justify-self: start;
+    width: 94px;
+  }
+
+  .mailWorkspaceSearch {
+    grid-area: search;
+    width: 100%;
+    height: 40px;
+    border-radius: 12px;
+  }
+
+  .mailWorkspaceSearch input {
+    height: 40px;
+    font-size: 13px;
+  }
+
+  .mailWorkspaceTopbarEnd {
+    grid-area: account;
+    align-self: center;
+    justify-self: end;
+    width: 36px;
+    min-width: 36px;
+  }
+
+  .mailWorkspaceTopbarEnd > :not(.cl-userButton-root) {
+    display: none;
+  }
+
+  .mailInboxHeader {
+    min-height: 48px;
+    padding: 8px 12px;
+  }
+
+  .mailInboxHeader > div {
+    min-width: 0;
+  }
+
+  .mailInboxHeader h1 {
+    overflow: hidden;
+    font-size: 16px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mailInboxStats div {
+    padding: 8px 4px;
+  }
+
+  .mailWorkspace.view-digest .mailInboxStats,
+  .mailWorkspace.view-digest .mailInboxFilters {
+    display: none;
+  }
+
+  .mailWorkspace.view-digest .mailInboxDigestSummary {
+    padding: 14px 12px;
+  }
+
+  .mailWorkspace.view-digest .mailInboxDigestSummary > h2 {
+    font-size: 18px;
+  }
+
+  .mailWorkspace.readerOpen .mailWorkspaceTopbar {
+    grid-template-areas: "brand brand account";
+    grid-template-rows: 56px;
+    height: 58px;
+  }
+
+  .mailWorkspace.readerOpen {
+    grid-template-rows: 58px minmax(0, 1fr);
+  }
+}

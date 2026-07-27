@@ -19,6 +19,7 @@ const message: EmailReaderMessage = {
   trustLabel: "trusted",
   trustReason: null,
   feedbackType: null,
+  viewedAt: null,
   reviewed: false,
   resolved: false,
   replyBlocked: false,

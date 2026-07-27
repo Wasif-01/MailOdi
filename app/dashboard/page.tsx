@@ -10,6 +10,7 @@ import { getPlanDisplayLabel, getUserEntitlements } from "@/lib/billing";
 import { getCurrentMailodiUser, getSyncAllowanceFromEntitlements } from "@/lib/users";
 import { shouldShowDashboardOnboarding } from "@/lib/dashboard-onboarding";
 import { getGmailMessageDate } from "@/lib/message-timestamps";
+import { normalizeViewedAt } from "@/lib/message-viewed";
 import { ComposeButton, ComposeWorkspace } from "./compose-workspace";
 import { type EmailReaderMessage } from "./email-reader-workspace";
 import { DashboardWorkspace, type DashboardInboxMessage } from "./dashboard-workspace";
@@ -236,6 +237,7 @@ function toEmailReaderMessage(message: GmailMessage, commitmentSummary: ReturnTy
     trustLabel: message.sender_trust_label,
     trustReason: message.sender_trust_reason,
     feedbackType: message.feedback_type,
+    viewedAt: normalizeViewedAt(message.viewed_at),
     reviewed: Boolean(message.reviewed_at),
     resolved: Boolean(message.resolved_at),
     replyBlocked: shouldBlockReply(message),
@@ -371,14 +373,20 @@ export default async function DashboardPage({
         viewLabel={dashboardView === "follow-ups" ? "Follow-ups" : dashboardView === "digest" ? "Daily Digest" : dashboardView === "latest" ? "Latest Arrivals" : "Inbox"}
         viewSummary={dashboardView === "digest" ? (
           <section className="mailInboxDigestSummary" aria-label="Daily Digest summary">
-            <strong>{dailyDigest.headline}</strong>
+            <div className="mailInboxDigestHeading">
+              <span>Daily Digest</span>
+              <b>{dailyDigest.urgentCount} urgent</b>
+            </div>
+            <h2>{dailyDigest.headline}</h2>
             <p>{dailyDigest.brief}</p>
-            <dl>
-              <div><dt>Next action</dt><dd>{dailyDigest.nextAction}</dd></div>
-              <div><dt>Commitments</dt><dd>{commitmentSummary.openCount} open, {commitmentSummary.overdueCount} overdue</dd></div>
-              <div><dt>Follow-ups</dt><dd>{dailyDigest.followUpCount}</dd></div>
-              <div><dt>Low priority</dt><dd>{dailyDigest.ignoredCount}</dd></div>
-            </dl>
+            <div className="mailInboxDigestAction"><span>Next best action</span><strong>{dailyDigest.nextAction}</strong></div>
+          </section>
+        ) : null}
+        viewFooter={dashboardView === "digest" ? (
+          <section className="mailInboxDigestFacts" aria-label="Daily Digest totals">
+            <div><span>Commitments</span><strong>{commitmentSummary.openCount} open · {commitmentSummary.overdueCount} overdue</strong></div>
+            <div><span>Follow-ups</span><strong>{dailyDigest.followUpCount} waiting</strong></div>
+            <div><span>Low priority</span><strong>{dailyDigest.ignoredCount} messages</strong></div>
           </section>
         ) : null}
         topBarEnd={<><span className="mailWorkspacePlan">{planLabel}</span><UserButton /></>}

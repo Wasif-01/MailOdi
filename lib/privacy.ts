@@ -46,7 +46,7 @@ export async function exportUserData(user: MailodiUser) {
              snippet, label_ids, gmail_internal_date, synced_at, received_at, internal_date, priority_score,
              priority_label, priority_reason, suggested_action, sender_trust_score,
              sender_trust_label, sender_trust_reason, feedback_type, feedback_at,
-             reviewed_at, resolved_at, created_at, updated_at
+             viewed_at, reviewed_at, resolved_at, created_at, updated_at
       FROM gmail_messages WHERE user_id = ${user.id}
       ORDER BY COALESCE(gmail_internal_date, internal_date, received_at, synced_at, created_at) DESC
     `,

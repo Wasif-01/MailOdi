@@ -37,6 +37,7 @@ export type EmailReaderMessage = {
   trustLabel: "trusted" | "verify" | "risky" | null;
   trustReason: string | null;
   feedbackType: string | null;
+  viewedAt: string | null;
   reviewed: boolean;
   resolved: boolean;
   replyBlocked: boolean;

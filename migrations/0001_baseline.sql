@@ -88,6 +88,7 @@ CREATE TABLE IF NOT EXISTS gmail_messages (
   sender_trust_reason TEXT,
   feedback_type TEXT,
   feedback_at TIMESTAMPTZ,
+  viewed_at TIMESTAMPTZ,
   reviewed_at TIMESTAMPTZ,
   resolved_at TIMESTAMPTZ,
   gmail_internal_date TIMESTAMPTZ,
@@ -114,6 +115,7 @@ ALTER TABLE gmail_messages ADD COLUMN IF NOT EXISTS sender_trust_label TEXT;
 ALTER TABLE gmail_messages ADD COLUMN IF NOT EXISTS sender_trust_reason TEXT;
 ALTER TABLE gmail_messages ADD COLUMN IF NOT EXISTS feedback_type TEXT;
 ALTER TABLE gmail_messages ADD COLUMN IF NOT EXISTS feedback_at TIMESTAMPTZ;
+ALTER TABLE gmail_messages ADD COLUMN IF NOT EXISTS viewed_at TIMESTAMPTZ;
 ALTER TABLE gmail_messages ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMPTZ;
 ALTER TABLE gmail_messages ADD COLUMN IF NOT EXISTS resolved_at TIMESTAMPTZ;
 ALTER TABLE gmail_messages ADD COLUMN IF NOT EXISTS gmail_internal_date TIMESTAMPTZ;

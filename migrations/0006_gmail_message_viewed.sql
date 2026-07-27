@@ -1,0 +1,2 @@
+ALTER TABLE gmail_messages
+  ADD COLUMN IF NOT EXISTS viewed_at TIMESTAMPTZ;

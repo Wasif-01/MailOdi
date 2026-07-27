@@ -485,7 +485,7 @@ export async function getCommitmentSummary(userId: number): Promise<CommitmentSu
   `) as Commitment[];
 
   const recentMessages = (await sql`
-    SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+    SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, viewed_at, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
     FROM gmail_messages
     WHERE user_id = ${userId}
     ORDER BY COALESCE(received_at, internal_date, created_at) DESC, id DESC
@@ -591,7 +591,7 @@ export async function getCachedCommitmentSummary(userId: number): Promise<Commit
   `) as Commitment[];
 
   const recentMessages = (await sql`
-    SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
+    SELECT id, user_id, inbox_connection_id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, snippet, label_ids, priority_score, priority_label, priority_reason, suggested_action, sender_trust_score, sender_trust_label, sender_trust_reason, feedback_type, feedback_at, viewed_at, reviewed_at, resolved_at, internal_date, received_at, created_at, updated_at
     FROM gmail_messages
     WHERE user_id = ${userId}
     ORDER BY COALESCE(received_at, internal_date, created_at) DESC, id DESC

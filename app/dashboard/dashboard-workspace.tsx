@@ -35,7 +35,14 @@ export function getSelectedDashboardMessage(messages: DashboardInboxMessage[], s
 }
 
 export function isDashboardMessageVisuallyUnread(message: DashboardInboxMessage, viewedMessageIds: ReadonlySet<number>) {
-  return isMessageUnread(message.labels) && !viewedMessageIds.has(message.id);
+  return isMessageUnread(message.labels) && message.viewedAt === null && !viewedMessageIds.has(message.id);
+}
+
+export function addOptimisticViewedMessageId(current: Set<number>, messageId: number) {
+  if (current.has(messageId)) return current;
+  const next = new Set(current);
+  next.add(messageId);
+  return next;
 }
 
 export function getDashboardIntelligence(message: DashboardInboxMessage) {
@@ -69,6 +76,7 @@ export function DashboardWorkspace({
   viewLabel = "Inbox",
   view = "priorities",
   viewSummary = null,
+  viewFooter = null,
 }: {
   messages: DashboardInboxMessage[];
   actionCount: number;
@@ -85,6 +93,7 @@ export function DashboardWorkspace({
   viewLabel?: string;
   view?: DashboardView;
   viewSummary?: ReactNode;
+  viewFooter?: ReactNode;
 }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<DashboardInboxFilter>("all");
@@ -107,12 +116,17 @@ export function DashboardWorkspace({
   function selectMessage(message: DashboardInboxMessage, row: HTMLButtonElement) {
     selectedRowRef.current = row;
     setSelectedId(message.id);
-    setViewedMessageIds((current) => {
-      if (current.has(message.id)) return current;
-      const next = new Set(current);
-      next.add(message.id);
-      return next;
-    });
+    setViewedMessageIds((current) => addOptimisticViewedMessageId(current, message.id));
+    if (message.viewedAt === null && !viewedMessageIds.has(message.id)) {
+      void fetch(`/api/gmail/messages/${message.id}/viewed`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+      }).then((response) => {
+        if (!response.ok) throw new Error(`Viewed update failed with status ${response.status}`);
+      }).catch((error) => {
+        console.error("MailOdi could not persist the viewed state.", error);
+      });
+    }
     setMobileReaderOpen(true);
   }
 
@@ -200,8 +214,10 @@ export function DashboardWorkspace({
 
       <section id="priorities" className="mailWorkspaceInbox" aria-label="Priority inbox">
         <header className="mailInboxHeader">
-          <div><h1>{showResolved ? "Removed" : viewLabel}</h1><span>{messages.length}</span></div>
-          <a href={showResolved ? "/dashboard" : "/dashboard?view=resolved"}>{showResolved ? "Active" : `Removed ${resolvedCount}`}</a>
+          <div><h1>{showResolved ? "Removed" : viewLabel}</h1><span>{resolvedView === "digest" ? `${actionCount} urgent` : messages.length}</span></div>
+          {resolvedView === "priorities" || resolvedView === "resolved" ? (
+            <a href={showResolved ? "/dashboard" : "/dashboard?view=resolved"}>{showResolved ? "Active" : `Removed ${resolvedCount}`}</a>
+          ) : null}
         </header>
         <div className="mailInboxStats" aria-label="Inbox statistics">
           <div><strong>{actionCount}</strong><span>Urgent</span></div>
@@ -216,7 +232,10 @@ export function DashboardWorkspace({
             </button>
           ))}
         </div>
-        <div className="mailInboxGroupLabel"><span aria-hidden="true">●</span>{showResolved ? "Removed priorities" : "Action needed"}</div>
+        <div className="mailInboxGroupLabel">
+          <span aria-hidden="true">●</span>
+          {showResolved ? "Removed priorities" : resolvedView === "digest" ? "Top priorities" : resolvedView === "latest" ? "Newest messages" : resolvedView === "follow-ups" ? "Follow-ups" : "Action needed"}
+        </div>
         <div className="mailInboxRows">
           {visibleMessages.length > 0 ? visibleMessages.map((message) => (
             <button
@@ -229,7 +248,7 @@ export function DashboardWorkspace({
               onBlur={scheduleIntelligenceClose}
               aria-current={selectedMessage?.id === message.id ? "true" : undefined}
               aria-describedby={intelligencePreview?.message.id === message.id ? `mail-intelligence-${message.id}` : undefined}
-              aria-label={`${isDashboardMessageVisuallyUnread(message, viewedMessageIds) ? "Unread. " : ""}Read ${message.subject?.trim() || "email without a subject"} from ${message.senderName ?? message.senderEmail ?? "unknown sender"}`}
+              aria-label={`${isDashboardMessageVisuallyUnread(message, viewedMessageIds) ? "Unread in MailOdi. " : "Viewed in MailOdi. "}Read ${message.subject?.trim() || "email without a subject"} from ${message.senderName ?? message.senderEmail ?? "unknown sender"}`}
               key={message.id}
             >
               <span className={`mailInboxPriorityDot ${getScoreTone(message.priorityScore)}`} aria-label={`${message.priorityScore ?? 0} priority score`}></span>
@@ -247,6 +266,7 @@ export function DashboardWorkspace({
             </div>
           )}
         </div>
+        {viewFooter}
       </section>
 
       {intelligencePreview ? (
