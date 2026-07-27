@@ -7,7 +7,13 @@ import {
   isDashboardMessageVisuallyUnread,
   type DashboardInboxMessage,
 } from "@/app/dashboard/dashboard-workspace";
-import { resolveDashboardView } from "@/app/dashboard/dashboard-view";
+import {
+  closeDashboardMobileReader,
+  isDashboardMobileReaderOpen,
+  openDashboardMobileReader,
+  resolveDashboardView,
+  type DashboardView,
+} from "@/app/dashboard/dashboard-view";
 
 function inboxMessage(overrides: Partial<DashboardInboxMessage> = {}): DashboardInboxMessage {
   return {
@@ -94,6 +100,38 @@ describe("dashboard workspace selection and local filtering", () => {
     expect(resolveDashboardView("digest")).toBe("digest");
     expect(resolveDashboardView("resolved")).toBe("resolved");
     expect(resolveDashboardView("unknown")).toBe("priorities");
+  });
+
+  it.each([
+    ["priorities", undefined],
+    ["latest", "latest"],
+    ["follow-ups", "follow-ups"],
+    ["digest", "digest"],
+  ] satisfies Array<[DashboardView, string | undefined]>)("closes the mobile reader without leaving the %s view", (view, queryView) => {
+    const openState = openDashboardMobileReader(resolveDashboardView(queryView));
+    const closedState = closeDashboardMobileReader(openState);
+
+    expect(isDashboardMobileReaderOpen(openState, view)).toBe(true);
+    expect(closedState).toEqual({ open: false, originView: view });
+    expect(isDashboardMobileReaderOpen(closedState, view)).toBe(false);
+  });
+
+  it("does not keep a mobile reader open after the dashboard query view changes", () => {
+    const reader = openDashboardMobileReader("latest");
+
+    expect(isDashboardMobileReaderOpen(reader, "latest")).toBe(true);
+    expect(isDashboardMobileReaderOpen(reader, "priorities")).toBe(false);
+  });
+
+  it("preserves the latest view when the dashboard is resolved after refresh", () => {
+    expect(resolveDashboardView("latest")).toBe("latest");
+  });
+
+  it("keeps desktop message selection independent from mobile reader state", () => {
+    const selected = getSelectedDashboardMessage(messages, 2);
+    closeDashboardMobileReader(openDashboardMobileReader("follow-ups"));
+
+    expect(selected?.id).toBe(2);
   });
 
 });

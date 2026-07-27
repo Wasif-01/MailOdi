@@ -6,7 +6,14 @@ import { MailodiLogo } from "@/components/mailodi-logo";
 import { PendingLink } from "@/components/pending-link";
 import { EmailReaderPane, type EmailReaderMessage, isMessageUnread } from "./email-reader-workspace";
 import { MessageTimestamp } from "./message-timestamp";
-import { resolveDashboardView, type DashboardView } from "./dashboard-view";
+import {
+  closeDashboardMobileReader,
+  isDashboardMobileReaderOpen,
+  openDashboardMobileReader,
+  resolveDashboardView,
+  type DashboardMobileReaderState,
+  type DashboardView,
+} from "./dashboard-view";
 
 export type DashboardInboxMessage = EmailReaderMessage & {
   actionLabel: string;
@@ -99,7 +106,10 @@ export function DashboardWorkspace({
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<DashboardInboxFilter>("all");
   const [selectedId, setSelectedId] = useState<number | null>(messages[0]?.id ?? null);
-  const [mobileReaderOpen, setMobileReaderOpen] = useState(false);
+  const [mobileReader, setMobileReader] = useState<DashboardMobileReaderState>(() => ({
+    open: false,
+    originView: resolveDashboardView(view),
+  }));
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [viewedMessageIds, setViewedMessageIds] = useState<Set<number>>(() => new Set());
   const [showNotices, setShowNotices] = useState(Boolean(notices));
@@ -109,6 +119,7 @@ export function DashboardWorkspace({
   const selectedRowRef = useRef<HTMLButtonElement | null>(null);
   const visibleMessages = useMemo(() => filterDashboardMessages(messages, query, filter), [filter, messages, query]);
   const resolvedView = resolveDashboardView(view);
+  const mobileReaderOpen = isDashboardMobileReaderOpen(mobileReader, resolvedView);
   const selectedMessage = getSelectedDashboardMessage(visibleMessages, selectedId);
   const readerMessage = selectedMessage && viewedMessageIds.has(selectedMessage.id)
     ? { ...selectedMessage, labels: selectedMessage.labels.filter((label) => label.toUpperCase() !== "UNREAD") }
@@ -128,11 +139,11 @@ export function DashboardWorkspace({
         console.error("MailOdi could not persist the viewed state.", error);
       });
     }
-    setMobileReaderOpen(true);
+    setMobileReader(openDashboardMobileReader(resolvedView));
   }
 
   function closeMobileReader() {
-    setMobileReaderOpen(false);
+    setMobileReader(closeDashboardMobileReader);
     window.requestAnimationFrame(() => selectedRowRef.current?.focus());
   }
 
