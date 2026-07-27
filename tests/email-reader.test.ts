@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getReaderPrimaryActionLabel, getSenderInitials, getVisibleInsights, isMessageUnread, type EmailReaderMessage } from "@/app/dashboard/email-reader-workspace";
+import { getReaderBackAriaLabel, getReaderPrimaryActionLabel, getSenderInitials, getVisibleInsights, isMessageUnread, type EmailReaderMessage } from "@/app/dashboard/email-reader-workspace";
 
 const message: EmailReaderMessage = {
   id: 1,
@@ -52,5 +52,12 @@ describe("email reader presentation helpers", () => {
     expect(getReaderPrimaryActionLabel({ ...message, actionLabel: "No reply needed", suggestedAction: "Check security" })).toBe("Check security");
     expect(getReaderPrimaryActionLabel(message)).toBe("Reply today");
     expect(getReaderPrimaryActionLabel({ ...message, suggestedAction: null })).toBe("Open in Gmail");
+  });
+
+  it("describes the mobile Back destination with its originating view", () => {
+    expect(getReaderBackAriaLabel("Priorities")).toBe("Back to Priorities");
+    expect(getReaderBackAriaLabel("Latest Arrivals")).toBe("Back to Latest Arrivals");
+    expect(getReaderBackAriaLabel("Follow-ups")).toBe("Back to Follow-ups");
+    expect(getReaderBackAriaLabel("Daily Digest")).toBe("Back to Daily Digest");
   });
 });

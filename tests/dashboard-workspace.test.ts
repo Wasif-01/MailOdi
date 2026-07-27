@@ -9,6 +9,7 @@ import {
 } from "@/app/dashboard/dashboard-workspace";
 import {
   closeDashboardMobileReader,
+  getDashboardReaderReturnLabel,
   isDashboardMobileReaderOpen,
   openDashboardMobileReader,
   resolveDashboardView,
@@ -132,6 +133,13 @@ describe("dashboard workspace selection and local filtering", () => {
     closeDashboardMobileReader(openDashboardMobileReader("follow-ups"));
 
     expect(selected?.id).toBe(2);
+  });
+
+  it("labels the mobile Back destination from the current dashboard view", () => {
+    expect(getDashboardReaderReturnLabel("priorities")).toBe("Priorities");
+    expect(getDashboardReaderReturnLabel("latest")).toBe("Latest Arrivals");
+    expect(getDashboardReaderReturnLabel("follow-ups")).toBe("Follow-ups");
+    expect(getDashboardReaderReturnLabel("digest")).toBe("Daily Digest");
   });
 
 });

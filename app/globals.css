@@ -12936,9 +12936,111 @@ h1,
   transform: none;
 }
 
+.emailReaderMobileToolbar {
+  display: none;
+}
+
 @media (max-width: 720px) {
   .mailWorkspaceNav .pendingLink {
     min-height: 46px;
     font-size: 14px;
+  }
+
+  .emailReaderInline .emailReaderHeader {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    flex: 0 0 auto;
+    overflow: hidden;
+    border-bottom: 1px solid var(--workspace-border);
+    background: rgba(255, 255, 255, 0.98);
+    padding: 0 14px 12px;
+  }
+
+  .emailReaderMobileToolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+    min-height: 52px;
+    padding-top: max(8px, env(safe-area-inset-top));
+    padding-bottom: 8px;
+  }
+
+  .emailReaderMobileBack {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    display: inline-grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--workspace-text);
+    cursor: pointer;
+    font: inherit;
+    font-size: 25px;
+    line-height: 1;
+  }
+
+  .emailReaderMobileBack:hover,
+  .emailReaderMobileBack:focus-visible {
+    outline: 0;
+    background: var(--workspace-blue-soft);
+    color: var(--workspace-blue);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  }
+
+  .emailReaderMobileToolbar .gmailHandoffLink {
+    min-width: 0;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 1px solid var(--workspace-border-strong);
+    border-radius: 20px;
+    background: var(--workspace-surface);
+    color: var(--workspace-secondary);
+    padding: 8px 13px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .emailReaderMobileToolbar .gmailHandoffLink:hover,
+  .emailReaderMobileToolbar .gmailHandoffLink:focus-visible {
+    outline: 0;
+    border-color: var(--workspace-blue-border);
+    background: var(--workspace-blue-soft);
+    color: var(--workspace-blue);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  }
+
+  .emailReaderInline .emailReaderSubjectRow {
+    min-width: 0;
+    padding-right: 0;
+  }
+
+  .emailReaderInline .emailReaderSubjectRow h1 {
+    overflow-wrap: anywhere;
+  }
+
+  .emailReaderInline .emailReaderSender > div:nth-child(2) span {
+    overflow: hidden;
+    overflow-wrap: normal;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .emailReaderInline .emailReaderActionBar > .gmailHandoffLink.emailReaderPrimaryAction {
+    display: none;
+  }
+
+  .emailReaderInline > .emailReaderFeedbackBar {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
   }
 }

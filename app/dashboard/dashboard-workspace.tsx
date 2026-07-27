@@ -8,6 +8,7 @@ import { EmailReaderPane, type EmailReaderMessage, isMessageUnread } from "./ema
 import { MessageTimestamp } from "./message-timestamp";
 import {
   closeDashboardMobileReader,
+  getDashboardReaderReturnLabel,
   isDashboardMobileReaderOpen,
   openDashboardMobileReader,
   resolveDashboardView,
@@ -305,7 +306,7 @@ export function DashboardWorkspace({
 
       <section className="mailWorkspaceReader" aria-label="Selected email">
         {showNotices ? <div className="mailWorkspaceToast" role="status">{notices}</div> : null}
-        {readerMessage ? <EmailReaderPane message={readerMessage} onClose={closeMobileReader} /> : emptyReader}
+        {readerMessage ? <EmailReaderPane message={readerMessage} onClose={closeMobileReader} backLabel={getDashboardReaderReturnLabel(resolvedView)} /> : emptyReader}
       </section>
 
       <aside className="mailWorkspaceRail" aria-label="MailOdi intelligence">

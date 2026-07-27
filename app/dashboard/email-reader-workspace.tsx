@@ -77,6 +77,10 @@ export function getReaderPrimaryActionLabel(message: EmailReaderMessage) {
   return message.suggestedAction?.trim() || "Open in Gmail";
 }
 
+export function getReaderBackAriaLabel(viewLabel: string) {
+  return `Back to ${viewLabel}`;
+}
+
 function MessageBody({ value }: { value: string }) {
   const parts = value.split(urlPattern);
   return (
@@ -120,10 +124,12 @@ export function EmailReaderPane({
   message,
   modal = false,
   onClose,
+  backLabel = "Inbox",
 }: {
   message: EmailReaderMessage;
   modal?: boolean;
   onClose?: () => void;
+  backLabel?: string;
 }) {
   const titleId = useId();
   const dialogRef = useRef<HTMLElement>(null);
@@ -147,16 +153,17 @@ export function EmailReaderPane({
   };
 
   useEffect(() => {
-    if (!modal) return;
-    closeButtonRef.current?.focus();
+    if (!onClose) return;
+    if (modal) closeButtonRef.current?.focus();
     function handleEscape(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        if (!modal && !window.matchMedia("(max-width: 720px)").matches) return;
         event.preventDefault();
         onClose?.();
         return;
       }
 
-      if (event.key === "Tab") {
+      if (modal && event.key === "Tab") {
         const focusable = dialogRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])');
         if (!focusable?.length) return;
         const first = focusable[0];
@@ -177,7 +184,15 @@ export function EmailReaderPane({
   const reader = (
       <article ref={dialogRef} className={modal ? "emailReaderDialog" : "emailReaderInline"} role={modal ? "dialog" : undefined} aria-modal={modal ? true : undefined} aria-labelledby={titleId}>
         <header className="emailReaderHeader">
-          {onClose ? <button ref={closeButtonRef} className="emailReaderClose" type="button" onClick={onClose} aria-label={modal ? "Close email reader" : "Back to inbox"}>{modal ? "×" : "←"}</button> : null}
+          {!modal && onClose ? (
+            <div className="emailReaderMobileToolbar" aria-label="Email reader toolbar">
+              <button ref={closeButtonRef} className="emailReaderMobileBack" type="button" onClick={onClose} aria-label={getReaderBackAriaLabel(backLabel)}>
+                <span aria-hidden="true">←</span>
+              </button>
+              <OpenInGmail gmailMessageId={message.gmailMessageId} gmailThreadId={message.gmailThreadId} />
+            </div>
+          ) : null}
+          {modal && onClose ? <button ref={closeButtonRef} className="emailReaderClose" type="button" onClick={onClose} aria-label="Close email reader">×</button> : null}
           <div className="emailReaderSubjectRow">
             <div>
               <p className="dashboardEyebrow">Email reader</p>

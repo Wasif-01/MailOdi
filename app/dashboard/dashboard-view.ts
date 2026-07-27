@@ -21,3 +21,11 @@ export function closeDashboardMobileReader(state: DashboardMobileReaderState): D
 export function isDashboardMobileReaderOpen(state: DashboardMobileReaderState, currentView: DashboardView) {
   return state.open && state.originView === currentView;
 }
+
+export function getDashboardReaderReturnLabel(view: DashboardView) {
+  if (view === "latest") return "Latest Arrivals";
+  if (view === "follow-ups") return "Follow-ups";
+  if (view === "digest") return "Daily Digest";
+  if (view === "resolved") return "Removed Priorities";
+  return "Priorities";
+}
