@@ -12892,3 +12892,53 @@ h1,
     grid-template-rows: 58px minmax(0, 1fr);
   }
 }
+
+/* Keep pending navigation compatible with the sidebar's icon / label / count grid. */
+.mailWorkspaceNav .pendingLink {
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.mailWorkspaceNav .pendingLinkContent {
+  display: contents;
+}
+
+.mailWorkspaceNav .pendingLinkContent > span:first-child {
+  grid-column: 1;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  min-width: 24px;
+}
+
+.mailWorkspaceNav .pendingLinkContent > b {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  min-width: max-content;
+  font-size: 11.5px;
+  line-height: 1;
+}
+
+.mailWorkspaceNav .pendingLinkStatus {
+  position: static;
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  width: 16px;
+  height: 16px;
+  transform: none;
+}
+
+@media (max-width: 720px) {
+  .mailWorkspaceNav .pendingLink {
+    min-height: 46px;
+    font-size: 14px;
+  }
+}
