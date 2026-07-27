@@ -11,6 +11,7 @@ import { getPlanDisplayLabel, getUserEntitlements } from "@/lib/billing";
 import { getCurrentMailodiUser, getSyncAllowanceFromEntitlements } from "@/lib/users";
 import { shouldShowDashboardOnboarding } from "@/lib/dashboard-onboarding";
 import { getGmailMessageDate } from "@/lib/message-timestamps";
+import { hasGmailSendScope } from "@/lib/gmail-send";
 import { normalizeViewedAt } from "@/lib/message-viewed";
 import { ComposeButton, ComposeWorkspace } from "./compose-workspace";
 import { type EmailReaderMessage } from "./email-reader-workspace";
@@ -346,6 +347,7 @@ export default async function DashboardPage({
     : { href: "/api/gmail/connect", label: gmailNeedsReconnect ? "Reconnect Gmail" : "Connect Gmail" };
   const composeFromName = user ? [user.first_name, user.last_name].filter(Boolean).join(" ") : null;
   const composeFromEmail = inboxConnection?.provider_account_email ?? user?.email ?? null;
+  const gmailCanSend = gmailStatus === "connected" && hasGmailSendScope(inboxConnection?.scopes);
   const viewMessages = dashboardView === "latest"
     ? latestMessages
     : dashboardView === "follow-ups"
@@ -360,7 +362,7 @@ export default async function DashboardPage({
   }));
 
   return (
-    <ComposeWorkspace fromName={composeFromName} fromEmail={composeFromEmail}>
+    <ComposeWorkspace fromName={composeFromName} fromEmail={composeFromEmail} canSend={gmailCanSend}>
       <DashboardAutoRefresh enabled={gmailStatus === "connected"} lastUpdated={dashboardLastUpdated} />
       <DashboardWorkspace
         key={dashboardView}

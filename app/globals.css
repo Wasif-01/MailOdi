@@ -12526,7 +12526,39 @@ h1,
 .mailodiComposeWindow .mailodiComposeActions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; min-height: 58px; border-top: 1px solid var(--compose-border); background: var(--compose-bg); padding: 8px 12px; }
 .mailodiComposeWindow .mailodiComposeActions > button { min-height: 38px; border-radius: 12px; font-size: 13px; font-weight: 700; padding: 8px 14px; }
 .mailodiComposeWindow .mailodiComposeSend { flex: 0 0 auto; background: var(--compose-blue); color: #fff; }
+.mailodiComposeWindow .mailodiComposeSend:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+.mailodiComposeSendSpinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: mailodi-compose-spin 700ms linear infinite;
+}
+.mailodiComposeToast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 150;
+  border: 1px solid #86efac;
+  border-radius: 12px;
+  background: #f0fdf4;
+  color: #15803d;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  padding: 11px 14px;
+  font-size: 13px;
+  font-weight: 700;
+}
+@keyframes mailodi-compose-spin { to { transform: rotate(360deg); } }
 .mailodiComposeActions > span { min-width: 0; flex: 1; overflow: hidden; color: var(--compose-muted); font-size: 11px; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.mailodiComposeActions > span a {
+  margin-left: 6px;
+  color: var(--compose-blue);
+  font-weight: 700;
+}
 .mailodiComposeWindow .mailodiComposeDiscard { display: flex; flex: 0 0 auto; align-items: center; gap: 5px; background: transparent; color: var(--compose-danger); }
 .mailodiComposeWindow .mailodiComposeDiscard span { flex: 0 0 auto; color: inherit; font-size: inherit; line-height: 1; }
 .mailodiComposeDiscardConfirm { background: rgba(17, 24, 39, 0.42); }
@@ -12558,6 +12590,12 @@ h1,
   .mailodiComposeDiscardText { display: none; }
   .mailodiComposeEmojiPicker { left: 8px; max-width: calc(100vw - 28px); flex-wrap: wrap; }
   .mailodiComposeLinkDialog { left: 8px; }
+  .mailodiComposeToast {
+    right: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    left: 14px;
+    text-align: center;
+  }
 }
 
 /* Reader action reachability and responsive right-rail navigation. */

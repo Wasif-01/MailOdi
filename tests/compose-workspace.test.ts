@@ -3,6 +3,7 @@ import {
   formatAttachmentSize,
   getComposeRecipientError,
   getComposeReplySubject,
+  getComposeSendButtonPresentation,
   hasComposeDraftContent,
   isSafeComposeLink,
 } from "@/app/dashboard/compose-workspace";
@@ -41,5 +42,10 @@ describe("compose workspace helpers", () => {
     expect(formatAttachmentSize(640)).toBe("640 B");
     expect(formatAttachmentSize(2048)).toBe("2 KB");
     expect(formatAttachmentSize(1572864)).toBe("1.5 MB");
+  });
+
+  it("disables the Send button and exposes its pending label while sending", () => {
+    expect(getComposeSendButtonPresentation(false)).toEqual({ disabled: false, label: "Send" });
+    expect(getComposeSendButtonPresentation(true)).toEqual({ disabled: true, label: "Sending…" });
   });
 });

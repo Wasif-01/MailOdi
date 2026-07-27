@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 
 type ComposeDraft = { to: string; cc: string; bcc: string; subject: string; body: string };
@@ -13,7 +14,7 @@ type ComposeContextValue = {
 
 const emptyDraft: ComposeDraft = { to: "", cc: "", bcc: "", subject: "", body: "" };
 const ComposeContext = createContext<ComposeContextValue | null>(null);
-const MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024;
+const MAX_ATTACHMENT_BYTES = 3 * 1024 * 1024;
 const emojiOptions = ["🙂", "👍", "🎉", "🙏", "✅", "❤️"];
 
 export function getComposeReplySubject(subject: string | null) {
@@ -47,13 +48,21 @@ export function formatAttachmentSize(bytes: number) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+export function getComposeSendButtonPresentation(isSending: boolean) {
+  return {
+    disabled: isSending,
+    label: isSending ? "Sending…" : "Send",
+  };
+}
+
 function useComposeWorkspace() {
   const context = useContext(ComposeContext);
   if (!context) throw new Error("Compose actions must be rendered inside ComposeWorkspace.");
   return context;
 }
 
-export function ComposeWorkspace({ children, fromName, fromEmail }: { children: ReactNode; fromName?: string | null; fromEmail?: string | null }) {
+export function ComposeWorkspace({ children, fromName, fromEmail, canSend = false }: { children: ReactNode; fromName?: string | null; fromEmail?: string | null; canSend?: boolean }) {
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -69,6 +78,9 @@ export function ComposeWorkspace({ children, fromName, fromEmail }: { children: 
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [notice, setNotice] = useState("");
   const [validationError, setValidationError] = useState("");
+  const [isSending, setIsSending] = useState(false);
+  const [needsReconnect, setNeedsReconnect] = useState(false);
+  const [toast, setToast] = useState("");
   const firstFieldRef = useRef<HTMLInputElement>(null);
   const editorRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -76,6 +88,7 @@ export function ComposeWorkspace({ children, fromName, fromEmail }: { children: 
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const attachmentsRef = useRef<LocalAttachment[]>([]);
   const isDirtyRef = useRef(false);
+  const isSendingRef = useRef(false);
   const savedSelectionRef = useRef<Range | null>(null);
   const dialogTitleId = useId();
   const noticeId = useId();
@@ -84,6 +97,11 @@ export function ComposeWorkspace({ children, fromName, fromEmail }: { children: 
   useEffect(() => { attachmentsRef.current = attachments; }, [attachments]);
   useEffect(() => { isDirtyRef.current = isDirty; }, [isDirty]);
   useEffect(() => () => attachmentsRef.current.forEach((attachment) => attachment.previewUrl && URL.revokeObjectURL(attachment.previewUrl)), []);
+  useEffect(() => {
+    if (!toast) return;
+    const timeoutId = window.setTimeout(() => setToast(""), 4_000);
+    return () => window.clearTimeout(timeoutId);
+  }, [toast]);
 
   function resetAttachments() {
     attachmentsRef.current.forEach((attachment) => attachment.previewUrl && URL.revokeObjectURL(attachment.previewUrl));
@@ -106,7 +124,8 @@ export function ComposeWorkspace({ children, fromName, fromEmail }: { children: 
     setIsMinimized(false);
     setIsExpanded(false);
     setConfirmDiscard(false);
-    setNotice("");
+    setNotice(canSend ? "" : "Reconnect Gmail to enable sending.");
+    setNeedsReconnect(!canSend);
     setValidationError("");
     setIsOpen(true);
   }
@@ -237,9 +256,17 @@ export function ComposeWorkspace({ children, fromName, fromEmail }: { children: 
 
   function selectAttachments(event: ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? []);
+    const existingBytes = attachments.reduce((total, attachment) => total + attachment.file.size, 0);
+    const selectedBytes = files.reduce((total, file) => total + file.size, 0);
     const oversized = files.find((file) => file.size > MAX_ATTACHMENT_BYTES);
-    if (oversized) setValidationError(`${oversized.name} is larger than the 25 MB local selection limit.`);
-    const accepted = files.filter((file) => file.size <= MAX_ATTACHMENT_BYTES && !attachments.some((item) => item.file.name === file.name && item.file.size === file.size && item.file.lastModified === file.lastModified));
+
+    if (oversized || existingBytes + selectedBytes > MAX_ATTACHMENT_BYTES) {
+      setValidationError("The attachments exceed MailOdi's 3 MB sending limit.");
+      event.target.value = "";
+      return;
+    }
+
+    const accepted = files.filter((file) => !attachments.some((item) => item.file.name === file.name && item.file.size === file.size && item.file.lastModified === file.lastModified));
     setAttachments((current) => [...current, ...accepted.map((file) => ({
       id: `${file.name}-${file.size}-${file.lastModified}`,
       file,
@@ -256,15 +283,64 @@ export function ComposeWorkspace({ children, fromName, fromEmail }: { children: 
     }));
   }
 
-  function submitDraft() {
+  async function submitDraft() {
+    if (isSendingRef.current) return;
+    if (!canSend || needsReconnect) {
+      setValidationError("Reconnect Gmail to enable sending.");
+      return;
+    }
     const recipientError = [draft.to, draft.cc, draft.bcc].map(getComposeRecipientError).find(Boolean);
     if (recipientError) {
       setValidationError(recipientError);
       firstFieldRef.current?.focus();
       return;
     }
+    if (!draft.to.trim()) {
+      setValidationError("Add at least one recipient.");
+      firstFieldRef.current?.focus();
+      return;
+    }
+
     setValidationError("");
-    setNotice("Sending will be enabled after Gmail compose integration. Your draft remains open.");
+    setNotice("");
+    isSendingRef.current = true;
+    setIsSending(true);
+
+    const formData = new FormData();
+    formData.set("to", draft.to);
+    formData.set("cc", draft.cc);
+    formData.set("bcc", draft.bcc);
+    formData.set("subject", draft.subject);
+    formData.set("textBody", draft.body);
+    formData.set("htmlBody", editorRef.current?.innerHTML ?? "");
+    attachments.forEach((attachment) => formData.append("attachments", attachment.file, attachment.file.name));
+
+    try {
+      const response = await fetch("/api/gmail/send", { method: "POST", body: formData });
+      const result = await response.json().catch(() => null) as { ok?: boolean; code?: string; message?: string } | null;
+
+      if (!response.ok || !result?.ok) {
+        if (result?.code === "reconnect_required" || response.status === 401) {
+          setNeedsReconnect(true);
+          router.refresh();
+        }
+        setValidationError(result?.message || (response.status === 401 || response.status === 403
+          ? "Reconnect Gmail to enable sending."
+          : response.status === 413
+            ? "The attachments exceed MailOdi's 3 MB sending limit."
+            : "Gmail could not send this email. Please try again."));
+        return;
+      }
+
+      closeAndReset();
+      setToast("Email sent successfully.");
+      router.refresh();
+    } catch {
+      setValidationError("Could not reach Gmail. Check your connection and try again.");
+    } finally {
+      isSendingRef.current = false;
+      setIsSending(false);
+    }
   }
 
   const context: ComposeContextValue = {
@@ -272,10 +348,13 @@ export function ComposeWorkspace({ children, fromName, fromEmail }: { children: 
     openReply: (recipient, subject, trigger) => beginDraft("reply", { ...emptyDraft, to: recipient, subject: getComposeReplySubject(subject) }, trigger),
   };
   const identity = fromEmail ? `${fromName?.trim() || fromEmail} <${fromEmail}>` : "Connected Gmail account unavailable";
+  const sendButton = getComposeSendButtonPresentation(isSending);
+  const sendUnavailable = !canSend || needsReconnect;
 
   return (
     <ComposeContext.Provider value={context}>
       {children}
+      {toast ? <div className="mailodiComposeToast" role="status" aria-live="polite">{toast}</div> : null}
       {isOpen ? (
         <section className={`mailodiComposeWindow ${isMinimized ? "isMinimized" : ""} ${isExpanded ? "isExpanded" : ""}`} role="dialog" aria-modal="false" aria-labelledby={dialogTitleId} aria-describedby={notice || validationError ? noticeId : undefined}>
           <header className="mailodiComposeHeader">
@@ -289,7 +368,7 @@ export function ComposeWorkspace({ children, fromName, fromEmail }: { children: 
             </div>
           </header>
 
-          <form className="mailodiComposeForm" noValidate onSubmit={(event) => { event.preventDefault(); submitDraft(); }}>
+          <form className="mailodiComposeForm" noValidate onSubmit={(event) => { event.preventDefault(); void submitDraft(); }}>
             <div className="mailodiComposeFromRow"><span>From</span><strong>{identity}</strong></div>
             <div className="mailodiComposeRecipientRow">
               <label htmlFor="mailodi-compose-to">To</label>
@@ -306,10 +385,13 @@ export function ComposeWorkspace({ children, fromName, fromEmail }: { children: 
               <div ref={editorRef} className="mailodiComposeEditor" contentEditable suppressContentEditableWarning role="textbox" aria-multiline="true" aria-label="Message body" onInput={syncEditorBody} onKeyUp={saveEditorSelection} onMouseUp={saveEditorSelection} />
             </div>
 
-            {attachments.length > 0 ? <div className="mailodiComposeAttachments" aria-label="Locally selected attachments">{attachments.map((attachment) => <div className="mailodiComposeAttachment" key={attachment.id}>{attachment.previewUrl ? <Image src={attachment.previewUrl} alt="" width={36} height={36} unoptimized /> : <span aria-hidden="true">📄</span>}<div><strong>{attachment.file.name}</strong><small>{formatAttachmentSize(attachment.file.size)} · Local only</small></div><button type="button" onClick={() => removeAttachment(attachment.id)} aria-label={`Remove ${attachment.file.name}`}>×</button></div>)}<p>Attachments will be included after Gmail draft integration is enabled.</p></div> : null}
+            {attachments.length > 0 ? <div className="mailodiComposeAttachments" aria-label="Selected attachments">{attachments.map((attachment) => <div className="mailodiComposeAttachment" key={attachment.id}>{attachment.previewUrl ? <Image src={attachment.previewUrl} alt="" width={36} height={36} unoptimized /> : <span aria-hidden="true">📄</span>}<div><strong>{attachment.file.name}</strong><small>{formatAttachmentSize(attachment.file.size)}</small></div><button type="button" onClick={() => removeAttachment(attachment.id)} aria-label={`Remove ${attachment.file.name}`}>×</button></div>)}</div> : null}
 
             <footer className="mailodiComposeActions">
-              <button className="mailodiComposeSend" type="submit">Send</button>
+              <button className="mailodiComposeSend" type="submit" disabled={sendButton.disabled || sendUnavailable} aria-busy={isSending}>
+                {isSending ? <span className="mailodiComposeSendSpinner" aria-hidden="true" /> : null}
+                {sendButton.label}
+              </button>
               <div className="mailodiComposeToolbar" role="toolbar" aria-label="Message formatting" onMouseDown={(event) => { if ((event.target as HTMLElement).closest("button[data-editor-action]")) { event.preventDefault(); saveEditorSelection(); } }}>
                 <button data-editor-action type="button" onClick={() => runFormat("bold")} aria-label="Bold" title="Bold"><strong>B</strong></button>
                 <button data-editor-action type="button" onClick={() => runFormat("italic")} aria-label="Italic" title="Italic"><em>I</em></button>
@@ -324,7 +406,10 @@ export function ComposeWorkspace({ children, fromName, fromEmail }: { children: 
                 {showEmoji ? <div className="mailodiComposeEmojiPicker" role="group" aria-label="Emoji options">{emojiOptions.map((emoji) => <button type="button" onClick={() => { insertTextAtCursor(emoji); setShowEmoji(false); }} key={emoji}>{emoji}</button>)}</div> : null}
                 {showLinkDialog ? <div className="mailodiComposeLinkDialog" role="dialog" aria-label="Insert link"><label>Text<input value={linkText} onChange={(event) => setLinkText(event.target.value)} /></label><label>URL<input value={linkUrl} onChange={(event) => setLinkUrl(event.target.value)} placeholder="https://" /></label><div><button type="button" onClick={() => setShowLinkDialog(false)}>Cancel</button><button type="button" onClick={insertLink}>Insert</button></div></div> : null}
               </div>
-              <span id={noticeId} role="status" aria-live="polite">{validationError || notice}</span>
+              <span id={noticeId} role="status" aria-live="polite">
+                {validationError || notice}
+                {sendUnavailable ? <a href="/api/gmail/connect">Reconnect Gmail</a> : null}
+              </span>
               <button className="mailodiComposeDiscard" type="button" onClick={() => isDirty ? setConfirmDiscard(true) : closeAndReset()} aria-label="Discard draft" title="Discard draft"><span aria-hidden="true">⌫</span><span className="mailodiComposeDiscardText">Discard</span></button>
             </footer>
           </form>

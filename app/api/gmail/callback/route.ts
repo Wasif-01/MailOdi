@@ -20,6 +20,7 @@ type GoogleUserInfo = {
   email?: string;
 };
 const GMAIL_READONLY_SCOPE = "https://www.googleapis.com/auth/gmail.readonly";
+const GMAIL_SEND_SCOPE = "https://www.googleapis.com/auth/gmail.send";
 
 function getGrantedScopes(scope: string | undefined) {
   return (scope ?? "")
@@ -30,6 +31,10 @@ function getGrantedScopes(scope: string | undefined) {
 
 function hasGmailReadonlyScope(scopes: string[]) {
   return scopes.includes(GMAIL_READONLY_SCOPE);
+}
+
+function hasGmailSendScope(scopes: string[]) {
+  return scopes.includes(GMAIL_SEND_SCOPE);
 }
 
 async function markUserGmailNeedsReconnect(userId: number) {
@@ -149,11 +154,11 @@ export async function GET(request: Request) {
     const tokens = await exchangeCodeForTokens(code, request);
     const grantedScopes = getGrantedScopes(tokens.scope);
 
-    if (!hasGmailReadonlyScope(grantedScopes)) {
+    if (!hasGmailReadonlyScope(grantedScopes) || !hasGmailSendScope(grantedScopes)) {
       await markUserGmailNeedsReconnect(user.id);
       return NextResponse.redirect(
         new URL(
-          `/dashboard?gmail=error&reason=${encodeURIComponent("Google did not grant Gmail read-only access. Reconnect Gmail and approve the Gmail permission.")}`,
+          `/dashboard?gmail=error&reason=${encodeURIComponent("Google did not grant the required Gmail permissions. Reconnect Gmail and approve read and send access.")}`,
           request.url,
         ),
       );
@@ -212,5 +217,4 @@ export async function GET(request: Request) {
     );
   }
 }
-
 
