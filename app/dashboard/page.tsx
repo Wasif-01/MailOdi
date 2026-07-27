@@ -1,5 +1,6 @@
 import { UserButton } from "@clerk/nextjs";
 import Link from "next/link";
+import { PendingLink } from "@/components/pending-link";
 import { DashboardAutoRefresh } from "./auto-refresh";
 import { LatestArrivals, type LatestArrivalItem } from "./latest-arrivals";
 import { emptyCommitmentSummary, getCachedCommitmentSummary, getCommitmentDueState, normalizeCommitmentSummary } from "@/lib/commitments";
@@ -362,6 +363,7 @@ export default async function DashboardPage({
     <ComposeWorkspace fromName={composeFromName} fromEmail={composeFromEmail}>
       <DashboardAutoRefresh enabled={gmailStatus === "connected"} lastUpdated={dashboardLastUpdated} />
       <DashboardWorkspace
+        key={dashboardView}
         messages={inboxMessages}
         actionCount={headlinePriorityCount}
         analyzedLabel={syncAllowance ? `${syncAllowance.dailySyncUsed}/${syncAllowance.dailySyncLimit}` : String(syncedMessages.length)}
@@ -393,14 +395,14 @@ export default async function DashboardPage({
         sidebar={<>
           <ComposeButton className="dashboardComposeButton" />
           <nav className="mailWorkspaceNav" aria-label="Dashboard navigation">
-            <Link href="/dashboard" className={dashboardView === "priorities" || dashboardView === "resolved" ? "active" : ""}><span aria-hidden="true">✉</span>Priorities<b>{headlinePriorityCount}</b></Link>
-            <Link href="/dashboard?view=follow-ups" className={dashboardView === "follow-ups" ? "active" : ""}><span aria-hidden="true">☵</span>Follow-ups<b>{dailyDigest.followUpCount}</b></Link>
-            <Link href="/commitments"><span aria-hidden="true">□</span>Commitments<b>{commitmentSummary.openCount}</b></Link>
-            <Link href="/dashboard?view=digest" className={dashboardView === "digest" ? "active" : ""}><span aria-hidden="true">▣</span>Daily Digest</Link>
-            <Link href="/dashboard?view=latest" className={dashboardView === "latest" ? "active" : ""}><span aria-hidden="true">↧</span>Latest Arrivals</Link>
+            <PendingLink href="/dashboard" loadingLabel="Priorities" className={dashboardView === "priorities" || dashboardView === "resolved" ? "active" : ""}><span aria-hidden="true">✉</span>Priorities<b>{headlinePriorityCount}</b></PendingLink>
+            <PendingLink href="/dashboard?view=follow-ups" loadingLabel="Follow-ups" className={dashboardView === "follow-ups" ? "active" : ""}><span aria-hidden="true">☵</span>Follow-ups<b>{dailyDigest.followUpCount}</b></PendingLink>
+            <PendingLink href="/commitments" loadingLabel="Commitments"><span aria-hidden="true">□</span>Commitments<b>{commitmentSummary.openCount}</b></PendingLink>
+            <PendingLink href="/dashboard?view=digest" loadingLabel="Daily Digest" className={dashboardView === "digest" ? "active" : ""}><span aria-hidden="true">▣</span>Daily Digest</PendingLink>
+            <PendingLink href="/dashboard?view=latest" loadingLabel="Latest Arrivals" className={dashboardView === "latest" ? "active" : ""}><span aria-hidden="true">↧</span>Latest Arrivals</PendingLink>
             <hr />
-            <Link href="/profile"><span aria-hidden="true">○</span>Profile</Link>
-            <Link href="/settings"><span aria-hidden="true">⚙</span>Settings</Link>
+            <PendingLink href="/profile" loadingLabel="Profile"><span aria-hidden="true">○</span>Profile</PendingLink>
+            <PendingLink href="/settings" loadingLabel="Settings"><span aria-hidden="true">⚙</span>Settings</PendingLink>
           </nav>
         </>}
         notices={<>
@@ -452,7 +454,7 @@ export default async function DashboardPage({
                   );
                 })}
               </div>
-              <Link className="mailRailCommitmentOpen" href="/commitments">Open all commitments</Link>
+              <PendingLink className="mailRailCommitmentOpen" href="/commitments" loadingLabel="all commitments">Open all commitments</PendingLink>
             </section>
           ) : null}
           <LatestArrivals messages={latestMessages.map(toLatestArrivalItem)} />

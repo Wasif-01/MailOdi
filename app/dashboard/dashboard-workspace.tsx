@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { MailodiLogo } from "@/components/mailodi-logo";
+import { PendingLink } from "@/components/pending-link";
 import { EmailReaderPane, type EmailReaderMessage, isMessageUnread } from "./email-reader-workspace";
 import { MessageTimestamp } from "./message-timestamp";
 import { resolveDashboardView, type DashboardView } from "./dashboard-view";
@@ -200,15 +201,21 @@ export function DashboardWorkspace({
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search loaded emails, contacts, subjects…" type="search" />
         </label>
         <div className="mailWorkspaceTopbarEnd">
-          <a className={`mailWorkspaceGmail ${gmailStatus}`} href={gmailAction.href}><span aria-hidden="true">●</span>{gmailAction.label}</a>
+          <PendingLink className={`mailWorkspaceGmail ${gmailStatus}`} href={gmailAction.href} loadingLabel="new Gmail"><span aria-hidden="true">●</span>{gmailAction.label}</PendingLink>
           {topBarEnd}
         </div>
       </header>
 
       <button className="mailWorkspaceMenuBackdrop" type="button" aria-label="Close navigation menu" onClick={() => setMobileMenuOpen(false)} />
-      <aside className="mailWorkspaceSidebar" aria-label="MailOdi menu" onClick={() => setMobileMenuOpen(false)}>
+      <aside
+        className="mailWorkspaceSidebar"
+        aria-label="MailOdi menu"
+        onClick={(event) => {
+          if (!(event.target as Element).closest(".pendingLink")) setMobileMenuOpen(false);
+        }}
+      >
         <div className="mailWorkspaceMenuHeading"><strong>Menu</strong><button type="button" aria-label="Close navigation menu" onClick={() => setMobileMenuOpen(false)}>×</button></div>
-        <a className={`mailWorkspaceMenuGmail ${gmailStatus}`} href={gmailAction.href}>{gmailAction.label}</a>
+        <PendingLink className={`mailWorkspaceMenuGmail ${gmailStatus}`} href={gmailAction.href} loadingLabel="new Gmail">{gmailAction.label}</PendingLink>
         {sidebar}
       </aside>
 
@@ -216,7 +223,7 @@ export function DashboardWorkspace({
         <header className="mailInboxHeader">
           <div><h1>{showResolved ? "Removed" : viewLabel}</h1><span>{resolvedView === "digest" ? `${actionCount} urgent` : messages.length}</span></div>
           {resolvedView === "priorities" || resolvedView === "resolved" ? (
-            <a href={showResolved ? "/dashboard" : "/dashboard?view=resolved"}>{showResolved ? "Active" : `Removed ${resolvedCount}`}</a>
+            <PendingLink href={showResolved ? "/dashboard" : "/dashboard?view=resolved"} loadingLabel={showResolved ? "active messages" : "removed messages"}>{showResolved ? "Active" : `Removed ${resolvedCount}`}</PendingLink>
           ) : null}
         </header>
         <div className="mailInboxStats" aria-label="Inbox statistics">

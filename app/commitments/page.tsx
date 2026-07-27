@@ -1,6 +1,8 @@
 import { UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 import { MailodiLogo } from "@/components/mailodi-logo";
+import { PendingLink } from "@/components/pending-link";
+import { PendingSubmitButton } from "@/components/pending-submit-button";
 import { getCommitmentSummary, type Commitment } from "@/lib/commitments";
 import { getInboxConnection } from "@/lib/inboxes";
 import { getCurrentMailodiUser } from "@/lib/users";
@@ -55,7 +57,7 @@ function CreateCommitmentForm() {
           <span>Note</span>
           <input name="note" placeholder="Optional context" maxLength={300} />
         </label>
-        <button className="connectButton" type="submit">Add commitment</button>
+        <PendingSubmitButton className="connectButton" type="submit" pendingText="Adding…">Add commitment</PendingSubmitButton>
       </form>
     </details>
   );
@@ -89,12 +91,12 @@ function CommitmentCard({ commitment, archived = false }: { commitment: Commitme
       <form className="commitmentActions" action={`/api/commitments/${commitment.id}/state`} method="post">
         <input type="hidden" name="redirectTo" value="/commitments" />
         {archived ? (
-          <button type="submit" name="status" value={restoreStatus}>Restore</button>
+          <PendingSubmitButton type="submit" name="status" value={restoreStatus} pendingText="Restoring…">Restore</PendingSubmitButton>
         ) : (
           <>
-            <button type="submit" name="status" value="completed">Done</button>
-            <button type="submit" name="status" value="dismissed">Dismiss</button>
-            <button type="submit" name="status" value={restoreStatus}>Keep active</button>
+            <PendingSubmitButton type="submit" name="status" value="completed" pendingText="Saving…">Done</PendingSubmitButton>
+            <PendingSubmitButton type="submit" name="status" value="dismissed" pendingText="Saving…">Dismiss</PendingSubmitButton>
+            <PendingSubmitButton type="submit" name="status" value={restoreStatus} pendingText="Saving…">Keep active</PendingSubmitButton>
           </>
         )}
       </form>
@@ -123,7 +125,7 @@ function CommitmentCard({ commitment, archived = false }: { commitment: Commitme
               <span>Due date</span>
               <input name="dueDate" type="date" defaultValue={getDateInputValue(commitment.due_date)} />
             </label>
-            <button className="connectButton subtle" type="submit">Save changes</button>
+            <PendingSubmitButton className="connectButton subtle" type="submit" pendingText="Saving…">Save changes</PendingSubmitButton>
           </form>
         </details>
       ) : null}
@@ -166,12 +168,12 @@ export default async function CommitmentsPage({ searchParams }: { searchParams: 
           <MailodiLogo priority />
         </Link>
         <nav className="dashboardNav" aria-label="Dashboard navigation">
-          <Link href="/dashboard#priorities">Priorities</Link>
-          <Link href="/commitments" className="active">Commitments</Link>
-          <Link href="/dashboard#followups">Follow-ups</Link>
-          <Link href="/dashboard#digest">Daily Digest</Link>
-          <Link href="/profile">Profile</Link>
-          <Link href="/settings">Settings</Link>
+          <PendingLink href="/dashboard#priorities">Priorities</PendingLink>
+          <PendingLink href="/commitments" className="active">Commitments</PendingLink>
+          <PendingLink href="/dashboard#followups">Follow-ups</PendingLink>
+          <PendingLink href="/dashboard#digest">Daily Digest</PendingLink>
+          <PendingLink href="/profile">Profile</PendingLink>
+          <PendingLink href="/settings">Settings</PendingLink>
         </nav>
       </aside>
 
@@ -182,13 +184,13 @@ export default async function CommitmentsPage({ searchParams }: { searchParams: 
             <h1>Commitment Intelligence</h1>
             <p>Track promises, requests, and deadlines from Gmail.</p>
             <div className="commitmentHeroActions">
-              <Link className="connectButton" href="/dashboard">Back to dashboard</Link>
-              <Link className="connectButton secondary" href={inboxConnection?.status === "connected" ? "/api/gmail/sync" : "/api/gmail/connect"}>
+              <PendingLink className="connectButton" href="/dashboard" loadingLabel="dashboard">Back to dashboard</PendingLink>
+              <PendingLink className="connectButton secondary" href={inboxConnection?.status === "connected" ? "/api/gmail/sync" : "/api/gmail/connect"} loadingLabel={inboxConnection?.status === "connected" ? "new Gmail" : "Gmail connection"}>
                 {inboxConnection?.status === "connected" ? "Check new Gmail" : "Connect Gmail"}
-              </Link>
-              <Link className="connectButton subtle" href={showArchive ? "/commitments" : "/commitments?view=archive"}>
+              </PendingLink>
+              <PendingLink className="connectButton subtle" href={showArchive ? "/commitments" : "/commitments?view=archive"}>
                 {showArchive ? "Show active" : "Show archive"}
-              </Link>
+              </PendingLink>
             </div>
           </div>
           <UserButton />
@@ -223,8 +225,8 @@ export default async function CommitmentsPage({ searchParams }: { searchParams: 
                   </div>
                   <form className="commitmentActions" action={`/api/commitments/${suggestion.commitment.id}/state`} method="post">
                     <input type="hidden" name="redirectTo" value="/commitments" />
-                    <button type="submit" name="status" value="completed">Yes, done</button>
-                    <button type="submit" name="status" value="open">Not yet</button>
+                    <PendingSubmitButton type="submit" name="status" value="completed" pendingText="Saving…">Yes, done</PendingSubmitButton>
+                    <PendingSubmitButton type="submit" name="status" value="open" pendingText="Saving…">Not yet</PendingSubmitButton>
                   </form>
                 </article>
               ))}
@@ -291,9 +293,9 @@ export default async function CommitmentsPage({ searchParams }: { searchParams: 
               <p className="dashboardEyebrow">No commitments yet</p>
               <h2>MailOdi will build this list as new email arrives.</h2>
               <p>MailOdi has not found any commitments in your synced emails yet.</p>
-              <Link className="connectButton" href={inboxConnection?.status === "connected" ? "/api/gmail/sync" : "/api/gmail/connect"}>
+              <PendingLink className="connectButton" href={inboxConnection?.status === "connected" ? "/api/gmail/sync" : "/api/gmail/connect"} loadingLabel={inboxConnection?.status === "connected" ? "new Gmail" : "Gmail connection"}>
                 {inboxConnection?.status === "connected" ? "Check new Gmail" : "Connect Gmail"}
-              </Link>
+              </PendingLink>
             </div>
             <div className="commitmentEmptyGuide" aria-label="How commitments are created">
               <div><span>01</span><strong>New request arrives</strong><small>MailOdi looks for promises, asks, and due dates.</small></div>

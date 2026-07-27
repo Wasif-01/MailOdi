@@ -3,6 +3,7 @@ const navItems = ["Priorities", "Follow-ups", "Commitments", "Daily Digest", "Pr
 export default function DashboardLoading() {
   return (
     <main className="dashboardPage dashboardSkeletonPage">
+      <div className="routeLoadingBar" role="progressbar" aria-label="Loading dashboard" />
       <aside className="dashboardSidebar dashboardSkeletonSidebar">
         <div className="skeletonBlock logoSkeleton" />
         <nav className="skeletonNav" aria-label="Loading dashboard navigation">

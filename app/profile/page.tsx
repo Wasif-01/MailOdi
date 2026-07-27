@@ -3,6 +3,7 @@ import { UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 import { AvatarImage } from "@/components/avatar-image";
 import { MailodiLogo } from "@/components/mailodi-logo";
+import { PendingLink } from "@/components/pending-link";
 import { getInboxConnection } from "@/lib/inboxes";
 import { getPlanDisplayLabel, getUserEntitlements } from "@/lib/billing";
 import { getCurrentMailodiUser, getSyncAllowanceFromEntitlements } from "@/lib/users";
@@ -43,10 +44,10 @@ export default async function ProfilePage() {
           <MailodiLogo priority />
         </Link>
         <nav className="dashboardNav" aria-label="Profile navigation">
-          <Link href="/dashboard">Dashboard</Link>
-          <Link href="/profile" className="active">Profile</Link>
-          <Link href="/settings">Settings</Link>
-          <Link href="/pricing">Pricing</Link>
+          <PendingLink href="/dashboard">Dashboard</PendingLink>
+          <PendingLink href="/profile" className="active">Profile</PendingLink>
+          <PendingLink href="/settings">Settings</PendingLink>
+          <PendingLink href="/pricing">Pricing</PendingLink>
         </nav>
         <details className="dashboardMobileMenu">
           <summary aria-label="Open profile menu">
@@ -54,10 +55,10 @@ export default async function ProfilePage() {
             <span className="srOnly">Open menu</span>
           </summary>
           <nav aria-label="Mobile profile navigation">
-            <Link href="/dashboard">Dashboard</Link>
-            <Link href="/profile">Profile</Link>
-            <Link href="/settings">Settings</Link>
-            <Link href="/pricing">Pricing</Link>
+            <PendingLink href="/dashboard">Dashboard</PendingLink>
+            <PendingLink href="/profile">Profile</PendingLink>
+            <PendingLink href="/settings">Settings</PendingLink>
+            <PendingLink href="/pricing">Pricing</PendingLink>
           </nav>
         </details>
       </aside>

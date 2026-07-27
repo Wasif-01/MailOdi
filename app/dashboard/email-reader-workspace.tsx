@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { getCommitmentNextAction } from "@/app/commitments/commitment-presentation";
 import { CommitmentTiming } from "@/app/commitments/commitment-timing";
+import { PendingSubmitButton } from "@/components/pending-submit-button";
 import { MessageTimestamp } from "./message-timestamp";
 import { OpenInGmail } from "./open-in-gmail";
 import { ReplyComposeButton } from "./compose-workspace";
@@ -205,11 +206,11 @@ export function EmailReaderPane({
           <form action={`/api/gmail/messages/${message.id}/state`} method="post">
             <input type="hidden" name="redirectTo" value={message.redirectTo} />
             {message.resolved ? (
-              <button type="submit" name="action" value="active">Restore</button>
+              <PendingSubmitButton type="submit" name="action" value="active" pendingText="Restoring…">Restore</PendingSubmitButton>
             ) : (
               <>
-                <button type="submit" name="action" value="reviewed">{message.reviewed ? "Reviewed" : "Mark Reviewed"}</button>
-                <button type="submit" name="action" value="resolved">Resolve</button>
+                <PendingSubmitButton type="submit" name="action" value="reviewed" pendingText="Saving…">{message.reviewed ? "Reviewed" : "Mark Reviewed"}</PendingSubmitButton>
+                <PendingSubmitButton type="submit" name="action" value="resolved" pendingText="Resolving…">Resolve</PendingSubmitButton>
               </>
             )}
           </form>

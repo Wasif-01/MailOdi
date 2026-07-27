@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { SignOutButton, UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 import { MailodiLogo } from "@/components/mailodi-logo";
+import { PendingLink } from "@/components/pending-link";
+import { PendingSubmitButton } from "@/components/pending-submit-button";
 import { getInboxConnection } from "@/lib/inboxes";
 import { getPlanDisplayLabel, getUserEntitlements } from "@/lib/billing";
 import { getCurrentMailodiUser, getSyncAllowanceFromEntitlements } from "@/lib/users";
@@ -99,9 +101,9 @@ export default async function SettingsPage({
           <MailodiLogo priority />
         </Link>
         <nav className="dashboardNav" aria-label="Settings navigation">
-          <Link href="/dashboard">Dashboard</Link>
-          <Link href="/profile">Profile</Link>
-          <Link href="/settings" className="active">Settings</Link>
+          <PendingLink href="/dashboard">Dashboard</PendingLink>
+          <PendingLink href="/profile">Profile</PendingLink>
+          <PendingLink href="/settings" className="active">Settings</PendingLink>
           <a href="#account">Account</a>
           <a href="#gmail">Gmail</a>
           <a href="#plan">Plan</a>
@@ -115,9 +117,9 @@ export default async function SettingsPage({
             <span className="srOnly">Open menu</span>
           </summary>
           <nav aria-label="Mobile settings navigation">
-            <Link href="/dashboard">Dashboard</Link>
-            <Link href="/profile">Profile</Link>
-            <Link href="/settings">Settings</Link>
+            <PendingLink href="/dashboard">Dashboard</PendingLink>
+            <PendingLink href="/profile">Profile</PendingLink>
+            <PendingLink href="/settings">Settings</PendingLink>
             <a href="#account">Account</a>
             <a href="#gmail">Gmail</a>
             <a href="#plan">Plan</a>
@@ -171,7 +173,7 @@ export default async function SettingsPage({
             <div className="settingsActions">
               {inboxConnection?.status === "connected" ? (
                 <>
-                  <Link href="/api/gmail/sync" className="connectButton">Check new Gmail</Link>
+                  <PendingLink href="/api/gmail/sync" className="connectButton" loadingLabel="new Gmail">Check new Gmail</PendingLink>
                   <Link href="/api/gmail/connect" className="connectButton secondary">Change synced Gmail</Link>
                   <Link href="/api/gmail/watch" className="connectButton subtle">{watchActive ? "Renew background watch" : "Start background watch"}</Link>
                   <form action="/api/gmail/disconnect" method="post" className="settingsInlineForm">
@@ -265,8 +267,8 @@ export default async function SettingsPage({
               </label>
 
               <div className="settingsActions twoColumnActions">
-                <button type="submit" className="connectButton settingsButtonReset primarySettingsButton">Save preferences</button>
-                <Link href="/dashboard" className="connectButton subtle">Back to dashboard</Link>
+                <PendingSubmitButton type="submit" className="connectButton settingsButtonReset primarySettingsButton" pendingText="Saving…">Save preferences</PendingSubmitButton>
+                <PendingLink href="/dashboard" className="connectButton subtle" loadingLabel="dashboard">Back to dashboard</PendingLink>
               </div>
             </form>
           </section>
@@ -290,7 +292,7 @@ export default async function SettingsPage({
             <div><p className="dashboardEyebrow">Support</p><h2>Help and policies</h2><p className="settingsBodyText">Use these links for support, product questions, billing readiness, and policy review.</p></div>
             <div className="settingsActions twoColumnActions">
               <a className="connectButton" href="mailto:support@mailodi.com">Email support</a>
-              <Link href="/dashboard" className="connectButton secondary">Back to dashboard</Link>
+              <PendingLink href="/dashboard" className="connectButton secondary" loadingLabel="dashboard">Back to dashboard</PendingLink>
               <Link href="/pricing" className="connectButton subtle">Pricing</Link>
               <Link href="/contact" className="connectButton subtle">Contact page</Link>
               <Link href="/refund" className="connectButton subtle">Refund policy</Link>
