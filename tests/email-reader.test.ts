@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getReaderBackAriaLabel, getReaderPrimaryActionLabel, getSenderInitials, getVisibleInsights, isMessageUnread, type EmailReaderMessage } from "@/app/dashboard/email-reader-workspace";
+import { getReaderBackAriaLabel, getReaderPrimaryActionLabel, getSenderInitials, getVisibleInsights, isMessageUnread, shouldShowReaderReplyButton, type EmailReaderMessage } from "@/app/dashboard/email-reader-workspace";
 
 const message: EmailReaderMessage = {
   id: 1,
@@ -52,6 +52,12 @@ describe("email reader presentation helpers", () => {
     expect(getReaderPrimaryActionLabel({ ...message, actionLabel: "No reply needed", suggestedAction: "Check security" })).toBe("Check security");
     expect(getReaderPrimaryActionLabel(message)).toBe("Reply today");
     expect(getReaderPrimaryActionLabel({ ...message, suggestedAction: null })).toBe("Open in Gmail");
+  });
+
+  it("does not render a duplicate Reply action", () => {
+    expect(shouldShowReaderReplyButton({ ...message, actionLabel: "Reply" })).toBe(false);
+    expect(shouldShowReaderReplyButton({ ...message, actionLabel: "Verify sender" })).toBe(true);
+    expect(shouldShowReaderReplyButton({ ...message, actionLabel: "Verify sender", replyBlocked: true })).toBe(false);
   });
 
   it("describes the mobile Back destination with its originating view", () => {

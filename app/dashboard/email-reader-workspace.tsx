@@ -77,6 +77,10 @@ export function getReaderPrimaryActionLabel(message: EmailReaderMessage) {
   return message.suggestedAction?.trim() || "Open in Gmail";
 }
 
+export function shouldShowReaderReplyButton(message: EmailReaderMessage) {
+  return !message.replyBlocked && getReaderPrimaryActionLabel(message).toLowerCase() !== "reply";
+}
+
 export function getReaderBackAriaLabel(viewLabel: string) {
   return `Back to ${viewLabel}`;
 }
@@ -213,32 +217,39 @@ export function EmailReaderPane({
           </div>
         </header>
 
-        <div className="emailReaderActionBar" aria-label="Email actions">
-          <OpenInGmail gmailMessageId={message.gmailMessageId} gmailThreadId={message.gmailThreadId} label={getReaderPrimaryActionLabel(message)} primary />
-          {message.replyBlocked ? null : <ReplyComposeButton recipient={message.senderEmail} subject={message.subject} />}
-          <ReplyDraftBlockReason message={replyDraftMessage} />
-          {message.replyBlocked ? null : <ReplyDraft message={replyDraftMessage} />}
-          <form action={`/api/gmail/messages/${message.id}/state`} method="post">
+        <div className="emailReaderActionSurface">
+          <div className="emailReaderActionBar" aria-label="Email actions">
+            <div className="emailReaderActionGroup emailReaderPrimaryActions" role="group" aria-label="Primary email actions">
+              <OpenInGmail gmailMessageId={message.gmailMessageId} gmailThreadId={message.gmailThreadId} label={getReaderPrimaryActionLabel(message)} primary />
+              {shouldShowReaderReplyButton(message) ? <ReplyComposeButton recipient={message.senderEmail} subject={message.subject} /> : null}
+            </div>
+            <div className="emailReaderActionGroup emailReaderDraftAction" role="group" aria-label="AI draft action">
+              <ReplyDraftBlockReason message={replyDraftMessage} />
+              {message.replyBlocked ? null : <ReplyDraft message={replyDraftMessage} />}
+            </div>
+            <form className="emailReaderActionGroup emailReaderWorkflowActions" action={`/api/gmail/messages/${message.id}/state`} method="post" aria-label="Message workflow">
+              <input type="hidden" name="redirectTo" value={message.redirectTo} />
+              {message.resolved ? (
+                <PendingSubmitButton type="submit" name="action" value="active" pendingText="Restoring…">Restore</PendingSubmitButton>
+              ) : (
+                <>
+                  <PendingSubmitButton type="submit" name="action" value="reviewed" pendingText="Saving…">{message.reviewed ? "Reviewed" : "Mark Reviewed"}</PendingSubmitButton>
+                  <PendingSubmitButton type="submit" name="action" value="resolved" pendingText="Resolving…">Resolve</PendingSubmitButton>
+                </>
+              )}
+            </form>
+          </div>
+
+          <form className={`messageFeedbackActions emailReaderFeedback emailReaderFeedbackBar ${message.feedbackType ? "isSaved" : ""}`} action={`/api/gmail/messages/${message.id}/feedback`} method="post" aria-label="Priority feedback">
             <input type="hidden" name="redirectTo" value={message.redirectTo} />
-            {message.resolved ? (
-              <PendingSubmitButton type="submit" name="action" value="active" pendingText="Restoring…">Restore</PendingSubmitButton>
-            ) : (
-              <>
-                <PendingSubmitButton type="submit" name="action" value="reviewed" pendingText="Saving…">{message.reviewed ? "Reviewed" : "Mark Reviewed"}</PendingSubmitButton>
-                <PendingSubmitButton type="submit" name="action" value="resolved" pendingText="Resolving…">Resolve</PendingSubmitButton>
-              </>
-            )}
+            <span className="emailReaderFeedbackLabel">Priority feedback</span>
+            {message.feedbackType ? <small className="emailReaderFeedbackStatus">Saved: {getFeedbackLabel(message.feedbackType)}</small> : null}
+            <button className={message.feedbackType === "correct" ? "saved" : ""} type="submit" name="feedback" value="correct" aria-pressed={message.feedbackType === "correct"}>Correct</button>
+            <button className={message.feedbackType === "too_high" ? "saved" : ""} type="submit" name="feedback" value="too_high" aria-pressed={message.feedbackType === "too_high"}>Too high</button>
+            <button className={message.feedbackType === "too_low" ? "saved" : ""} type="submit" name="feedback" value="too_low" aria-pressed={message.feedbackType === "too_low"}>Too low</button>
+            <button className={message.feedbackType === "not_important" ? "saved" : ""} type="submit" name="feedback" value="not_important" aria-pressed={message.feedbackType === "not_important"}>Ignore</button>
           </form>
         </div>
-
-        <form className={`messageFeedbackActions emailReaderFeedback emailReaderFeedbackBar ${message.feedbackType ? "isSaved" : ""}`} action={`/api/gmail/messages/${message.id}/feedback`} method="post" aria-label="Improve MailOdi priority">
-          <input type="hidden" name="redirectTo" value={message.redirectTo} />
-          <span>{message.feedbackType ? `Saved: ${getFeedbackLabel(message.feedbackType)}` : "Priority?"}</span>
-          <button className={message.feedbackType === "correct" ? "saved" : ""} type="submit" name="feedback" value="correct">Correct</button>
-          <button className={message.feedbackType === "too_high" ? "saved" : ""} type="submit" name="feedback" value="too_high">Too high</button>
-          <button className={message.feedbackType === "too_low" ? "saved" : ""} type="submit" name="feedback" value="too_low">Too low</button>
-          <button className={message.feedbackType === "not_important" ? "saved" : ""} type="submit" name="feedback" value="not_important">Ignore</button>
-        </form>
 
         <div className="emailReaderScrollArea">
           <section className="emailReaderBody" aria-label="Message preview">
