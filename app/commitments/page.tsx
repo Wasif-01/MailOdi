@@ -4,10 +4,15 @@ import { MailodiLogo } from "@/components/mailodi-logo";
 import { PendingLink } from "@/components/pending-link";
 import { PendingSubmitButton } from "@/components/pending-submit-button";
 import { getCommitmentSummary, type Commitment } from "@/lib/commitments";
+import { createDailyDigest } from "@/lib/digest";
+import { hasGmailSendScope } from "@/lib/gmail-send";
+import { getCachedRecentGmailMessages } from "@/lib/gmail-messages";
 import { getInboxConnection } from "@/lib/inboxes";
 import { getCurrentMailodiUser } from "@/lib/users";
 import { getCommitmentNextAction } from "./commitment-presentation";
 import { CommitmentTiming } from "./commitment-timing";
+import { ComposeWorkspace } from "@/app/dashboard/compose-workspace";
+import { DashboardNavigation } from "@/app/dashboard/dashboard-navigation";
 
 type SearchParams = Promise<{ commitment?: string; view?: string }>;
 
@@ -153,28 +158,29 @@ export default async function CommitmentsPage({ searchParams }: { searchParams: 
     );
   }
 
-  const [summary, inboxConnection] = await Promise.all([
+  const [summary, inboxConnection, recentMessages] = await Promise.all([
     getCommitmentSummary(user.id),
     getInboxConnection(user.id),
+    getCachedRecentGmailMessages(user.id, 10, "active"),
   ]);
   const notice = getCommitmentNotice(params.commitment);
   const hasCommitments = summary.openCount > 0;
   const showArchive = params.view === "archive";
 
+  const composeFromName = [user.first_name, user.last_name].filter(Boolean).join(" ");
+  const composeFromEmail = inboxConnection?.provider_account_email ?? user.email;
+  const gmailCanSend = inboxConnection?.status === "connected" && hasGmailSendScope(inboxConnection.scopes);
+  const priorityCount = recentMessages.filter((message) => (message.priority_score ?? 0) >= 55).length;
+  const followUpCount = createDailyDigest(recentMessages).followUpCount;
+
   return (
+    <ComposeWorkspace fromName={composeFromName} fromEmail={composeFromEmail} canSend={gmailCanSend}>
     <main className="dashboardPage commitmentsPage">
       <aside className="dashboardSidebar">
         <Link href="/" className="dashboardLogo" aria-label="MailOdi home">
           <MailodiLogo priority />
         </Link>
-        <nav className="dashboardNav" aria-label="Dashboard navigation">
-          <PendingLink href="/dashboard#priorities">Priorities</PendingLink>
-          <PendingLink href="/commitments" className="active">Commitments</PendingLink>
-          <PendingLink href="/dashboard#followups">Follow-ups</PendingLink>
-          <PendingLink href="/dashboard#digest">Daily Digest</PendingLink>
-          <PendingLink href="/profile">Profile</PendingLink>
-          <PendingLink href="/settings">Settings</PendingLink>
-        </nav>
+        <DashboardNavigation key="commitments-navigation" activeView="commitments" priorityCount={priorityCount} followUpCount={followUpCount} commitmentCount={summary.openCount} collapsible />
       </aside>
 
       <section className="dashboardMain">
@@ -306,5 +312,6 @@ export default async function CommitmentsPage({ searchParams }: { searchParams: 
         )}
       </section>
     </main>
+    </ComposeWorkspace>
   );
 }

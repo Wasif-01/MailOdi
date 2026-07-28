@@ -11319,6 +11319,34 @@ h1,
   padding: 18px;
 }
 
+.commitmentsPage {
+  grid-template-columns: 190px minmax(0, 1fr);
+}
+
+.commitmentsPage .dashboardSidebar {
+  width: 190px;
+  padding: 14px 10px;
+}
+
+.sharedDashboardNavigationToggle {
+  display: none;
+}
+
+.mailodiComposeReconnect {
+  border: 0;
+  background: transparent;
+  color: var(--blue);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.mailodiComposeReconnect:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
 .commitmentsPage .commitmentsHero {
   min-height: 0;
   padding: 20px 22px;
@@ -11403,13 +11431,95 @@ h1,
 }
 
 @media (max-width: 720px) {
+  .commitmentsPage .dashboardSidebar {
+    position: sticky;
+    top: 0;
+    z-index: 70;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    min-height: 58px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.96);
+    padding: 7px 12px;
+    width: 100%;
+    backdrop-filter: blur(12px);
+  }
   .commitmentsPage .dashboardMain { padding: 10px; }
+  .commitmentsPage .dashboardLogo {
+    width: 104px;
+    height: auto;
+    margin: 0;
+  }
+  .commitmentsPage .dashboardLogo img { width: 104px; }
+  .sharedDashboardNavigation.isCollapsible {
+    position: relative;
+    justify-self: end;
+  }
+  .sharedDashboardNavigationToggle {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    gap: 7px;
+    min-height: 42px;
+    border-radius: 10px;
+    color: var(--ink);
+    padding: 8px 10px;
+    font-size: 14px;
+    font-weight: 750;
+    cursor: pointer;
+  }
+  .sharedDashboardNavigation.isCollapsible .sharedDashboardNavigationContent {
+    position: absolute;
+    top: 48px;
+    right: 0;
+    display: none;
+    width: min(260px, calc(100vw - 24px));
+    gap: 4px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    padding: 8px;
+  }
+  .sharedDashboardNavigation.isCollapsible.isOpen .sharedDashboardNavigationContent {
+    display: block;
+  }
+  .sharedDashboardNavigation.isCollapsible .dashboardComposeButton {
+    margin-bottom: 8px;
+  }
+  .sharedDashboardNavigation.isCollapsible .mailWorkspaceNav a {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    border-radius: 8px;
+    color: var(--ink);
+    padding: 11px 12px;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sharedDashboardNavigation.isCollapsible .mailWorkspaceNav a.active {
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
   .commitmentsPage .commitmentsHero { padding: 16px; }
   .commitmentsPage .commitmentHeroActions { display: grid; grid-template-columns: 1fr 1fr; }
   .commitmentsPage .commitmentHeroActions .connectButton:first-child { grid-column: 1 / -1; }
   .commitmentsPage .commitmentMetrics { grid-template-columns: repeat(2, 1fr); }
   .commitmentsPage .commitmentMetrics > div:nth-child(2) { border-right: 0; }
   .commitmentsPage .commitmentMetrics > div:nth-child(-n + 2) { border-bottom: 1px solid var(--border); }
+}
+
+@media (min-width: 721px) {
+  .sharedDashboardNavigation.isCollapsible .sharedDashboardNavigationContent { display: block; }
 }
 
 .emailReaderCommitmentCard dl,
@@ -11767,18 +11877,6 @@ h1,
   border-color: #fca5a5;
   background: #fef2f2;
   color: #dc2626;
-}
-
-@media (max-width: 1180px) {
-  .dashboardComposeButton {
-    display: none;
-  }
-
-  .dashboardMobileComposeButton {
-    display: flex;
-    width: 100%;
-    margin-bottom: 6px;
-  }
 }
 
 @media (max-width: 640px) {

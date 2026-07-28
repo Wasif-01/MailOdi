@@ -79,8 +79,22 @@ describe("POST /api/gmail/send", () => {
     expect(response.status).toBe(403);
     expect(await response.json()).toMatchObject({
       ok: false,
-      code: "gmail_api_failure",
+      code: "GMAIL_SEND_FAILED",
       message: "Gmail denied permission to send this email.",
     });
+  });
+
+  it("rejects a connection without send scope before calling Gmail", async () => {
+    const { route, sendGmailMessage } = await loadRoute();
+    connection.scopes = ["https://www.googleapis.com/auth/gmail.readonly"];
+    const response = await route.POST(makeRequest());
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({
+      ok: false,
+      code: "GMAIL_SEND_SCOPE_MISSING",
+    });
+    expect(sendGmailMessage).not.toHaveBeenCalled();
+    connection.scopes = ["https://www.googleapis.com/auth/gmail.send"];
   });
 });

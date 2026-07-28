@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   formatAttachmentSize,
+  getComposeInitialFocusTarget,
   getComposeRecipientError,
   getComposeReplySubject,
   getComposeSendButtonPresentation,
   hasComposeDraftContent,
   isSafeComposeLink,
+  shouldApplyComposeInitialFocus,
 } from "@/app/dashboard/compose-workspace";
 
 describe("compose workspace helpers", () => {
@@ -47,5 +49,12 @@ describe("compose workspace helpers", () => {
   it("disables the Send button and exposes its pending label while sending", () => {
     expect(getComposeSendButtonPresentation(false)).toEqual({ disabled: false, label: "Send" });
     expect(getComposeSendButtonPresentation(true)).toEqual({ disabled: true, label: "Sending…" });
+  });
+
+  it("applies initial focus once without refocusing after body state updates", () => {
+    expect(getComposeInitialFocusTarget("compose")).toBe("recipient");
+    expect(getComposeInitialFocusTarget("reply")).toBe("body");
+    expect(shouldApplyComposeInitialFocus(true, false)).toBe(true);
+    expect(shouldApplyComposeInitialFocus(true, true)).toBe(false);
   });
 });

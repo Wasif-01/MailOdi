@@ -1,4 +1,5 @@
 import { createSetupRequiredInboxConnection } from "@/lib/inboxes";
+import { createGmailOAuthState, GMAIL_OAUTH_STATE_COOKIE } from "@/lib/gmail-oauth-state";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { getCurrentMailodiUser } from "@/lib/users";
 import { NextResponse } from "next/server";
@@ -77,8 +78,18 @@ export async function GET(request: Request) {
   authUrl.searchParams.set("response_type", "code");
   authUrl.searchParams.set("access_type", "offline");
   authUrl.searchParams.set("prompt", "consent");
+  authUrl.searchParams.set("include_granted_scopes", "true");
   authUrl.searchParams.set("scope", GMAIL_SCOPES.join(" "));
-  authUrl.searchParams.set("state", String(user.id));
+  const oauthState = createGmailOAuthState();
+  authUrl.searchParams.set("state", oauthState);
 
-  return NextResponse.redirect(authUrl);
+  const response = NextResponse.redirect(authUrl);
+  response.cookies.set(GMAIL_OAUTH_STATE_COOKIE, oauthState, {
+    httpOnly: true,
+    secure: !isLocalhostUrl(request.url),
+    sameSite: "lax",
+    maxAge: 60 * 10,
+    path: "/api/gmail/callback",
+  });
+  return response;
 }

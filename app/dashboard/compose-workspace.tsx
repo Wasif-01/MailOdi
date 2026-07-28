@@ -15,6 +15,7 @@ type ComposeContextValue = {
 const emptyDraft: ComposeDraft = { to: "", cc: "", bcc: "", subject: "", body: "" };
 const ComposeContext = createContext<ComposeContextValue | null>(null);
 const MAX_ATTACHMENT_BYTES = 3 * 1024 * 1024;
+const PENDING_DRAFT_KEY = "mailodi:pending-gmail-reconnect-draft";
 const emojiOptions = ["🙂", "👍", "🎉", "🙏", "✅", "❤️"];
 
 export function getComposeReplySubject(subject: string | null) {
@@ -55,6 +56,14 @@ export function getComposeSendButtonPresentation(isSending: boolean) {
   };
 }
 
+export function getComposeInitialFocusTarget(mode: ComposeMode) {
+  return mode === "reply" ? "body" : "recipient";
+}
+
+export function shouldApplyComposeInitialFocus(isOpen: boolean, hasAppliedInitialFocus: boolean) {
+  return isOpen && !hasAppliedInitialFocus;
+}
+
 function useComposeWorkspace() {
   const context = useContext(ComposeContext);
   if (!context) throw new Error("Compose actions must be rendered inside ComposeWorkspace.");
@@ -79,6 +88,7 @@ export function ComposeWorkspace({ children, fromName, fromEmail, canSend = fals
   const [notice, setNotice] = useState("");
   const [validationError, setValidationError] = useState("");
   const [isSending, setIsSending] = useState(false);
+  const [isReconnecting, setIsReconnecting] = useState(false);
   const [needsReconnect, setNeedsReconnect] = useState(false);
   const [toast, setToast] = useState("");
   const firstFieldRef = useRef<HTMLInputElement>(null);
@@ -89,6 +99,8 @@ export function ComposeWorkspace({ children, fromName, fromEmail, canSend = fals
   const attachmentsRef = useRef<LocalAttachment[]>([]);
   const isDirtyRef = useRef(false);
   const isSendingRef = useRef(false);
+  const initialFocusAppliedRef = useRef(false);
+  const initialFocusTargetRef = useRef<"recipient" | "body">("recipient");
   const savedSelectionRef = useRef<Range | null>(null);
   const dialogTitleId = useId();
   const noticeId = useId();
@@ -102,6 +114,32 @@ export function ComposeWorkspace({ children, fromName, fromEmail, canSend = fals
     const timeoutId = window.setTimeout(() => setToast(""), 4_000);
     return () => window.clearTimeout(timeoutId);
   }, [toast]);
+
+  useEffect(() => {
+    if (!canSend) return;
+    const storedDraft = window.sessionStorage.getItem(PENDING_DRAFT_KEY);
+    if (!storedDraft) return;
+
+    window.sessionStorage.removeItem(PENDING_DRAFT_KEY);
+    try {
+      const pending = JSON.parse(storedDraft) as { draft?: ComposeDraft; mode?: ComposeMode };
+      if (!pending.draft || !["compose", "reply"].includes(pending.mode ?? "")) return;
+      const timeoutId = window.setTimeout(() => {
+        setDraft(pending.draft!);
+        setMode(pending.mode!);
+        setShowCc(Boolean(pending.draft!.cc));
+        setShowBcc(Boolean(pending.draft!.bcc));
+        setNeedsReconnect(false);
+        setNotice("Gmail reconnected. Review your draft, then send.");
+        initialFocusAppliedRef.current = false;
+        initialFocusTargetRef.current = getComposeInitialFocusTarget(pending.mode!);
+        setIsOpen(true);
+      }, 0);
+      return () => window.clearTimeout(timeoutId);
+    } catch {
+      window.sessionStorage.removeItem(PENDING_DRAFT_KEY);
+    }
+  }, [canSend]);
 
   function resetAttachments() {
     attachmentsRef.current.forEach((attachment) => attachment.previewUrl && URL.revokeObjectURL(attachment.previewUrl));
@@ -117,6 +155,8 @@ export function ComposeWorkspace({ children, fromName, fromEmail, canSend = fals
       return;
     }
     returnFocusRef.current = trigger;
+    initialFocusAppliedRef.current = false;
+    initialFocusTargetRef.current = getComposeInitialFocusTarget(nextMode);
     setMode(nextMode);
     setDraft(nextDraft);
     setShowCc(Boolean(nextDraft.cc));
@@ -132,6 +172,7 @@ export function ComposeWorkspace({ children, fromName, fromEmail, canSend = fals
 
   function closeAndReset() {
     setIsOpen(false);
+    initialFocusAppliedRef.current = false;
     setIsMinimized(false);
     setIsExpanded(false);
     setConfirmDiscard(false);
@@ -149,9 +190,39 @@ export function ComposeWorkspace({ children, fromName, fromEmail, canSend = fals
     else closeAndReset();
   }
 
+  function reconnectGmail() {
+    if (isReconnecting) return;
+
+    window.sessionStorage.setItem(PENDING_DRAFT_KEY, JSON.stringify({ draft, mode }));
+    setValidationError("");
+    setNotice(attachments.length > 0
+      ? "Reconnecting to Gmail… Reattach your selected files after returning."
+      : "Reconnecting to Gmail…");
+    setIsReconnecting(true);
+
+    const timeoutId = window.setTimeout(() => {
+      setIsReconnecting(false);
+      setValidationError("Gmail reconnect did not open. Please try again.");
+    }, 5_000);
+
+    try {
+      window.location.assign("/api/gmail/connect");
+    } catch {
+      window.clearTimeout(timeoutId);
+      setIsReconnecting(false);
+      setValidationError("Gmail reconnect did not open. Please try again.");
+    }
+  }
+
   useEffect(() => {
-    if (isOpen && !isMinimized) firstFieldRef.current?.focus();
-  }, [isMinimized, isOpen]);
+    if (!shouldApplyComposeInitialFocus(isOpen, initialFocusAppliedRef.current)) return;
+    if (draft.body && editorRef.current && !editorRef.current.innerText) {
+      editorRef.current.innerText = draft.body;
+    }
+    initialFocusAppliedRef.current = true;
+    const target = initialFocusTargetRef.current === "body" ? editorRef.current : firstFieldRef.current;
+    target?.focus();
+  }, [draft.body, isOpen]);
 
   useEffect(() => {
     if (confirmDiscard) keepEditingRef.current?.focus();
@@ -320,7 +391,7 @@ export function ComposeWorkspace({ children, fromName, fromEmail, canSend = fals
       const result = await response.json().catch(() => null) as { ok?: boolean; code?: string; message?: string } | null;
 
       if (!response.ok || !result?.ok) {
-        if (result?.code === "reconnect_required" || response.status === 401) {
+        if (["GMAIL_RECONNECT_REQUIRED", "GMAIL_SEND_SCOPE_MISSING", "GMAIL_TOKEN_EXPIRED"].includes(result?.code ?? "") || response.status === 401) {
           setNeedsReconnect(true);
           router.refresh();
         }
@@ -408,7 +479,11 @@ export function ComposeWorkspace({ children, fromName, fromEmail, canSend = fals
               </div>
               <span id={noticeId} role="status" aria-live="polite">
                 {validationError || notice}
-                {sendUnavailable ? <a href="/api/gmail/connect">Reconnect Gmail</a> : null}
+                {sendUnavailable ? (
+                  <button className="mailodiComposeReconnect" type="button" disabled={isReconnecting} aria-busy={isReconnecting} onClick={reconnectGmail}>
+                    {isReconnecting ? "Opening Gmail…" : "Reconnect Gmail"}
+                  </button>
+                ) : null}
               </span>
               <button className="mailodiComposeDiscard" type="button" onClick={() => isDirty ? setConfirmDiscard(true) : closeAndReset()} aria-label="Discard draft" title="Discard draft"><span aria-hidden="true">⌫</span><span className="mailodiComposeDiscardText">Discard</span></button>
             </footer>

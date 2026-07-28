@@ -13,7 +13,8 @@ import { shouldShowDashboardOnboarding } from "@/lib/dashboard-onboarding";
 import { getGmailMessageDate } from "@/lib/message-timestamps";
 import { hasGmailSendScope } from "@/lib/gmail-send";
 import { normalizeViewedAt } from "@/lib/message-viewed";
-import { ComposeButton, ComposeWorkspace } from "./compose-workspace";
+import { ComposeWorkspace } from "./compose-workspace";
+import { DashboardNavigation } from "./dashboard-navigation";
 import { type EmailReaderMessage } from "./email-reader-workspace";
 import { DashboardWorkspace, type DashboardInboxMessage } from "./dashboard-workspace";
 import { resolveDashboardView } from "./dashboard-view";
@@ -106,6 +107,10 @@ function getGmailNotice(gmail?: string, detail?: string, newCount?: string) {
 
   if (gmail === "missing-code") {
     return "Google callback opened without an OAuth code. Try connecting again.";
+  }
+
+  if (gmail === "invalid-oauth-state") {
+    return "Gmail reconnect expired or could not be verified. Start the reconnect again.";
   }
 
   return null;
@@ -394,19 +399,7 @@ export default async function DashboardPage({
           </section>
         ) : null}
         topBarEnd={<><span className="mailWorkspacePlan">{planLabel}</span><UserButton /></>}
-        sidebar={<>
-          <ComposeButton className="dashboardComposeButton" />
-          <nav className="mailWorkspaceNav" aria-label="Dashboard navigation">
-            <PendingLink href="/dashboard" loadingLabel="Priorities" className={dashboardView === "priorities" || dashboardView === "resolved" ? "active" : ""}><span aria-hidden="true">✉</span>Priorities<b>{headlinePriorityCount}</b></PendingLink>
-            <PendingLink href="/dashboard?view=follow-ups" loadingLabel="Follow-ups" className={dashboardView === "follow-ups" ? "active" : ""}><span aria-hidden="true">☵</span>Follow-ups<b>{dailyDigest.followUpCount}</b></PendingLink>
-            <PendingLink href="/commitments" loadingLabel="Commitments"><span aria-hidden="true">□</span>Commitments<b>{commitmentSummary.openCount}</b></PendingLink>
-            <PendingLink href="/dashboard?view=digest" loadingLabel="Daily Digest" className={dashboardView === "digest" ? "active" : ""}><span aria-hidden="true">▣</span>Daily Digest</PendingLink>
-            <PendingLink href="/dashboard?view=latest" loadingLabel="Latest Arrivals" className={dashboardView === "latest" ? "active" : ""}><span aria-hidden="true">↧</span>Latest Arrivals</PendingLink>
-            <hr />
-            <PendingLink href="/profile" loadingLabel="Profile"><span aria-hidden="true">○</span>Profile</PendingLink>
-            <PendingLink href="/settings" loadingLabel="Settings"><span aria-hidden="true">⚙</span>Settings</PendingLink>
-          </nav>
-        </>}
+        sidebar={<DashboardNavigation key="dashboard-navigation" activeView={dashboardView} priorityCount={headlinePriorityCount} followUpCount={dailyDigest.followUpCount} commitmentCount={commitmentSummary.openCount} />}
         notices={<>
           {gmailNotice || stateNotice ? <div className="dashboardNotice">{gmailNotice ?? stateNotice}</div> : null}
           {dashboardReadErrors.length > 0 ? <div className="dashboardNotice warning">Some dashboard data could not load: {dashboardReadErrors.join(", ")}.</div> : null}

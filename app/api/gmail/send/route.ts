@@ -1,4 +1,4 @@
-import { GmailSendError, MAX_GMAIL_ATTACHMENT_BYTES, sendGmailMessage, type GmailSendAttachment } from "@/lib/gmail-send";
+import { GmailSendError, MAX_GMAIL_ATTACHMENT_BYTES, hasGmailSendScope, sendGmailMessage, type GmailSendAttachment } from "@/lib/gmail-send";
 import { getInboxConnection, markInboxNeedsReconnect } from "@/lib/inboxes";
 import { enforceRateLimit, rateLimitResponse } from "@/lib/rate-limit";
 import { getCurrentMailodiUser } from "@/lib/users";
@@ -73,21 +73,25 @@ export async function POST(request: Request) {
     const recipientFields = [String(formData.get("to") ?? ""), String(formData.get("cc") ?? ""), String(formData.get("bcc") ?? "")];
 
     if (to.length === 0) {
-      return errorResponse("Add at least one recipient.", "invalid_recipient", 400);
+      return errorResponse("Add at least one recipient.", "VALIDATION_ERROR", 400);
     }
 
     if (recipientFields.some((value) => value.length > MAX_RECIPIENT_FIELD_LENGTH) || hasInvalidRecipient([...to, ...cc, ...bcc])) {
-      return errorResponse("Check the recipient email addresses.", "invalid_recipient", 400);
+      return errorResponse("Check the recipient email addresses.", "VALIDATION_ERROR", 400);
     }
 
     if (subject.length > MAX_SUBJECT_LENGTH) {
-      return errorResponse("The subject is too long.", "invalid_subject", 400);
+      return errorResponse("The subject is too long.", "VALIDATION_ERROR", 400);
     }
 
     const connection = await getInboxConnection(user.id);
 
     if (!connection || connection.status !== "connected") {
-      return errorResponse("Reconnect Gmail to enable sending.", "reconnect_required", 403);
+      return errorResponse("Reconnect Gmail to enable sending.", "GMAIL_RECONNECT_REQUIRED", 403);
+    }
+
+    if (!hasGmailSendScope(connection.scopes)) {
+      return errorResponse("Reconnect Gmail to enable sending.", "GMAIL_SEND_SCOPE_MISSING", 403);
     }
 
     const attachments = await readAttachments(formData);
@@ -111,10 +115,15 @@ export async function POST(request: Request) {
         const connection = await getInboxConnection(user.id);
         if (connection) await markInboxNeedsReconnect(connection.id);
       }
-      return errorResponse(error.message, error.code, error.status);
+      const code = error.code === "attachment_too_large"
+        ? "ATTACHMENT_TOO_LARGE"
+        : error.code === "reconnect_required"
+          ? error.status === 401 ? "GMAIL_TOKEN_EXPIRED" : "GMAIL_RECONNECT_REQUIRED"
+          : "GMAIL_SEND_FAILED";
+      return errorResponse(error.message, code, error.status);
     }
 
     console.error("Gmail send failed", error);
-    return errorResponse("Gmail could not send this email. Please try again.", "gmail_api_failure", 502);
+    return errorResponse("Gmail could not send this email. Please try again.", "GMAIL_SEND_FAILED", 502);
   }
 }

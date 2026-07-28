@@ -1,9 +1,11 @@
 import { encryptSecret } from "@/lib/crypto";
+import { GMAIL_OAUTH_STATE_COOKIE, isValidGmailOAuthState } from "@/lib/gmail-oauth-state";
 import { isGmailReconnectRequiredError, syncGmailConnection } from "@/lib/gmail-sync";
 import { getInboxConnection, markInboxConnectionConnected, markInboxNeedsReconnect } from "@/lib/inboxes";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { getCurrentMailodiUser } from "@/lib/users";
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 
 type GoogleTokenResponse = {
   access_token?: string;
@@ -125,6 +127,8 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
   const error = url.searchParams.get("error");
+  const state = url.searchParams.get("state");
+  const cookieStore = await cookies();
 
   if (!user) {
     return NextResponse.redirect(new URL("/sign-in", request.url));
@@ -142,8 +146,14 @@ export async function GET(request: Request) {
     return NextResponse.redirect(new URL("/dashboard?gmail=rate-limited", request.url));
   }
 
+  if (!isValidGmailOAuthState(state, cookieStore.get(GMAIL_OAUTH_STATE_COOKIE)?.value)) {
+    return NextResponse.redirect(new URL("/dashboard?gmail=invalid-oauth-state", request.url));
+  }
+  cookieStore.delete(GMAIL_OAUTH_STATE_COOKIE);
+
   if (error) {
-    return NextResponse.redirect(new URL(`/dashboard?gmail=error&reason=${encodeURIComponent(error)}`, request.url));
+    const reason = error === "access_denied" ? "Gmail reconnect was cancelled." : "Google could not complete Gmail authorization.";
+    return NextResponse.redirect(new URL(`/dashboard?gmail=error&reason=${encodeURIComponent(reason)}`, request.url));
   }
 
   if (!code) {
@@ -217,4 +227,3 @@ export async function GET(request: Request) {
     );
   }
 }
-
