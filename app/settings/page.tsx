@@ -273,8 +273,8 @@ export default async function SettingsPage({
             </form>
           </section>
           <section id="privacy" className="dashboardPanel settingsCard">
-            <div className="panelHeader compact"><div><p className="dashboardEyebrow">Privacy and data</p><h2>Data controls</h2></div><span className="settingsStatusPill">Read-only</span></div>
-            <p className="settingsBodyText">MailOdi uses read-only Gmail access to list and read messages for priority, commitments, follow-ups, sender-risk checks, and editable reply drafts. It cannot send, delete, forward, archive, label, modify, or otherwise change your Gmail mailbox.</p>
+            <div className="panelHeader compact"><div><p className="dashboardEyebrow">Privacy and data</p><h2>Data controls</h2></div><span className="settingsStatusPill">User controlled</span></div>
+            <p className="settingsBodyText">MailOdi reads Gmail messages for priority, commitments, follow-ups, sender-risk checks, and editable drafts. It can send through your connected Gmail account only when you explicitly choose Send. MailOdi does not delete, archive, label, or otherwise modify your Gmail mailbox.</p>
             <div className="settingsActions twoColumnActions">
               <Link href="/privacy" className="connectButton subtle">Privacy policy</Link>
               <Link href="/data-deletion" className="connectButton subtle">Data deletion</Link>

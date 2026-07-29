@@ -30,7 +30,7 @@ const steps = [
   {
     number: "01",
     title: "Connect your inbox",
-    text: "One-click Gmail or Outlook OAuth. No passwords stored. MailOdi uses read-only access to analyze what needs attention.",
+    text: "Connect Gmail securely. MailOdi reads messages to analyze what needs attention and sends only when you explicitly choose Send.",
   },
   {
     number: "02",
@@ -110,7 +110,7 @@ export default function Home() {
           <p className="eyebrow">AI Email Chief of Staff</p>
           <h1>Your inbox.<br /><em>Thinks</em> for you.</h1>
           <p className="heroText">
-            MailOdi uses read-only Gmail access to analyze your email, track commitments, and show what needs attention before a deal, client, or relationship gets missed.
+            MailOdi securely reads Gmail to analyze your email, track commitments, and show what needs attention. When you choose to send, MailOdi delivers through your connected Gmail account.
           </p>
           <div className="heroActions">
             <a href="/dashboard" className="primaryBtn">Open Dashboard</a>
@@ -119,7 +119,7 @@ export default function Home() {
           <div className="trustStrip" aria-label="MailOdi benefits">
             <span>No card required</span>
             <span>Private beta</span>
-            <span>Cannot send, delete, or modify Gmail</span>
+            <span>Sends only with your approval</span>
           </div>
         </div>
 
@@ -259,4 +259,3 @@ export default function Home() {
     </main>
   );
 }
-

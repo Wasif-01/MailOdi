@@ -57,7 +57,7 @@ export async function GET(request: Request) {
         await markInboxNeedsReconnect(connection.id);
       }
 
-      return redirectToDashboard(request, "needs-reconnect", "Reconnect Gmail and approve read-only access before renewing background watch.");
+      return redirectToDashboard(request, "needs-reconnect", "Reconnect Gmail and approve the requested permissions before renewing background watch.");
     }
 
     const message = error instanceof Error ? error.message : "Gmail watch setup failed.";

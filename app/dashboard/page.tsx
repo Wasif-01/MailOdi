@@ -90,7 +90,7 @@ function getGmailNotice(gmail?: string, detail?: string, newCount?: string) {
   }
 
   if (gmail === "needs-reconnect") {
-    return detail ?? "Reconnect Gmail and approve read-only access so MailOdi can resume syncing.";
+    return detail ?? "Reconnect Gmail and approve the requested read and send permissions so MailOdi can resume syncing and user-initiated sending.";
   }
 
   if (gmail === "limit-reached") {
@@ -406,7 +406,7 @@ export default async function DashboardPage({
         </>}
         emptyReader={showOnboarding ? (
           <section className="onboardingPanel mailWorkspaceOnboarding" aria-label="MailOdi onboarding checklist">
-            <div className="onboardingIntro"><p className="dashboardEyebrow">Onboarding</p><h2>Get your first AI inbox brief in minutes.</h2><p>Connect Gmail with read-only access, then MailOdi will rank your newest messages.</p><div className="onboardingActions"><a className="connectButton" href={gmailPrimaryAction.href}>{gmailPrimaryAction.label}</a><a className="connectButton subtle" href="/settings">Open settings</a></div></div>
+            <div className="onboardingIntro"><p className="dashboardEyebrow">Onboarding</p><h2>Get your first AI inbox brief in minutes.</h2><p>Connect Gmail with read access for inbox analysis and send access for email you explicitly choose to send.</p><div className="onboardingActions"><a className="connectButton" href={gmailPrimaryAction.href}>{gmailPrimaryAction.label}</a><a className="connectButton subtle" href="/settings">Open settings</a></div></div>
             <div className="onboardingChecklist"><div className={user ? "done" : ""}><span>1</span><strong>Sign in</strong></div><div className={gmailStatus === "connected" ? "done" : ""}><span>2</span><strong>Connect Gmail</strong></div><div className={hasSyncedMessages ? "done" : ""}><span>3</span><strong>Scan latest mail</strong></div></div>
           </section>
         ) : (

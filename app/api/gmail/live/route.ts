@@ -51,7 +51,7 @@ export async function GET(request: Request) {
       }
 
       return Response.json(
-        { ok: false, reason: "gmail-needs-reconnect", message: "Reconnect Gmail and approve read-only access to resume syncing." },
+        { ok: false, reason: "gmail-needs-reconnect", message: "Reconnect Gmail and approve the requested permissions to resume syncing." },
         { status: 409 },
       );
     }

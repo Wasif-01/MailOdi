@@ -58,7 +58,7 @@ export async function GET(request: Request) {
         await markInboxNeedsReconnect(connection.id);
       }
 
-      return redirectWithReason(request, "needs-reconnect", "Reconnect Gmail and approve read-only access to resume syncing.");
+      return redirectWithReason(request, "needs-reconnect", "Reconnect Gmail and approve the requested permissions to resume syncing.");
     }
 
     const message = error instanceof Error ? error.message : "Gmail sync failed.";

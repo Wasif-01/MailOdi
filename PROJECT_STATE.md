@@ -1,12 +1,12 @@
 # MailOdi Project State
 
-Last updated: 2026-07-08
+Last updated: 2026-07-29
 
 ## Executive Summary
 
 MailOdi is a Next.js 16 App Router app deployed on Vercel. It uses Clerk for authentication, Neon Postgres for persistence, Google OAuth/Gmail APIs for inbox access, Sentry for error monitoring, PostHog for privacy-conscious product analytics, and deterministic v0 intelligence for priority scoring, sender trust, deadline detection, category detection, scam-risk checks, reply blocking, reply drafting, daily digest, feedback, and commitment detection.
 
-The product is a functional v0. It can onboard users, connect Gmail with read-only OAuth, sync new Gmail messages, score and display priorities, flag risky senders, generate editable reply draft templates, collect feedback, track reviewed/removed state, disconnect Gmail, detect basic commitments, and enqueue durable Gmail background sync jobs. It is not production-complete yet for paid subscriptions, real scheduler configuration, true LLM intelligence, user-facing notifications, enterprise controls, or full Google OAuth verification.
+The product is a functional v0. It can onboard users, connect Gmail with read and send OAuth permissions, sync new Gmail messages, score and display priorities, flag risky senders, generate editable reply draft templates, send user-approved email through Gmail, collect feedback, track Viewed/Reviewed/Resolved state, disconnect Gmail, detect basic commitments, and enqueue durable Gmail background sync jobs. It is not production-complete yet for broader-account OAuth/send verification, full Google OAuth verification, true LLM intelligence, user-facing notifications, enterprise controls, or wider public launch.
 
 ## 1. Current Architecture
 
@@ -108,9 +108,10 @@ Limitation: the high-frequency fallback depends on GitHub Actions schedule relia
 
 Implemented:
 
-- Google OAuth read-only Gmail + OpenID/email/profile scopes
+- Google OAuth Gmail read/send + OpenID/email/profile scopes
 - Same-email enforcement between Clerk email and connected Gmail
 - Encrypted access/refresh token storage
+- Cryptographically random OAuth state stored in a short-lived HttpOnly cookie and validated on callback
 - Access token refresh
 - Latest INBOX metadata fetch
 - Message parsing, scoring, sender trust, persistence
@@ -119,6 +120,9 @@ Implemented:
 - Gmail watch start via `GOOGLE_PUBSUB_TOPIC`
 - Pub/Sub push route protected by `PUBSUB_PUSH_SECRET`
 - Token revoke and local disconnect
+- User-initiated Gmail sending through `users.messages.send`
+- Compose support for To, Cc, Bcc, subject, plain/formatted body, and multiple attachments within the current 3 MB MailOdi limit
+- Reconnect flow that requests Gmail send permission and preserves the in-progress text draft
 
 ## 2. Completed Features
 
@@ -128,7 +132,7 @@ Implemented:
 - Waitlist submission and admin waitlist dashboard
 - Clerk sign-in/sign-up and user sync into Neon
 - Protected `/dashboard`, `/commitments`, `/profile`, `/settings`
-- Gmail OAuth connect/callback with read-only access
+- Gmail OAuth connect/callback with read and send access
 - Same Gmail account requirement
 - Encrypted token storage and token refresh
 - Manual sync and first sync after OAuth
@@ -139,6 +143,7 @@ Implemented:
 - Priority scoring v0 with modular deterministic rules
 - Sender trust/scam-risk v0 with free-domain, reply-to mismatch, pressure, link, attachment, and suspicious-money checks
 - Reply Draft v0: editable, copyable, mailto compose
+- Real Gmail Compose sending after explicit user action, including Cc, Bcc, formatted/plain body, and attachments
 - Reply blocking for no-reply/security/OTP/promo/risky messages
 - Feedback buttons with persisted selected state
 - Reviewed/removed message state
@@ -175,7 +180,10 @@ Implemented:
 - Team/shared inbox dashboard
 - Daily digest email sending
 - Push/browser/mobile notifications
-- Automatic reply sending
+- Autonomous or automatic email sending
+- Gmail Draft API synchronization
+- Reply All and Forward workflows
+- Full Gmail thread-aware reply synchronization
 
 ## 3. Database
 
@@ -329,7 +337,7 @@ Outputs: `senderTrustScore`, `senderTrustLabel`, `senderTrustReason`.
 
 File: `app/dashboard/reply-draft.tsx`
 
-Client-side template logic categorizes email and either blocks reply or generates editable copy. It supports copy and `mailto:` compose only. No Gmail send scope is used.
+Client-side template logic categorizes email and either blocks reply or generates editable copy. Users can review and edit generated text before opening the Compose workspace. Compose can send through the connected Gmail account only after an explicit user action. The Gmail Draft API, Reply All, Forward, and full thread-aware reply synchronization remain future work.
 
 ### Commitments
 
@@ -341,14 +349,14 @@ Uses `lib/rules/commitment-score.ts` and `lib/rules/deadline-score.ts` to detect
 Critical:
 
 - Google OAuth production verification
+- Second-account OAuth and Gmail send verification before private beta
+- Broader-account production verification beyond the founder account
 - Production alerting for background job failures
 - Vercel-native high-frequency scheduled invocation for the durable job worker
 - Error monitoring and alerting
 - Role-based admin auth
 - Production Clerk environment
 - Payments/subscription enforcement
-- Data deletion/export controls
-- Rate limiting
 - Privacy/security review
 
 Important:
@@ -357,8 +365,6 @@ Important:
 - Gmail History API incremental sync
 - More reliable notification strategy
 - Scoring preferences integration
-- Tests
-- Observability
 - Better mobile QA
 
 Nice to have:
@@ -383,10 +389,18 @@ Nice to have:
 - Reply drafts are client-only and not persisted
 - Automated unit tests exist for priority, sender trust, commitment detection, API helpers, and deterministic v0 rules; more DB-backed route tests are still needed
 - No typed API contract
-- No payment entitlement model
+- Gmail Draft API and durable server-side draft persistence are not implemented
 - Monitoring SDKs are wired, but Sentry/PostHog projects, env vars, and alert ownership still need live production configuration
 
-## 10. Recommended Next Tasks
+## 11. Gmail Send Verification Status
+
+- Founder-account Gmail OAuth reconnect and user-initiated sending have been verified.
+- The implementation requests `gmail.readonly` and `gmail.send`, validates OAuth state, encrypts stored OAuth tokens, and sends through Gmail only after an explicit user action.
+- Compose supports To, Cc, Bcc, subject, plain/formatted message body, attachment selection/removal, and multiple attachments within MailOdi's current 3 MB sending limit.
+- Second-account OAuth/send verification and broader beta-account production verification remain required before onboarding the first external testers.
+- Gmail Draft API persistence, Reply All, Forward, and complete thread synchronization are not implemented.
+
+## 11. Recommended Next Tasks
 
 1. Replace admin query secret with Clerk roles. Complexity: medium.
 2. Add data export/deletion controls. Complexity: medium-high.

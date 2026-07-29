@@ -40,7 +40,7 @@ export default function DashboardLoading() {
         </section>
 
         <section className="safetyStrip dashboardSkeletonBanners" aria-label="Loading safety notes">
-          {["Read-only Gmail", "Approve every draft", "Verify risky senders"].map((label) => (
+          {["User-controlled sending", "Review every draft", "Verify risky senders"].map((label) => (
             <div key={label}>
               <strong>{label}</strong>
               <span className="skeletonLine wide" />

@@ -212,7 +212,7 @@ export async function GET(request: Request) {
       if (isGmailReconnectRequiredError(syncError)) {
         await markInboxNeedsReconnect(connection.id);
         return NextResponse.redirect(
-          new URL(`/dashboard?gmail=error&reason=${encodeURIComponent("Gmail permission is incomplete. Reconnect Gmail and approve read-only Gmail access.")}`, request.url),
+          new URL(`/dashboard?gmail=error&reason=${encodeURIComponent("Gmail permission is incomplete. Reconnect Gmail and approve the requested Gmail permissions.")}`, request.url),
         );
       }
 

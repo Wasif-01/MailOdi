@@ -1,6 +1,6 @@
 # MailOdi Google OAuth Verification Package
 
-Last updated: 13 July 2026
+Last updated: 29 July 2026
 
 ## App Identity
 
@@ -26,17 +26,18 @@ Last updated: 13 July 2026
 
 These scopes identify the signed-in Google user and support the OAuth account connection flow.
 
-### Restricted scope
+### Gmail scopes
 
 - `https://www.googleapis.com/auth/gmail.readonly`
+- `https://www.googleapis.com/auth/gmail.send`
 
-MailOdi requests Gmail read-only access only. MailOdi does not request send, compose, modify, delete, label, archive, or forwarding permissions.
+MailOdi requests Gmail read access to synchronize and analyze messages and Gmail send access to deliver email only after an explicit user action. MailOdi does not request Gmail modify, delete, label, archive, or broad compose permissions.
 
-## Gmail Readonly Justification
+## Gmail Scope Justification
 
 MailOdi uses the Gmail read-only scope to retrieve the signed-in user's email metadata and message content for user-facing features including priority classification, deadline and commitment detection, follow-up identification, sender-risk warnings, and editable reply-draft suggestions.
 
-MailOdi does not send, delete, forward, label, archive, or otherwise modify Gmail messages. Users explicitly connect their Gmail account, can disconnect it at any time, and can export or delete the Gmail-derived data stored by MailOdi.
+MailOdi uses the Gmail send scope to deliver messages composed or reviewed by the user through the user's connected Gmail account. Sending occurs only after the user explicitly chooses Send. MailOdi does not currently send autonomously, use the Gmail Draft API, delete, label, archive, or otherwise modify Gmail messages. Users explicitly connect their Gmail account, can disconnect it at any time, and can export or delete Gmail-derived data stored by MailOdi.
 
 Narrower Gmail scopes are insufficient because MailOdi must list recent inbox messages and read their subject, sender, snippet, labels, and relevant content in order to provide these features.
 
@@ -47,6 +48,7 @@ Narrower Gmail scopes are insufficient because MailOdi must list recent inbox me
 - MailOdi must read snippets and relevant body content to detect deadlines, commitments, follow-ups, sender-risk cues, and reply context.
 - Profile-only or email-only scopes cannot access Gmail message data.
 - Gmail metadata-only access is not enough for commitment extraction, deadline wording, sender-risk warnings, or editable reply-draft suggestions.
+- Gmail send access is required to transmit user-approved recipients, subject, body, and attachments through the connected Gmail account.
 
 ## User Controls and Data Handling
 
@@ -55,6 +57,7 @@ Narrower Gmail scopes are insufficient because MailOdi must list recent inbox me
 - Users can export MailOdi-held data from settings.
 - Users can delete MailOdi-held data from settings or request deletion through support@mailodi.com.
 - MailOdi stores OAuth tokens encrypted server-side.
+- MailOdi sends email only after an explicit user action, and users can review AI-generated or suggested text before sending.
 - MailOdi does not sell Gmail data.
 - MailOdi does not use Gmail data for advertising.
 - MailOdi does not send Gmail content to PostHog analytics.
@@ -62,9 +65,9 @@ Narrower Gmail scopes are insufficient because MailOdi must list recent inbox me
 
 ## Reviewer Notes
 
-MailOdi is an email operations assistant for users who want a safer priority inbox. The product connects to Gmail with read-only access, imports recent inbox messages, ranks what needs attention, detects commitments and deadlines, flags risky or unknown senders, and creates editable reply drafts that the user reviews manually.
+MailOdi is an email operations assistant for users who want a safer priority inbox. The product connects to Gmail with read access, imports recent inbox messages, ranks what needs attention, detects commitments and deadlines, flags risky or unknown senders, and creates editable reply drafts that the user reviews.
 
-MailOdi currently uses read-only Gmail access. It cannot send, delete, forward, archive, label, or modify Gmail messages. Reply drafts are displayed to the user for review and manual sending outside MailOdi.
+MailOdi also requests Gmail send access so a user can explicitly send a reviewed message through the connected account. The current Compose flow supports recipients, Cc, Bcc, subject, formatted and plain message content, and attachments within MailOdi's current upload limit. MailOdi does not currently send autonomously or use Gmail permissions to delete, archive, label, or otherwise modify mailbox messages.
 
 The production app is available at https://www.mailodi.com. Public trust pages are available without login:
 
@@ -81,18 +84,19 @@ Record a concise screen capture showing:
 
 1. Open https://www.mailodi.com.
 2. Show the homepage and Gmail permission explanation.
-3. Open Privacy Policy and confirm Gmail read-only, Limited Use, export, disconnect, and deletion language.
+3. Open Privacy Policy and confirm Gmail read and send permissions, explicit user control, Limited Use, export, disconnect, and deletion language.
 4. Open Terms of Service and Data Deletion pages.
 5. Sign in to MailOdi.
 6. Open the dashboard.
 7. Click Connect Gmail.
-8. Show Google OAuth consent screen with MailOdi branding and requested Gmail read-only permission.
+8. Show Google OAuth consent screen with MailOdi branding and requested Gmail read and send permissions.
 9. Approve access.
 10. Return to https://www.mailodi.com/dashboard.
 11. Show MailOdi displaying priority emails, commitments, sender-risk checks, and editable reply drafts.
-12. Open Settings.
-13. Show Disconnect Gmail, Export MailOdi data, and Delete MailOdi data controls.
-14. Explain that MailOdi cannot send, delete, forward, archive, label, or modify Gmail messages.
+12. Compose and send a reviewed test message, then show it in the connected Gmail account's Sent folder.
+13. Open Settings.
+14. Show Disconnect Gmail, Export MailOdi data, and Delete MailOdi data controls.
+15. Explain that sending is user-initiated and that MailOdi does not delete, archive, label, or otherwise modify Gmail mailbox messages.
 
 ## Final Pre-submission Checklist
 
@@ -106,7 +110,7 @@ Record a concise screen capture showing:
 - [ ] Data deletion instructions are public at https://www.mailodi.com/data-deletion.
 - [ ] Authorized domain includes mailodi.com.
 - [ ] Production redirect URI is https://www.mailodi.com/api/gmail/callback.
-- [ ] OAuth scopes include only required non-sensitive identity scopes and gmail.readonly.
+- [ ] OAuth scopes include only required identity scopes, gmail.readonly, and gmail.send.
 - [ ] Public pages consistently use MailOdi spelling.
 - [ ] Public pages consistently use support@mailodi.com.
 - [ ] Demo video is recorded.
