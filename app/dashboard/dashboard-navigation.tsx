@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { MailodiLogo } from "@/components/mailodi-logo";
 import { PendingLink } from "@/components/pending-link";
 import { ComposeButton } from "./compose-workspace";
 import type { DashboardView } from "./dashboard-view";
@@ -33,15 +35,18 @@ export function DashboardNavigation({
   return (
     <div className={`sharedDashboardNavigation ${collapsible ? "isCollapsible" : ""} ${mobileOpen ? "isOpen" : ""}`}>
       {collapsible ? (
-        <button
-          className="sharedDashboardNavigationToggle"
-          type="button"
-          aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-          aria-expanded={mobileOpen}
-          onClick={() => setMobileOpen((open) => !open)}
-        >
-          <span aria-hidden="true">☰</span><span>Menu</span>
-        </button>
+        <div className="sharedDashboardNavigationTopbar">
+          <Link href="/" className="sharedDashboardNavigationBrand" aria-label="MailOdi home"><MailodiLogo priority /></Link>
+          <button
+            className="sharedDashboardNavigationToggle"
+            type="button"
+            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen((open) => !open)}
+          >
+            <span aria-hidden="true">{mobileOpen ? "×" : "☰"}</span><span>Menu</span>
+          </button>
+        </div>
       ) : null}
       <div className="sharedDashboardNavigationContent" onClick={() => setMobileOpen(false)}>
         <ComposeButton className="dashboardComposeButton" />

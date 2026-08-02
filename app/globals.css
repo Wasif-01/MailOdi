@@ -11313,22 +11313,123 @@ h1,
   .emailReaderInline * { scroll-behavior: auto; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
 
-/* Compact commitment intelligence workspace. */
-.commitmentsPage .dashboardMain {
-  gap: 12px;
-  padding: 18px;
-}
-
+/* Commitment Intelligence workspace */
 .commitmentsPage {
-  grid-template-columns: 190px minmax(0, 1fr);
+  --ink: #111827;
+  --muted: #6b7280;
+  --bg: #f7f8fa;
+  --border: #e5e7eb;
+  --border2: #d1d5db;
+  --line: #e5e7eb;
+  --blue: #2563eb;
+  --blue-soft: #eff6ff;
+  --blue-border: #bfdbfe;
+  --purple: #7c3aed;
+  --purple-soft: #f5f3ff;
+  --orange: #d97706;
+  --orange-soft: #fef3c7;
+  --green: #15803d;
+  --green-soft: #f0fdf4;
+  --red: #dc2626;
+  --red-soft: #fef2f2;
+  --light-muted: #9ca3af;
+  --workspace-surface: #fff;
+  --workspace-border: #e5e7eb;
+  --workspace-border-strong: #d1d5db;
+  --workspace-secondary: #1f2937;
+  --workspace-muted: #6b7280;
+  --workspace-blue: #2563eb;
+  --workspace-blue-soft: #eff6ff;
+  --workspace-blue-border: #bfdbfe;
+  min-height: 100dvh;
+  width: 100%;
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--ink);
 }
 
-.commitmentsPage .dashboardSidebar {
-  width: 190px;
+.commitmentsPage .commitmentsTopbar {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  min-width: 0;
+  min-height: 64px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.96);
+  padding: 10px 20px;
+  backdrop-filter: blur(12px);
+}
+
+.commitmentsTopbarStatus,
+.commitmentsTopbarAccount {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.commitmentsTopbarStatus { flex: 1; }
+
+.commitmentsTopbarStatus span,
+.commitmentsLiveStatus {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  border: 1px solid var(--border2);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--muted);
+  padding: 7px 13px;
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.commitmentsTopbarAccount { justify-content: flex-end; }
+.commitmentsLiveStatus { border-color: #86efac; background: var(--green-soft); color: var(--green); }
+.commitmentsLiveStatus i { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; margin-right: 7px; }
+
+.commitmentsShell {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 0;
+}
+
+.commitmentsSidebar {
+  flex: 0 0 220px;
+  position: sticky;
+  top: 64px;
+  align-self: start;
+  width: 220px;
+  height: calc(100dvh - 64px);
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+  background: #fff;
   padding: 14px 10px;
 }
 
+.commitmentsMain {
+  flex: 1 1 auto;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+  width: 100%;
+  max-width: 1760px;
+  margin: 0 auto;
+  padding: 28px 30px 48px;
+}
+
 .sharedDashboardNavigationToggle {
+  display: none;
+}
+
+.sharedDashboardNavigationTopbar {
   display: none;
 }
 
@@ -11347,140 +11448,230 @@ h1,
   opacity: 0.7;
 }
 
-.commitmentsPage .commitmentsHero {
-  min-height: 0;
-  padding: 20px 22px;
-}
-
-.commitmentsPage .commitmentsHero h1 {
-  margin: 4px 0;
-  font-size: clamp(24px, 3vw, 34px);
-}
-
-.commitmentsPage .commitmentsHero p:not(.dashboardEyebrow) {
-  max-width: 680px;
-  margin: 0;
-  font-size: 14px;
-}
-
-.commitmentsPage .commitmentHeroActions {
-  margin-top: 14px;
-}
-
-.commitmentsPage .commitmentHeroActions .connectButton {
-  min-height: 38px;
-  padding: 8px 14px;
-}
-
-.commitmentsPage .commitmentMetrics {
-  min-height: 68px;
-  gap: 0;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: #fff;
-}
-
-.commitmentsPage .commitmentMetrics > div {
-  min-height: 68px;
-  border: 0;
-  border-right: 1px solid var(--border);
-  border-radius: 0;
-  box-shadow: none;
-  padding: 10px 16px;
-}
-
-.commitmentsPage .commitmentMetrics > div:last-child { border-right: 0; }
-.commitmentsPage .commitmentMetrics strong { font-size: 22px; }
-
-.commitmentsPage .commitmentCreatePanel {
-  padding: 0;
-}
-
-.commitmentsPage .commitmentCreatePanel > summary {
+.commitmentsHero {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 46px;
-  cursor: pointer;
-  padding: 10px 16px;
-  list-style: none;
+  gap: 24px;
+  min-width: 0;
+  padding: 24px 28px;
 }
 
-.commitmentsPage .commitmentCreatePanel > summary::-webkit-details-marker { display: none; }
-.commitmentsPage .commitmentCreatePanel > summary span { font-weight: 800; }
-.commitmentsPage .commitmentCreatePanel > summary small { color: var(--muted); }
-.commitmentsPage .commitmentCreatePanel .commitmentEditForm { border-top: 1px solid var(--border); padding: 16px; }
+.commitmentsHeroCopy { min-width: 0; }
+.commitmentsHero h1 { margin: 5px 0 4px; font-size: clamp(24px, 2.5vw, 32px); letter-spacing: -0.035em; }
+.commitmentsHero p:not(.dashboardEyebrow) { max-width: 620px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.commitmentHeroActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.commitmentHeroActions .connectButton { min-height: 42px; padding: 9px 15px; font-size: 13px; }
+.commitmentBackAction { background: var(--orange); color: #fff; border-color: var(--orange); }
 
-.commitmentsPage .commitmentSections {
-  gap: 12px;
+.commitmentStats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
 }
 
-.commitmentsPage .commitmentSection {
-  padding: 14px;
+.commitmentStat {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  min-height: 90px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  padding: 16px 20px;
 }
 
-.commitmentsPage .commitmentCard {
-  gap: 12px;
-  padding: 14px;
+.commitmentStatIcon { display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px; border-radius: 10px; background: var(--blue-soft); color: var(--blue); font-size: 19px; font-weight: 900; }
+.commitmentStat.overdue .commitmentStatIcon { background: var(--red-soft); color: var(--red); }
+.commitmentStat.today .commitmentStatIcon { background: var(--orange-soft); color: var(--orange); }
+.commitmentStat.waiting .commitmentStatIcon { background: var(--green-soft); color: var(--green); }
+.commitmentStat div { display: grid; gap: 2px; min-width: 0; }
+.commitmentStat strong { color: var(--blue); font-size: 26px; line-height: 1; }
+.commitmentStat.overdue strong { color: var(--red); }
+.commitmentStat.today strong { color: var(--orange); }
+.commitmentStat.waiting strong { color: var(--green); }
+.commitmentStat div span { color: var(--light-muted); font-size: 11px; font-weight: 850; letter-spacing: .07em; text-transform: uppercase; }
+
+.commitmentManualCapture { margin: 0; padding: 0; overflow: hidden; }
+.commitmentManualCapture > summary { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 62px; cursor: pointer; list-style: none; padding: 10px 20px; }
+.commitmentManualCapture > summary::-webkit-details-marker { display: none; }
+.commitmentManualIcon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--blue-soft); color: var(--blue); font-size: 20px; font-weight: 800; }
+.commitmentManualCapture > summary strong { min-width: 0; color: var(--muted); font-size: 14px; }
+.commitmentManualCapture > summary small { color: var(--light-muted); font-size: 12px; font-weight: 750; white-space: nowrap; }
+.commitmentManualCapture[open] > summary { border-bottom: 1px solid var(--border); }
+.commitmentManualForm { padding: 18px 20px 20px; }
+
+.commitmentWorkspaceGrid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, .8fr); align-items: start; gap: 18px; min-width: 0; }
+.commitmentPrimaryPanel,
+.commitmentRailPanel { min-width: 0; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+.commitmentPrimaryPanel { padding: 0 18px 18px; }
+.commitmentArchivePanel { width: 100%; }
+.commitmentSecondaryRail { display: grid; gap: 18px; min-width: 0; }
+.commitmentRailPanel { padding: 0 18px 18px; }
+.commitmentSectionHeading { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 76px; border-bottom: 1px solid var(--border); margin: 0 -18px 18px; padding: 16px 18px; }
+.commitmentSectionHeading h2 { margin: 3px 0 0; font-size: 17px; line-height: 1.25; }
+.commitmentSectionHeading > span { display: grid; place-items: center; min-width: 32px; min-height: 32px; border-radius: 999px; background: var(--red-soft); color: var(--red); font-size: 13px; font-weight: 850; }
+.commitmentSectionHeading > span.waitingCount { background: var(--green-soft); color: var(--green); }
+
+.commitmentWorkList,
+.commitmentCompactList,
+.commitmentSuggestionList { display: grid; gap: 14px; }
+.commitmentWorkCard { overflow: hidden; min-width: 0; border: 1px solid var(--border2); border-radius: 10px; background: #fff; }
+.commitmentWorkCard.mine { background: #fff; }
+.commitmentWorkCard.mine:has(.commitmentStatus.overdue) { border-color: #fecaca; background: linear-gradient(180deg, #fff8f8 0, #fff 78px); }
+.commitmentWorkCard.waiting { border-color: #bbf7d0; background: linear-gradient(180deg, #f7fff9 0, #fff 78px); }
+.commitmentWorkCardTop { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--border); padding: 10px 16px; }
+.commitmentBadges { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; min-width: 0; }
+.commitmentKind { border-radius: 5px; background: var(--purple-soft); color: var(--purple); padding: 5px 9px; font-size: 10px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; }
+.commitmentKind.waiting { background: var(--green-soft); color: var(--green); }
+.commitmentConfidence { flex: 0 0 auto; border: 1px solid var(--border2); border-radius: 999px; background: #fff; color: var(--light-muted); padding: 4px 9px; font-size: 10px; font-weight: 800; white-space: nowrap; }
+.commitmentWorkCardBody { padding: 18px 16px 14px; }
+.commitmentWorkCard h3 { margin: 0 0 6px; font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; }
+.commitmentNextAction { margin: 0 0 16px !important; color: var(--muted) !important; font-size: 13px; }
+.commitmentDetails { gap: 7px; }
+.commitmentDetails > div { grid-template-columns: 72px minmax(0, 1fr); }
+.commitmentDetails dt { color: var(--light-muted); font-size: 10px; letter-spacing: .06em; }
+.commitmentDetails dd { font-size: 13px; font-weight: 650; }
+.commitmentDetails > div:nth-child(2) dd { color: var(--blue); }
+.commitmentSourceSnippet { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; max-height: 84px; border: 1px solid var(--border); border-radius: 7px; background: #f9fafb; color: var(--muted); margin: 16px 0 0 !important; padding: 12px 14px; font-size: 13px; font-style: italic; line-height: 1.55; overflow-wrap: anywhere; }
+.commitmentEditDetails { margin-top: 14px; border: 0; padding: 0; }
+.commitmentEditDetails summary { width: fit-content; margin: 0; cursor: pointer; list-style: none; color: var(--blue); font-size: 13px; font-weight: 800; }
+.commitmentEditDetails summary::-webkit-details-marker { display: none; }
+.commitmentDisclosureOpen { display: none; }
+.commitmentEditDetails[open] .commitmentDisclosureClosed { display: none; }
+.commitmentEditDetails[open] .commitmentDisclosureOpen { display: inline; }
+.commitmentEditDetails .commitmentEditForm { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 14px; }
+.commitmentActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border-top: 1px solid var(--border); background: #f9fafb; padding: 12px 16px; }
+.commitmentActions button { min-height: 38px; border: 1px solid var(--border2); border-radius: 999px; background: #fff; color: var(--ink); padding: 8px 15px; font: inherit; font-size: 12px; font-weight: 800; }
+.commitmentActions .commitmentDoneAction { border-color: var(--ink); background: var(--ink); color: #fff; }
+
+.commitmentSuggestionPanel { margin-bottom: 16px; border: 1px solid var(--blue-border); border-radius: 9px; background: var(--blue-soft); padding: 0 14px 14px; }
+.commitmentSuggestionPanel .commitmentSectionHeading { min-height: 64px; margin: 0 -14px 12px; padding: 12px 14px; }
+.commitmentSuggestion { grid-template-columns: minmax(0, 1fr); border-radius: 8px; background: #fff; padding: 12px; }
+.commitmentSuggestion .commitmentActions { border: 0; background: transparent; padding: 0; }
+.commitmentSuggestion p { font-size: 12px; line-height: 1.5; }
+
+.commitmentRailEmpty,
+.commitmentListEmpty { display: grid; justify-items: center; gap: 9px; padding: 34px 16px; color: var(--muted); text-align: center; }
+.commitmentRailEmpty > span,
+.commitmentListEmpty > span { color: var(--blue); font-size: 28px; }
+.commitmentRailEmpty strong,
+.commitmentListEmpty strong { color: var(--ink); font-size: 14px; }
+.commitmentRailEmpty p,
+.commitmentListEmpty p { max-width: 420px; margin: 0; font-size: 12px; line-height: 1.6; }
+.commitmentHowPanel ul { display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; }
+.commitmentHowPanel li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; }
+.commitmentHowPanel li > span { color: var(--orange); font-size: 17px; }
+.commitmentHowPanel li strong { display: block; font-size: 13px; }
+.commitmentHowPanel li p { margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.commitmentWorkCard.compact .commitmentWorkCardTop { align-items: flex-start; }
+.commitmentWorkCard.compact .commitmentConfidence { display: none; }
+.commitmentWorkCard.compact .commitmentWorkCardBody { padding: 14px 12px 12px; }
+.commitmentWorkCard.compact .commitmentDetails > div { grid-template-columns: 58px minmax(0, 1fr); }
+.commitmentWorkCard.compact .commitmentActions { padding: 10px 12px; }
+.commitmentWorkCard.compact .commitmentSourceSnippet { -webkit-line-clamp: 2; }
+
+.commitmentsLoading .skeletonHeading,
+.commitmentsLoading .skeletonLine { display: block; }
+.commitmentsLoadingLogo { width: 100px; }
+
+@media (max-width: 1100px) {
+  .commitmentsMain { padding: 22px 20px 40px; }
+  .commitmentsHero { align-items: flex-start; flex-direction: column; }
+  .commitmentHeroActions { justify-content: flex-start; }
+  .commitmentWorkspaceGrid { grid-template-columns: minmax(0, 1.55fr) minmax(260px, .8fr); }
 }
 
-.commitmentsPage .commitmentCard h3 {
-  margin: 7px 0 3px;
-  font-size: 15px;
+@media (max-width: 860px) and (min-width: 721px) {
+  .commitmentsSidebar { flex-basis: 205px; width: 205px; }
+  .commitmentStats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .commitmentWorkspaceGrid { grid-template-columns: 1fr; }
+  .commitmentSecondaryRail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 720px) {
-  .commitmentsPage .dashboardSidebar {
-    position: sticky;
-    top: 0;
-    z-index: 70;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
+  .commitmentsPage { min-height: 100dvh; }
+  .commitmentsPage .commitmentsTopbar { display: none; }
+  .commitmentsShell { display: block; }
+  .commitmentsSidebar {
+    position: relative;
+    top: auto;
+    display: block;
+    align-self: stretch;
+    width: 100%;
+    height: auto;
     min-height: 58px;
+    max-height: none;
+    overflow: visible;
+    overflow-y: visible;
+    border-right: 0;
     border-bottom: 1px solid var(--border);
     background: rgba(255, 255, 255, 0.96);
-    padding: 7px 12px;
-    width: 100%;
+    padding: 0 16px;
     backdrop-filter: blur(12px);
   }
-  .commitmentsPage .dashboardMain { padding: 10px; }
-  .commitmentsPage .dashboardLogo {
-    width: 104px;
-    height: auto;
-    margin: 0;
-  }
-  .commitmentsPage .dashboardLogo img { width: 104px; }
+  .commitmentsMain { display: grid; gap: 12px; width: 100%; padding: 12px 12px 32px; }
   .sharedDashboardNavigation.isCollapsible {
-    position: relative;
-    justify-self: end;
+    display: grid;
+    grid-template-rows: auto auto;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+  .sharedDashboardNavigationTopbar {
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    min-height: 68px;
+  }
+  .sharedDashboardNavigationBrand {
+    display: flex;
+    align-items: center;
+    width: clamp(120px, 34vw, 150px);
+    min-width: 0;
+  }
+  .sharedDashboardNavigationBrand img {
+    display: block;
+    width: 100%;
+    height: auto;
   }
   .sharedDashboardNavigationToggle {
     display: grid;
     grid-template-columns: auto auto;
     align-items: center;
     gap: 7px;
-    min-height: 42px;
-    border-radius: 10px;
+    min-height: 50px;
+    border-radius: 15px;
     color: var(--ink);
-    padding: 8px 10px;
+    padding: 8px 18px;
     font-size: 14px;
     font-weight: 750;
     cursor: pointer;
   }
   .sharedDashboardNavigation.isCollapsible .sharedDashboardNavigationContent {
-    position: absolute;
-    top: 48px;
-    right: 0;
+    position: static;
+    grid-column: 1 / -1;
+    grid-row: 2;
     display: none;
-    width: min(260px, calc(100vw - 24px));
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    max-height: none;
+    overflow: visible;
     gap: 4px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
+    border: 0;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
     background: #fff;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-    padding: 8px;
+    box-shadow: none;
+    margin-top: 0;
+    padding: 12px 0 8px;
   }
   .sharedDashboardNavigation.isCollapsible.isOpen .sharedDashboardNavigationContent {
     display: block;
@@ -11510,16 +11701,47 @@ h1,
     background: var(--blue-soft);
     color: var(--blue);
   }
-  .commitmentsPage .commitmentsHero { padding: 16px; }
-  .commitmentsPage .commitmentHeroActions { display: grid; grid-template-columns: 1fr 1fr; }
-  .commitmentsPage .commitmentHeroActions .connectButton:first-child { grid-column: 1 / -1; }
-  .commitmentsPage .commitmentMetrics { grid-template-columns: repeat(2, 1fr); }
-  .commitmentsPage .commitmentMetrics > div:nth-child(2) { border-right: 0; }
-  .commitmentsPage .commitmentMetrics > div:nth-child(-n + 2) { border-bottom: 1px solid var(--border); }
+  .commitmentsHero { gap: 16px; padding: 18px 16px; }
+  .commitmentsHero h1 { font-size: 24px; }
+  .commitmentHeroActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .commitmentHeroActions .connectButton { justify-content: center; width: 100%; min-width: 0; min-height: 46px; }
+  .commitmentHeroActions .commitmentBackAction { grid-column: 1 / -1; }
+  .commitmentStats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .commitmentStat { min-height: 78px; gap: 10px; padding: 12px; }
+  .commitmentStatIcon { flex-basis: 36px; width: 36px; height: 36px; }
+  .commitmentStat strong { font-size: 22px; }
+  .commitmentManualCapture > summary { grid-template-columns: 36px minmax(0, 1fr); min-height: 58px; padding: 10px 14px; }
+  .commitmentManualIcon { width: 36px; height: 36px; }
+  .commitmentManualCapture > summary small { grid-column: 2; }
+  .commitmentManualForm { padding: 14px; }
+  .commitmentWorkspaceGrid { display: flex; flex-direction: column; gap: 12px; }
+  .commitmentPrimaryPanel,
+  .commitmentRailPanel { width: 100%; padding: 0 12px 12px; }
+  .commitmentSecondaryRail { display: contents; }
+  .commitmentSectionHeading { min-height: 68px; margin: 0 -12px 12px; padding: 13px 12px; }
+  .commitmentSectionHeading h2 { font-size: 16px; }
+  .commitmentWorkCardTop { align-items: flex-start; flex-direction: column; padding: 10px 12px; }
+  .commitmentConfidence { align-self: flex-start; }
+  .commitmentWorkCardBody { padding: 15px 12px 12px; }
+  .commitmentDetails > div { grid-template-columns: 1fr; gap: 2px; }
+  .commitmentActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 10px 12px; }
+  .commitmentActions button { width: 100%; min-height: 44px; }
+  .commitmentActions button:last-child:nth-child(3) { grid-column: 1 / -1; }
+  .commitmentEditForm { grid-template-columns: 1fr; }
+  .commitmentFormWide { grid-column: auto; }
 }
 
 @media (min-width: 721px) {
   .sharedDashboardNavigation.isCollapsible .sharedDashboardNavigationContent { display: block; }
+}
+
+@media (max-width: 340px) {
+  .commitmentsMain { padding-inline: 8px; }
+  .commitmentHeroActions,
+  .commitmentStats,
+  .commitmentActions { grid-template-columns: 1fr; }
+  .commitmentHeroActions .commitmentBackAction,
+  .commitmentActions button:last-child:nth-child(3) { grid-column: auto; }
 }
 
 .emailReaderCommitmentCard dl,
