@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { readFile } from "node:fs/promises";
 
 const currentUser = {
   id: 567,
@@ -68,6 +69,16 @@ describe("privacy data helpers", () => {
     expect(transactionQueries.join("\n")).toContain("DELETE FROM subscriptions");
     expect(transactionQueries.join("\n")).toContain("DELETE FROM background_jobs");
     expect(transactionQueries.join("\n")).toContain("DELETE FROM users");
+    expect(transactionQueries.join("\n")).not.toContain("notifications");
+    expect(transactionQueries.join("\n")).not.toContain("push_subscriptions");
+  });
+
+  it("retires legacy notification tables from the canonical migrated schema", async () => {
+    const migration = await readFile("migrations/0007_retire_legacy_notifications.sql", "utf8");
+
+    expect(migration).toContain("DROP TABLE IF EXISTS push_subscriptions;");
+    expect(migration).toContain("DROP TABLE IF EXISTS notifications;");
+    expect(migration).not.toContain("CASCADE");
   });
 });
 

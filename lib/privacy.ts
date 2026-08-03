@@ -124,8 +124,6 @@ export async function deleteUserData(user: MailodiUser) {
     `,
     tx`DELETE FROM billing_events WHERE user_id = ${user.id}`,
     tx`DELETE FROM gmail_message_feedback WHERE user_id = ${user.id}`,
-    tx`DELETE FROM notifications WHERE user_id = ${user.id}`,
-    tx`DELETE FROM push_subscriptions WHERE user_id = ${user.id}`,
     tx`DELETE FROM commitments WHERE user_id = ${user.id}`,
     tx`DELETE FROM user_preferences WHERE user_id = ${user.id}`,
     tx`DELETE FROM usage_ledger WHERE user_id = ${user.id}`,
