@@ -83,7 +83,7 @@ export function DashboardWorkspace({
   emptyReader,
   rightRail,
   viewLabel = "Inbox",
-  view = "priorities",
+  view = "latest",
   viewSummary = null,
   viewFooter = null,
 }: {

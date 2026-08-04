@@ -22,7 +22,7 @@ function normalizeRedirect(value: FormDataEntryValue | null) {
     return value;
   }
 
-  return "/dashboard#priorities";
+  return "/dashboard?view=priorities#priorities";
 }
 
 function appendFeedbackParam(path: string, messageId: number, feedbackType: MessageFeedbackType) {
@@ -52,14 +52,14 @@ export async function POST(
   });
 
   if (!rateLimit.allowed) {
-    return NextResponse.redirect(new URL("/dashboard?state=rate-limited#priorities", request.url));
+    return NextResponse.redirect(new URL("/dashboard?view=priorities&state=rate-limited#priorities", request.url));
   }
 
   const { id } = await params;
   const messageId = Number.parseInt(id, 10);
 
   if (!Number.isFinite(messageId)) {
-    return NextResponse.redirect(new URL("/dashboard?state=invalid#priorities", request.url));
+    return NextResponse.redirect(new URL("/dashboard?view=priorities&state=invalid#priorities", request.url));
   }
 
   const formData = await request.formData();
@@ -67,13 +67,13 @@ export async function POST(
   const redirectTo = normalizeRedirect(formData.get("redirectTo"));
 
   if (!feedbackType) {
-    return NextResponse.redirect(new URL("/dashboard?state=invalid-feedback#priorities", request.url));
+    return NextResponse.redirect(new URL("/dashboard?view=priorities&state=invalid-feedback#priorities", request.url));
   }
 
   const feedback = await recordMessageFeedback({ userId: user.id, messageId, feedbackType });
 
   if (!feedback) {
-    return NextResponse.redirect(new URL("/dashboard?state=missing#priorities", request.url));
+    return NextResponse.redirect(new URL("/dashboard?view=priorities&state=missing#priorities", request.url));
   }
 
   return NextResponse.redirect(new URL(appendFeedbackParam(redirectTo, messageId, feedbackType), request.url));

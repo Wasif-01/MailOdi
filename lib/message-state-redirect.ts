@@ -7,7 +7,7 @@ export function getMessageStateRedirect({
   state: "reviewed" | "resolved" | "active";
   messageId: number;
 }) {
-  const safeRedirect = redirectTo.startsWith("/dashboard") ? redirectTo : "/dashboard#priorities";
+  const safeRedirect = redirectTo.startsWith("/dashboard") ? redirectTo : "/dashboard?view=priorities#priorities";
   const target = state === "active" && safeRedirect.includes("view=resolved")
     ? `/dashboard#message-${messageId}`
     : safeRedirect;

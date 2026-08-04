@@ -6,8 +6,8 @@ export type DashboardMobileReaderState = {
 };
 
 export function resolveDashboardView(view?: string): DashboardView {
-  if (view === "resolved" || view === "follow-ups" || view === "digest" || view === "latest") return view;
-  return "priorities";
+  if (view === "priorities" || view === "resolved" || view === "follow-ups" || view === "digest" || view === "latest") return view;
+  return "latest";
 }
 
 export function openDashboardMobileReader(originView: DashboardView): DashboardMobileReaderState {

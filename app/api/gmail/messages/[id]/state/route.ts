@@ -17,7 +17,7 @@ function normalizeRedirect(value: FormDataEntryValue | null) {
     return value;
   }
 
-  return "/dashboard#priorities";
+  return "/dashboard?view=priorities#priorities";
 }
 
 export async function POST(
@@ -39,14 +39,14 @@ export async function POST(
   });
 
   if (!rateLimit.allowed) {
-    return NextResponse.redirect(new URL("/dashboard?state=rate-limited#priorities", request.url));
+    return NextResponse.redirect(new URL("/dashboard?view=priorities&state=rate-limited#priorities", request.url));
   }
 
   const { id } = await params;
   const messageId = Number.parseInt(id, 10);
 
   if (!Number.isFinite(messageId)) {
-    return NextResponse.redirect(new URL("/dashboard?state=invalid#priorities", request.url));
+    return NextResponse.redirect(new URL("/dashboard?view=priorities&state=invalid#priorities", request.url));
   }
 
   const formData = await request.formData();
@@ -55,7 +55,7 @@ export async function POST(
   const message = await updateGmailMessageState(user.id, messageId, action);
 
   if (!message) {
-    return NextResponse.redirect(new URL("/dashboard?state=missing#priorities", request.url));
+    return NextResponse.redirect(new URL("/dashboard?view=priorities&state=missing#priorities", request.url));
   }
 
   return NextResponse.redirect(new URL(getMessageStateRedirect({ redirectTo, state: action, messageId }), request.url));

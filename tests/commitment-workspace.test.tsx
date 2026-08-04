@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { ComposeWorkspace } from "@/app/dashboard/compose-workspace";
+import { DashboardNavigation } from "@/app/dashboard/dashboard-navigation";
 import { CommitmentCard } from "@/app/commitments/commitment-card";
 import { CommitmentManualCapture } from "@/app/commitments/commitment-manual-capture";
 import {
@@ -40,6 +41,32 @@ function summary(overrides: Partial<CommitmentSummary> = {}): CommitmentSummary 
 }
 
 describe("commitment intelligence workspace", () => {
+  it("uses the shared inbox-first navigation order and preserves counts", () => {
+    const html = renderToStaticMarkup(
+      <ComposeWorkspace>
+        <DashboardNavigation activeView="latest" priorityCount={10} followUpCount={2} commitmentCount={3} collapsible />
+      </ComposeWorkspace>,
+    );
+
+    const latestIndex = html.indexOf("Latest Arrivals");
+    const prioritiesIndex = html.indexOf("Priorities");
+    const followUpsIndex = html.indexOf("Follow-ups");
+    const commitmentsIndex = html.indexOf("Commitments");
+    const digestIndex = html.indexOf("Daily Digest");
+
+    expect(latestIndex).toBeGreaterThan(-1);
+    expect(latestIndex).toBeLessThan(prioritiesIndex);
+    expect(prioritiesIndex).toBeLessThan(followUpsIndex);
+    expect(followUpsIndex).toBeLessThan(commitmentsIndex);
+    expect(commitmentsIndex).toBeLessThan(digestIndex);
+    expect(html).toContain('href="/dashboard"');
+    expect(html).toContain('href="/dashboard?view=priorities"');
+    expect(html).toContain('class="active pendingLink');
+    expect(html).toContain("Priorities<b>10</b>");
+    expect(html).toContain("Follow-ups<b>2</b>");
+    expect(html).toContain("Commitments<b>3</b>");
+  });
+
   it("renders the complete shell and all primary content regions", () => {
     const openCommitment = commitment();
     const html = renderToStaticMarkup(

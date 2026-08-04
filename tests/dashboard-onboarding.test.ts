@@ -39,10 +39,10 @@ describe("dashboard onboarding visibility", () => {
   it("resolved and active query changes do not affect established onboarding state", () => {
     const establishedInbox = { status: "connected", last_sync_at: "2026-07-15T14:10:41.433Z" };
     expect(getMessageStateRedirect({
-      redirectTo: "/dashboard#priorities",
+      redirectTo: "/dashboard?view=priorities#priorities",
       state: "resolved",
       messageId: 42,
-    })).toBe("/dashboard?state=resolved#priorities");
+    })).toBe("/dashboard?view=priorities&state=resolved#priorities");
     expect(shouldShowDashboardOnboarding({ inboxConnection: establishedInbox })).toBe(false);
   });
 });

@@ -100,11 +100,14 @@ describe("dashboard workspace selection and local filtering", () => {
     expect(resolveDashboardView("follow-ups")).toBe("follow-ups");
     expect(resolveDashboardView("digest")).toBe("digest");
     expect(resolveDashboardView("resolved")).toBe("resolved");
-    expect(resolveDashboardView("unknown")).toBe("priorities");
+    expect(resolveDashboardView("priorities")).toBe("priorities");
+    expect(resolveDashboardView("unknown")).toBe("latest");
+    expect(resolveDashboardView()).toBe("latest");
   });
 
   it.each([
-    ["priorities", undefined],
+    ["latest", undefined],
+    ["priorities", "priorities"],
     ["latest", "latest"],
     ["follow-ups", "follow-ups"],
     ["digest", "digest"],

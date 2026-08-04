@@ -361,7 +361,7 @@ export default async function DashboardPage({
         ? syncedMessages.filter((message) => message.priority_label === "urgent" || message.priority_label === "follow_up")
         : syncedMessages;
   const inboxMessages: DashboardInboxMessage[] = viewMessages.map((message) => ({
-    ...toEmailReaderMessage(message, commitmentSummary, showResolved ? "/dashboard?view=resolved#priorities" : "/dashboard#priorities"),
+    ...toEmailReaderMessage(message, commitmentSummary, showResolved ? "/dashboard?view=resolved#priorities" : "/dashboard?view=priorities#priorities"),
     feedbackType: getVisibleFeedback(message, feedbackMessageId, params.feedback),
     actionLabel: getMessageAction(message),
   }));

@@ -8,11 +8,11 @@ import { ComposeButton } from "./compose-workspace";
 import type { DashboardView } from "./dashboard-view";
 
 export const dashboardNavigationDestinations = {
-  priorities: "/dashboard",
+  latest: "/dashboard",
+  priorities: "/dashboard?view=priorities",
   followUps: "/dashboard?view=follow-ups",
   commitments: "/commitments",
   digest: "/dashboard?view=digest",
-  latest: "/dashboard?view=latest",
   profile: "/profile",
   settings: "/settings",
 } as const;
@@ -51,11 +51,11 @@ export function DashboardNavigation({
       <div className="sharedDashboardNavigationContent" onClick={() => setMobileOpen(false)}>
         <ComposeButton className="dashboardComposeButton" />
         <nav className="mailWorkspaceNav" aria-label="Dashboard navigation">
+          <PendingLink href={dashboardNavigationDestinations.latest} loadingLabel="Latest Arrivals" className={activeView === "latest" ? "active" : ""}><span aria-hidden="true">↧</span>Latest Arrivals</PendingLink>
           <PendingLink href={dashboardNavigationDestinations.priorities} loadingLabel="Priorities" className={activeView === "priorities" || activeView === "resolved" ? "active" : ""}><span aria-hidden="true">✉</span>Priorities{priorityCount !== undefined ? <b>{priorityCount}</b> : null}</PendingLink>
           <PendingLink href={dashboardNavigationDestinations.followUps} loadingLabel="Follow-ups" className={activeView === "follow-ups" ? "active" : ""}><span aria-hidden="true">☵</span>Follow-ups{followUpCount !== undefined ? <b>{followUpCount}</b> : null}</PendingLink>
           <PendingLink href={dashboardNavigationDestinations.commitments} loadingLabel="Commitments" className={activeView === "commitments" ? "active" : ""}><span aria-hidden="true">□</span>Commitments{commitmentCount !== undefined ? <b>{commitmentCount}</b> : null}</PendingLink>
           <PendingLink href={dashboardNavigationDestinations.digest} loadingLabel="Daily Digest" className={activeView === "digest" ? "active" : ""}><span aria-hidden="true">▣</span>Daily Digest</PendingLink>
-          <PendingLink href={dashboardNavigationDestinations.latest} loadingLabel="Latest Arrivals" className={activeView === "latest" ? "active" : ""}><span aria-hidden="true">↧</span>Latest Arrivals</PendingLink>
           <hr />
           <PendingLink href={dashboardNavigationDestinations.profile} loadingLabel="Profile"><span aria-hidden="true">○</span>Profile</PendingLink>
           <PendingLink href={dashboardNavigationDestinations.settings} loadingLabel="Settings"><span aria-hidden="true">⚙</span>Settings</PendingLink>
