@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getEmailReaderMutationState, getReaderBackAriaLabel, getReaderPrimaryActionLabel, getSenderInitials, getVisibleInsights, isMessageUnread, shouldShowReaderReplyButton, type EmailReaderMessage } from "@/app/dashboard/email-reader-workspace";
+import { getEmailReaderMutationState, getFeedbackFailureState, getFeedbackSuccessState, getReaderBackAriaLabel, getReaderPrimaryActionLabel, getSenderInitials, getVisibleInsights, isMessageUnread, shouldShowReaderReplyButton, shouldShowSavedFeedbackStatus, type EmailReaderMessage } from "@/app/dashboard/email-reader-workspace";
 
 const message: EmailReaderMessage = {
   id: 1,
@@ -79,18 +79,56 @@ describe("email reader presentation helpers", () => {
       selected: false,
     });
     expect(getEmailReaderMutationState({ action: "correct", pendingAction: "reviewed", savedFeedback: null }).disabled).toBe(true);
+    expect(getEmailReaderMutationState({ action: "reviewed", pendingAction: "reviewed", savedFeedback: null })).toEqual({
+      disabled: true,
+      pending: true,
+      selected: false,
+    });
   });
 
-  it("immediately selects pending feedback and preserves saved feedback selection", () => {
+  it("shows pending feedback without claiming it was persisted", () => {
     expect(getEmailReaderMutationState({ action: "too_high", pendingAction: "too_high", savedFeedback: null })).toEqual({
       disabled: true,
       pending: true,
+      selected: false,
+    });
+  });
+
+  it("preserves only the persisted feedback selection while another choice saves", () => {
+    expect(getEmailReaderMutationState({ action: "correct", pendingAction: "not_important", savedFeedback: "correct" })).toEqual({
+      disabled: true,
+      pending: false,
       selected: true,
+    });
+    expect(getEmailReaderMutationState({ action: "not_important", pendingAction: "not_important", savedFeedback: "correct" })).toEqual({
+      disabled: true,
+      pending: true,
+      selected: false,
+    });
+  });
+
+  it("changes saved feedback only after success", () => {
+    expect(getFeedbackSuccessState("not_important")).toEqual({
+      savedFeedback: "not_important",
+      pendingFeedback: null,
+      feedbackError: null,
+      locked: false,
     });
     expect(getEmailReaderMutationState({ action: "correct", pendingAction: null, savedFeedback: "correct" })).toEqual({
       disabled: false,
       pending: false,
       selected: true,
     });
+  });
+
+  it("rolls back a failed choice, preserves the old saved value, and releases the mutation lock", () => {
+    expect(getFeedbackFailureState("correct")).toEqual({
+      savedFeedback: "correct",
+      pendingFeedback: null,
+      feedbackError: "Couldn’t save feedback. Try again.",
+      locked: false,
+    });
+    expect(shouldShowSavedFeedbackStatus("correct", "Couldn’t save feedback. Try again.")).toBe(false);
+    expect(shouldShowSavedFeedbackStatus("correct", null)).toBe(true);
   });
 });

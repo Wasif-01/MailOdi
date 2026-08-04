@@ -128,6 +128,10 @@ export type EmailReaderMutationAction = "active" | "reviewed" | "resolved" | "co
 
 class EmailReaderMutationError extends Error {}
 
+function isFeedbackAction(action: EmailReaderMutationAction) {
+  return ["correct", "too_high", "too_low", "not_important"].includes(action);
+}
+
 export function getEmailReaderMutationState({
   action,
   pendingAction,
@@ -137,17 +141,40 @@ export function getEmailReaderMutationState({
   pendingAction: EmailReaderMutationAction | null;
   savedFeedback: string | null;
 }) {
-  const isFeedback = ["correct", "too_high", "too_low", "not_important"].includes(action);
+  const isFeedback = isFeedbackAction(action);
   const isPending = pendingAction === action;
 
   return {
     disabled: pendingAction !== null,
     pending: isPending,
-    selected: isFeedback && (savedFeedback === action || isPending),
+    selected: isFeedback && savedFeedback === action,
   };
 }
 
+export function getFeedbackFailureState(savedFeedback: string | null) {
+  return {
+    savedFeedback,
+    pendingFeedback: null,
+    feedbackError: "Couldn’t save feedback. Try again.",
+    locked: false,
+  };
+}
+
+export function getFeedbackSuccessState(feedback: string) {
+  return {
+    savedFeedback: feedback,
+    pendingFeedback: null,
+    feedbackError: null,
+    locked: false,
+  };
+}
+
+export function shouldShowSavedFeedbackStatus(savedFeedback: string | null, feedbackError: string | null) {
+  return Boolean(savedFeedback) && feedbackError === null;
+}
+
 function getMutationError(action: EmailReaderMutationAction, error: unknown) {
+  if (isFeedbackAction(action)) return "Couldn’t save feedback. Try again.";
   if (error instanceof EmailReaderMutationError && error.message) return error.message;
   if (action === "resolved") return "MailOdi could not resolve this email. It remains visible. Try again.";
   if (action === "reviewed") return "MailOdi could not mark this email reviewed. Try again.";
@@ -192,7 +219,8 @@ export function EmailReaderPane({
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const pendingLockRef = useRef(false);
   const [pendingMutation, setPendingMutation] = useState<{ messageId: number; action: EmailReaderMutationAction } | null>(null);
-  const [mutationError, setMutationError] = useState<{ messageId: number; message: string } | null>(null);
+  const [mutationError, setMutationError] = useState<{ messageId: number; action: EmailReaderMutationAction; message: string } | null>(null);
+  const [savedFeedbackState, setSavedFeedbackState] = useState<{ messageId: number; value: string } | null>(null);
   const senderLabel = message.senderName ?? message.senderEmail ?? "Unknown sender";
   const insights = getVisibleInsights(message);
   const hasSecondaryDetails = message.commitments.length > 0
@@ -212,6 +240,10 @@ export function EmailReaderPane({
   };
   const pendingAction = pendingMutation?.messageId === message.id ? pendingMutation.action : null;
   const visibleMutationError = mutationError?.messageId === message.id ? mutationError.message : null;
+  const feedbackError = mutationError?.messageId === message.id && isFeedbackAction(mutationError.action)
+    ? mutationError.message
+    : null;
+  const savedFeedback = savedFeedbackState?.messageId === message.id ? savedFeedbackState.value : message.feedbackType;
 
   async function handleMutationSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -224,14 +256,26 @@ export function EmailReaderPane({
     setMutationError(null);
     setPendingMutation({ messageId: message.id, action });
 
+    let redirectTo: string;
     try {
-      const redirectTo = await submitEmailReaderMutation(event.currentTarget, submitter);
-      window.location.assign(redirectTo);
+      redirectTo = await submitEmailReaderMutation(event.currentTarget, submitter);
     } catch (error) {
-      setMutationError({ messageId: message.id, message: getMutationError(action, error) });
+      const failure = isFeedbackAction(action) ? getFeedbackFailureState(savedFeedback) : null;
+      setMutationError({ messageId: message.id, action, message: failure?.feedbackError ?? getMutationError(action, error) });
       setPendingMutation(null);
-      pendingLockRef.current = false;
+      pendingLockRef.current = failure?.locked ?? false;
+      return;
     }
+
+    if (isFeedbackAction(action)) {
+      const success = getFeedbackSuccessState(action);
+      setSavedFeedbackState({ messageId: message.id, value: success.savedFeedback });
+      setPendingMutation(null);
+      setMutationError(null);
+      pendingLockRef.current = success.locked;
+    }
+
+    window.location.assign(redirectTo);
   }
 
   useEffect(() => {
@@ -318,19 +362,20 @@ export function EmailReaderPane({
             </form>
           </div>
 
-          <form className={`messageFeedbackActions emailReaderFeedback emailReaderFeedbackBar ${message.feedbackType ? "isSaved" : ""}`} action={`/api/gmail/messages/${message.id}/feedback`} method="post" aria-label="Priority feedback" onSubmit={handleMutationSubmit}>
+          <form className={`messageFeedbackActions emailReaderFeedback emailReaderFeedbackBar ${savedFeedback ? "isSaved" : ""}`} action={`/api/gmail/messages/${message.id}/feedback`} method="post" aria-label="Priority feedback" onSubmit={handleMutationSubmit}>
             <input type="hidden" name="redirectTo" value={message.redirectTo} />
             <span className="emailReaderFeedbackLabel">Priority feedback</span>
-            {message.feedbackType ? <small className="emailReaderFeedbackStatus">Saved: {getFeedbackLabel(message.feedbackType)}</small> : null}
+            {shouldShowSavedFeedbackStatus(savedFeedback, feedbackError) ? <small className="emailReaderFeedbackStatus">Saved: {getFeedbackLabel(savedFeedback)}</small> : null}
             {([["correct", "Correct"], ["too_high", "Too high"], ["too_low", "Too low"], ["not_important", "Ignore"]] as const).map(([value, label]) => {
-              const feedbackState = getEmailReaderMutationState({ action: value, pendingAction, savedFeedback: message.feedbackType });
+              const feedbackState = getEmailReaderMutationState({ action: value, pendingAction, savedFeedback });
               return (
-                <button className={feedbackState.selected ? "saved" : ""} type="submit" name="feedback" value={value} aria-pressed={feedbackState.selected} aria-busy={feedbackState.pending} disabled={feedbackState.disabled} key={value}>
-                  {feedbackState.pending ? <><span className="mailodiSpinner actionSpinner" aria-hidden="true" /><span>Saving…</span></> : label}
+                <button className={feedbackState.selected ? "saved" : ""} type="submit" name="feedback" value={value} aria-pressed={feedbackState.selected} aria-busy={feedbackState.pending} data-pending={feedbackState.pending || undefined} disabled={feedbackState.disabled} key={value}>
+                  {feedbackState.pending ? <span className="mailodiSpinner readerActionSpinner" aria-hidden="true" /> : null}
+                  <span>{label}</span>
                 </button>
               );
             })}
-            {visibleMutationError ? <p className="emailReaderMutationError" role="alert" aria-live="assertive">{visibleMutationError}</p> : null}
+            {visibleMutationError ? <p className="emailReaderMutationError" role="alert" aria-live="polite"><span aria-hidden="true">⚠</span> {visibleMutationError}</p> : null}
           </form>
         </div>
 

@@ -25,8 +25,10 @@ export function PendingSubmitButton({
 
   return (
     <button {...props} disabled={isDisabled} aria-busy={isActiveSubmitter}>
-      <span className="pendingButtonContent">{isActiveSubmitter ? pendingText : children}</span>
-      <span className="mailodiSpinner actionSpinner" aria-hidden="true" />
+      <span className="pendingButtonContent">
+        {isActiveSubmitter ? <span className="mailodiSpinner readerActionSpinner" aria-hidden="true" /> : null}
+        <span>{children}</span>
+      </span>
       <span className="srOnly" aria-live="polite">{isActiveSubmitter ? pendingText : ""}</span>
     </button>
   );
