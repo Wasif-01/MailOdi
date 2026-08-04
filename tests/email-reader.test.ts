@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getReaderBackAriaLabel, getReaderPrimaryActionLabel, getSenderInitials, getVisibleInsights, isMessageUnread, shouldShowReaderReplyButton, type EmailReaderMessage } from "@/app/dashboard/email-reader-workspace";
+import { getEmailReaderMutationState, getReaderBackAriaLabel, getReaderPrimaryActionLabel, getSenderInitials, getVisibleInsights, isMessageUnread, shouldShowReaderReplyButton, type EmailReaderMessage } from "@/app/dashboard/email-reader-workspace";
 
 const message: EmailReaderMessage = {
   id: 1,
@@ -65,5 +65,32 @@ describe("email reader presentation helpers", () => {
     expect(getReaderBackAriaLabel("Latest Arrivals")).toBe("Back to Latest Arrivals");
     expect(getReaderBackAriaLabel("Follow-ups")).toBe("Back to Follow-ups");
     expect(getReaderBackAriaLabel("Daily Digest")).toBe("Back to Daily Digest");
+  });
+
+  it("disables conflicting actions while resolve or review is pending", () => {
+    expect(getEmailReaderMutationState({ action: "resolved", pendingAction: "resolved", savedFeedback: null })).toEqual({
+      disabled: true,
+      pending: true,
+      selected: false,
+    });
+    expect(getEmailReaderMutationState({ action: "reviewed", pendingAction: "resolved", savedFeedback: null })).toEqual({
+      disabled: true,
+      pending: false,
+      selected: false,
+    });
+    expect(getEmailReaderMutationState({ action: "correct", pendingAction: "reviewed", savedFeedback: null }).disabled).toBe(true);
+  });
+
+  it("immediately selects pending feedback and preserves saved feedback selection", () => {
+    expect(getEmailReaderMutationState({ action: "too_high", pendingAction: "too_high", savedFeedback: null })).toEqual({
+      disabled: true,
+      pending: true,
+      selected: true,
+    });
+    expect(getEmailReaderMutationState({ action: "correct", pendingAction: null, savedFeedback: "correct" })).toEqual({
+      disabled: false,
+      pending: false,
+      selected: true,
+    });
   });
 });

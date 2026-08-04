@@ -13423,6 +13423,28 @@ h1,
   font-size: 10px;
 }
 
+.emailReaderFeedback button {
+  position: relative;
+}
+
+.emailReaderFeedback button:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+.emailReaderFeedback button.saved:disabled {
+  opacity: 1;
+}
+
+.emailReaderMutationError {
+  flex-basis: 100%;
+  margin: 4px 0 0;
+  color: var(--workspace-danger);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
 @media (max-width: 720px) {
   .mailWorkspace.readerOpen .mailWorkspaceReader {
     overflow-x: hidden;
@@ -13582,6 +13604,10 @@ h1,
   .emailReaderInline .emailReaderFeedbackStatus {
     grid-column: 1 / -1;
     margin-top: -4px;
+  }
+
+  .emailReaderInline .emailReaderMutationError {
+    grid-column: 1 / -1;
   }
 
   .emailReaderInline .emailReaderFeedbackBar button {
