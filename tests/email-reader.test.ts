@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { getEmailReaderMutationState, getFeedbackFailureState, getFeedbackSuccessState, getReaderBackAriaLabel, getReaderPrimaryActionLabel, getSenderInitials, getVisibleInsights, isMessageUnread, shouldShowReaderReplyButton, shouldShowSavedFeedbackStatus, type EmailReaderMessage } from "@/app/dashboard/email-reader-workspace";
 
@@ -119,6 +120,16 @@ describe("email reader presentation helpers", () => {
       pending: false,
       selected: true,
     });
+  });
+
+  it("renders selected and pending feedback with an explicit white foreground contract", () => {
+    const readerSource = readFileSync("app/dashboard/email-reader-workspace.tsx", "utf8");
+    const css = readFileSync("app/globals.css", "utf8");
+
+    expect(readerSource).toContain("data-selected={feedbackState.selected || undefined}");
+    expect(css).toContain('.emailReaderInline .emailReaderFeedbackBar button[data-selected="true"] span');
+    expect(css).toContain('.emailReaderInline .emailReaderFeedbackBar button[data-pending="true"] span');
+    expect(css).toMatch(/\.emailReaderInline \.emailReaderFeedbackBar button\[data-selected="true"\][\s\S]*?color: #fff;/);
   });
 
   it("rolls back a failed choice, preserves the old saved value, and releases the mutation lock", () => {

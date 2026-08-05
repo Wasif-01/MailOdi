@@ -369,7 +369,7 @@ export function EmailReaderPane({
             {([["correct", "Correct"], ["too_high", "Too high"], ["too_low", "Too low"], ["not_important", "Ignore"]] as const).map(([value, label]) => {
               const feedbackState = getEmailReaderMutationState({ action: value, pendingAction, savedFeedback });
               return (
-                <button className={feedbackState.selected ? "saved" : ""} type="submit" name="feedback" value={value} aria-pressed={feedbackState.selected} aria-busy={feedbackState.pending} data-pending={feedbackState.pending || undefined} disabled={feedbackState.disabled} key={value}>
+                <button className={feedbackState.selected ? "saved" : ""} type="submit" name="feedback" value={value} aria-pressed={feedbackState.selected} aria-busy={feedbackState.pending} data-selected={feedbackState.selected || undefined} data-pending={feedbackState.pending || undefined} disabled={feedbackState.disabled} key={value}>
                   {feedbackState.pending ? <span className="mailodiSpinner readerActionSpinner" aria-hidden="true" /> : null}
                   <span>{label}</span>
                 </button>
